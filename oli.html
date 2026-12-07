@@ -832,7 +832,7 @@ function troRoom(){if(S.view!=='suivi')return;const w=document.querySelector('#a
  const pg=[...w.querySelectorAll('h2')].find(x=>/progrès/i.test(x.textContent));const anchor=pg?pg.closest('.card'):w.querySelector('.top');
  if(anchor)anchor.insertAdjacentHTML('afterend',h);else w.insertAdjacentHTML('afterbegin',h)}
 /* ---------- bannières de quêtes (estampes) ---------- */
-const QIMG={pas:'q-pas.jpg',eau:'q-eau.jpg',prot:'q-prot.jpg',vert:'q-vert.jpg',sommeil:'q-sommeil.jpg',cig:'q-cig.jpg'};
+const QIMG={pas:'q-pas.jpg?v=2',eau:'q-eau.jpg?v=2',prot:'q-prot.jpg?v=2',vert:'q-vert.jpg?v=2',sommeil:'q-sommeil.jpg?v=2',cig:'q-cig.jpg?v=2'};
 const qArt=k=>QIMG[k]?`<img class="bgart qimg" src="${QIMG[k]}" alt="" loading="lazy"><i class="qshade"></i>`:ART[k];
 (()=>{const st=document.createElement('style');st.textContent=`.qcard:has(.qimg){min-height:168px;border:0;background:#111}
 .qcard .qimg{object-fit:cover}.qcard .qshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.38) 55%,rgba(0,0,0,.05) 100%),linear-gradient(0deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 45%)}
