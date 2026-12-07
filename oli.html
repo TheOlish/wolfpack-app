@@ -129,7 +129,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='2.1';
+const VERSION='2.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -585,7 +585,7 @@ function navH(){const t=[['home','Accueil']];if(S.cur)t.push(['sess','Séance'])
 function render(){
  if(S.mode==='loading'){$('#nav').innerHTML='';return}
  if(S.view==='sess'&&!S.cur)S.view='home';if(S.view==='coach'&&!S.owner&&!S.unlock)S.view='home';
- $('#app').innerHTML=S.view==='duel'?vDuel():S.view==='sess'?vSess():S.view==='suivi'?vSuivi():S.view==='coach'?vCoach():vHome();
+ $('#app').innerHTML=S.view==='duel'?vDuel():S.view==='prev'?vPrev():S.view==='sess'?vSess():S.view==='suivi'?vSuivi():S.view==='coach'?vCoach():vHome();
  $('#nav').innerHTML=navH();paintAll();if(window.addNotif)addNotif();
 }
 const rerender=()=>{const y=scrollY;render();scrollTo(0,y)};
@@ -663,7 +663,9 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ac
   if(k==='cig')await saveQuest('cig',!on);else if(k==='pas')await saveQuest('pas',on?0:STEPS[c.b-1]);else if(k==='prot')await saveQuest('prot',on?0:S.cfg.p);else if(k==='eau')await saveQuest('eau',on?0:(S.cfg.eau||3));else if(k==='sommeil')await saveQuest('sommeil',on?0:7);
   if(!on)toast('Quête validée : +10 XP');rerender()}
  else if(a==='qadd'){const k=b.dataset.k,q=S.quests[today()]||{};const was=qDone(q,ctx())[k];const v=Math.max(0,Math.round(((num(q[k])||0)+parseFloat(b.dataset.v))*100)/100);await saveQuest(k,v);if(!was&&qDone(S.quests[today()],ctx())[k])toast('Quête validée : +10 XP');rerender()}
- else if(a==='start'){S.flash=null;S.stNo=0;if(S.cur&&S.cur.day===b.dataset.d){S.view='sess';render();return}if(S.cur)await flush();startDay(b.dataset.d)}
+ else if(a==='start'){S.flash=null;S.stNo=0;const d=b.dataset.d;if(S.cur&&S.cur.day===d){S.view='sess';render();return}const c=ctx();if(S.logs.find(l=>l.status==='draft'&&l.day===d&&l.week===c.W)){if(S.cur)await flush();startDay(d);return}S.prevDay=d;S.view='prev';render();scrollTo(0,0)}
+ else if(a==='go'){if(S.cur)await flush();startDay(S.prevDay)}
+ else if(a==='back'){S.view='home';render();scrollTo(0,0)}
  else if(a==='recup'){S.cur.recup=!S.cur.recup;applySoft();rerender();save()}
  else if(a==='nrj'){S.cur.fb.nrj=+b.dataset.v;rerender();save()}
  else if(a==='xadd'){S.cur.extra.push({n:'',sets:[{kg:'',reps:''},{kg:'',reps:''},{kg:'',reps:''}]});rerender();save()}
@@ -700,6 +702,21 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ac
 });
 document.addEventListener('click',ev=>{if(ev.target.closest('.pname')){S.taps=(S.taps||0)+1;clearTimeout(S.tapT);S.tapT=setTimeout(()=>S.taps=0,2500);if(S.taps>=5){S.taps=0;S.unlock=!S.unlock;toast(S.unlock?'Onglet Coach affiché.':'Onglet Coach masqué.');render()}}},true);
 
+function vPrev(){
+ const d=S.prevDay,day=P[d],c=ctx(),tmp=build(d);
+ let h=`<div class="wrap"><div class="top"><span class="pill">${d}</span><span class="pill">~${day.min} min</span><span class="pill">Aperçu</span></div>
+ <h1 style="font-size:34px;margin:6px 0 4px">${esc(day.n)}</h1><p class="sm mut" style="margin:0 0 12px">Voilà ce qui t’attend. Rien n’est lancé tant que tu n’appuies pas sur Start.</p>
+ <button class="btn full" data-act="go" style="min-height:58px;font-size:20px">START</button>`;
+ day.ex.forEach(sl=>{const key=keyIn(tmp,sl);const ent=tmp.ex[key];if(!ent)return;const pr=presc(sl,c);const kg=x=>x!==''&&x!=null?fr(x)+' kg':'charge à trouver';
+  let line;
+  if(sl.t==='top'){const t=ent.sets[0],bo=ent.sets[1];line=`1 série lourde : ${pr.r} reps à ${kg(t&&t.tkg)}<br>puis ${pr.n} × ${pr.br} reps à ${kg(bo&&bo.tkg)}`}
+  else line=`${pr.sets} × ${pr.rr[0]}-${pr.rr[1]} reps à ${kg(ent.sets[0]&&ent.sets[0].tkg)}`;
+  h+=`<div class="card" style="padding:12px 14px;margin:8px 0"><b>${esc(ent.n)}</b><div class="sm mut" style="margin-top:2px">${line}</div></div>`});
+ const f=FIN[day.fin];if(f){const fv=c.dl?f.dl:f.v[c.b-1];
+ h+=`<div class="card" style="padding:12px 14px;margin:8px 0"><span class="badge go">XP × 2</span> <b>Cardio</b><div class="sm mut" style="margin-top:4px">${f.m}, ${fv} ${unitOf(f.m)}</div></div>`}
+ h+=`<button class="btn full" data-act="go" style="min-height:58px;font-size:20px;margin-top:6px">START</button><button class="btn ghost full" style="margin-top:10px" data-act="back">Retour</button></div>`;
+ return h;
+}
 const APP='oli',APP_WHO='Oli',APP_FOR='d’Oli',APP_TITLE='Oli · Wolfpack',APP_OWNER=true;
 /* ---------- duel avec Fré ---------- */
 let OPP_REV='';
