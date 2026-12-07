@@ -129,7 +129,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='2.5';
+const VERSION='2.6';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -338,7 +338,7 @@ function reqs(i){const T=STATUS[i],x=stats(),r=[{l:'Séances terminées',v:x.s,t
  return r;}
 const eligible=()=>S.st.lvl<4&&reqs(S.st.lvl+1).every(r=>r.v>=r.t-1e-9);
 const shouldAsk=()=>eligible()&&S.st.asks<4&&doneLogs().length>(S.st.lastAsk||0);
-function qDone(q,c){q=q||{};return {pas:num(q.pas)>=STEPS[c.b-1],prot:num(q.prot)>=S.cfg.p,eau:num(q.eau)>=(S.cfg.eau||3),sommeil:num(q.sommeil)>=7,cig:!!q.cig}}
+function qDone(q,c){q=q||{};return {pas:num(q.pas)>=STEPS[c.b-1],eau:num(q.eau)>=(S.cfg.eau||3),sommeil:num(q.sommeil)>=7,cig:!!q.cig}}
 function xpOfLog(l){let x=40+Object.values(l.ex||{}).concat(l.extra||[]).reduce((a,e)=>a+doneSets(e).length*4,0);if(cardioDone(l))x+=80+Math.min(2,Math.max(0,(l.cardio||[]).filter(c=>num(c.q)>0).length-1))*40;if(l.fb&&(l.fb.note||l.fb.nrj))x+=10;if(l.pr)x+=50;return x}
 function xpCalc(){
  const c=ctx(),t=today();let all=0,day=0;
@@ -441,7 +441,7 @@ function vHome(){
  if(shouldAsk())h+=`<div class="card note" style="text-align:center">${sprite(S.st.lvl,'','ask')}<h3 style="margin-top:6px">La bête peut évoluer</h3><p class="sm">Les conditions sont réunies : tu peux passer en <b>${CREA[S.st.lvl+1]}</b>, statut ${STATUS[S.st.lvl+1].n}. Mais c’est toi qui valides. Tu sens que tu as franchi un cap ?</p><button class="btn gold full" data-act="stup">Évoluer</button><button class="btn ghost full" style="margin-top:8px" data-act="stno">Pas encore</button></div>`;
  if(S.stNo)h+=loveCard('Ok. On garde '+CREA[S.st.lvl]+' encore un peu. Je te repose la question à la prochaine séance.');
  if(S.cfg.note)h+=loveCard(S.cfg.note);
- h+=`<div class="tabs" role="tablist"><button class="${S.tab==='quetes'?'on':''}" data-act="tab" data-v="quetes">Quêtes<small>${nq}/5</small></button><button class="${S.tab==='seances'?'on':''}" data-act="tab" data-v="seances">Séances<small>${done}/3</small></button><button class="${S.tab==='evo'?'on':''}" data-act="tab" data-v="evo">Évolution</button></div>`;
+ h+=`<div class="tabs" role="tablist"><button class="${S.tab==='quetes'?'on':''}" data-act="tab" data-v="quetes">Quêtes<small>${nq}/4</small></button><button class="${S.tab==='seances'?'on':''}" data-act="tab" data-v="seances">Séances<small>${done}/3</small></button><button class="${S.tab==='evo'?'on':''}" data-act="tab" data-v="evo">Évolution</button></div>`;
  if(S.tab==='quetes')h+=vQuests(c,q,qd);else if(S.tab==='seances')h+=vDays(c,wk);else h+=evoCard();
  return h+`<p class="ver">Wolfpack · version ${VERSION}</p></div>`;
 }
@@ -449,7 +449,6 @@ function vQuests(c,q,qd){
  const tgt=STEPS[c.b-1],eau=S.cfg.eau||3,cig=CIG[c.b-1];
  const card=(k,title,meta,ctl,on)=>`<div class="qcard${on?' done':''}">${qArt(k)}<div class="in"><div><h3>${title}</h3><div class="qmeta">${meta}</div></div><button class="box${on?' on':''}" data-act="qchk" data-k="${k}" aria-label="Valider">${on?'✓':''}</button></div>${ctl?`<div class="qctl">${ctl}</div>`:''}</div>`;
  return card('pas',`${tgt.toLocaleString('fr-FR')} pas`,`Chaque jour · ${(num(q.pas)||0).toLocaleString('fr-FR')}/${tgt.toLocaleString('fr-FR')}`,`<input inputmode="numeric" data-q="pas" value="${esc(q.pas||'')}" placeholder="Pas du jour" aria-label="Pas du jour">`,qd.pas)
- +card('prot',`${S.cfg.p} g de protéines`,`Chaque jour · ${num(q.prot)||0}/${S.cfg.p} g`,`<button data-act="qadd" data-k="prot" data-v="20">+20 g</button><button data-act="qadd" data-k="prot" data-v="30">+30 g</button><button data-act="qadd" data-k="prot" data-v="-10">−10</button>`,qd.prot)
  +card('eau',`${fr(eau)} L d’eau`,`Chaque jour · ${fr(num(q.eau)||0)}/${fr(eau)} L`,`<button data-act="qadd" data-k="eau" data-v="0.5">+0,5 L</button><button data-act="qadd" data-k="eau" data-v="0.25">+0,25 L</button><button data-act="qadd" data-k="eau" data-v="-0.25">−</button>`,qd.eau)
  +card('sommeil',`7 h de sommeil`,`Chaque cycle · ${fr(num(q.sommeil)||0)}/7 h`,`<input inputmode="decimal" data-q="sommeil" value="${esc(q.sommeil||'')}" placeholder="Heures dormies" aria-label="Heures de sommeil">`,qd.sommeil)
  +card('cig',`Moins de ${cig} cigarettes`,`Chaque jour · objectif en baisse (bloc ${c.b}) · ${cig}/jour max`,'',qd.cig)
@@ -568,7 +567,7 @@ function vCoach(){
  return `<div class="wrap"><div class="top"><span class="pill">Coach / Data</span></div><div class="card"><h2>En un coup d’œil</h2>
  ${row('Séances cette semaine',wkDone+'/3')}${row('Dernière séance',last?fmtD(last.date)+(ago===0?' (aujourd’hui)':ago===1?' (hier)':` (il y a ${ago} j)`):'aucune')}
  ${row('Forme / statut',CREA[S.st.lvl]+' · '+STATUS[S.st.lvl].n)}${row('Niveau',`LV ${lvlAt(xpCalc().all)}`)}${row('Kettlebell',KB_W[S.lad]+' kg')}${row('Énergie (3 dernières)',nrj.length?nrj.join(' · '):'–')}
- ${row('Quêtes (7 derniers jours)',qw.reduce((a,b)=>a+b,0)+'/35')}${row('Miroir (dernier bilan)',lb&&lb.miroir?MIR[lb.miroir-1]:'–')}
+ ${row('Quêtes (7 derniers jours)',qw.reduce((a,b)=>a+b,0)+'/28')}${row('Miroir (dernier bilan)',lb&&lb.miroir?MIR[lb.miroir-1]:'–')}
  ${watch.length?`<div class="warn" style="margin-top:14px"><b>À regarder</b><br>${watch.map(esc).join('<br>')}</div>`:`<p class="sm mut" style="margin:14px 0 0">Rien à signaler.</p>`}</div>
  <div class="card"><h2>Mes séances</h2><div class="list">${dl.length?dl.slice(0,12).map(l=>`<div class="li"><div style="white-space:pre-wrap">${esc(recap(l))}</div><button class="btn ghost" style="min-height:40px;padding:0 12px;flex:none;align-self:flex-start;font-size:14px" data-act="dellog" data-id="${esc(l.id)}">${S.confirmDel===l.id?'Sûr ?':'Suppr.'}</button></div>`).join(''):'<p class="sm mut">Aucune séance.</p>'}</div></div>
  <div class="card"><h2>Mes bilans</h2><div class="list">${bs.length?bs.slice(0,8).map(b=>`<div class="li" style="white-space:pre-wrap">${esc(bilTxt(b))}</div>`).join(''):'<p class="sm mut">Aucun bilan.</p>'}</div></div>
@@ -623,7 +622,7 @@ function showNews(){
  ${sprite(L,'','')}<p style="text-align:center;margin:0 0 4px"><b class="it" style="font-size:22px">Oli</b> <span class="pst" style="display:inline">forme ${esc(CREA[L])}</span></p>
  <p class="sm mut" style="text-align:center;margin:0">Tu démarres en <b>${esc(CREA[L])}</b>, statut <b>${esc(STATUS[L].n)}</b>. Les formes suivantes de la lignée restent cachées jusqu’à ce que tu les débloques.</p>
  <ul><li><b>XP et niveaux</b> : chaque série, chaque séance, chaque bilan te fait monter. Le cardio rapporte <b>double XP</b> (ton point faible, ta priorité).</li>
- <li><b>Quêtes du jour</b> : pas, 176 g de protéines, eau, sommeil, et rester sous l’objectif cigarettes (qui baisse à chaque bloc).</li>
+ <li><b>Quêtes du jour</b> : pas, eau, sommeil, et rester sous l’objectif cigarettes (qui baisse à chaque bloc).</li>
  <li><b>Évolutions</b> : quand tu as le niveau, l’app te propose d’évoluer. C’est toujours toi qui valides.</li>
  <li><b>Sortie de nuit / fatigué</b> : un bouton en début de séance qui allège les charges, sans pénalité.</li>
  <li><b>Choix de l’exo</b> sous chaque mouvement. Machine jamais faite ? L’app estime ta charge d’après tes autres exos.</li>
@@ -791,7 +790,7 @@ const TRO=[
  {id:'cardio',ic:'🔥',n:'Cardio addict',d:'Séances avec cardio',t:[5,15,30],v:()=>doneLogs().filter(cardioDone).length},
  {id:'eau',ic:'💧',n:FEM?'Grande buveuse':'Grand buveur',d:'Jours objectif eau atteint',t:[7,20,50],v:()=>qCount('eau')},
  {id:'pas',ic:'👟',n:FEM?'Marcheuse':'Marcheur',d:'Jours objectif pas atteint',t:[7,20,50],v:()=>qCount('pas')},
- {id:'prot',ic:'🍗',n:FEM?'Protéinée':'Protéiné',d:'Jours objectif protéines atteint',t:[7,20,50],v:()=>qCount('prot')},
+ FEM?{id:'lect',ic:'📖',n:'Rat de bibliothèque',d:'Jours de lecture',t:[7,20,50],v:()=>qCount('lecture')}:{id:'som',ic:'😴',n:'Marmotte',d:'Nuits de 7 h validées',t:[7,20,50],v:()=>qCount('sommeil')},
  {id:'sem',ic:'📅',n:FEM?'Régulière':'Régulier',d:'Semaines à 3 séances',t:[2,4,8],v:fullWeeks},
  {id:'rec',ic:'🏆',n:FEM?'Recordwoman':'Recordman',d:'Records battus',t:[3,10,25],v:()=>doneLogs().filter(l=>l.pr).length},
  {id:'plus',ic:'➕',n:'Insatiable',d:'Séances avec un exo ou un cardio en plus',t:[1,5,15],v:()=>doneLogs().filter(l=>bonusOf(l)>0).length},
@@ -832,7 +831,7 @@ function troRoom(){if(S.view!=='suivi')return;const w=document.querySelector('#a
  const pg=[...w.querySelectorAll('h2')].find(x=>/progrès/i.test(x.textContent));const anchor=pg?pg.closest('.card'):w.querySelector('.top');
  if(anchor)anchor.insertAdjacentHTML('afterend',h);else w.insertAdjacentHTML('afterbegin',h)}
 /* ---------- bannières de quêtes (estampes) ---------- */
-const QIMG={pas:'q-pas.jpg?v=2',eau:'q-eau.jpg?v=2',prot:'q-prot.jpg?v=2',vert:'q-vert.jpg?v=2',sommeil:'q-sommeil.jpg?v=2',cig:'q-cig.jpg?v=2'};
+const QIMG={pas:'q-pas.jpg?v=2',eau:'q-eau.jpg?v=2',prot:'q-prot.jpg?v=2',vert:'q-vert.jpg?v=2',sommeil:'q-sommeil.jpg?v=2',lecture:'q-lecture.jpg?v=2',cig:'q-cig.jpg?v=2'};
 const qArt=k=>QIMG[k]?`<img class="bgart qimg" src="${QIMG[k]}" alt="" loading="lazy"><i class="qshade"></i>`:ART[k];
 (()=>{const st=document.createElement('style');st.textContent=`.qcard:has(.qimg){min-height:168px;border:0;background:#111}
 .qcard .qimg{object-fit:cover}.qcard .qshade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(0,0,0,.72) 0%,rgba(0,0,0,.38) 55%,rgba(0,0,0,.05) 100%),linear-gradient(0deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,0) 45%)}
