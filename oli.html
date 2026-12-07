@@ -847,7 +847,11 @@ async function afterLogin(sess){ME=sess.user.id;
  let {data:m}=await SB.from('members').select('*');m=m||[];
  if(!m.some(x=>x.user_id===ME)){await SB.from('members').insert({user_id:ME,name:APP_WHO,app:APP});({data:m}=await SB.from('members').select('*'));m=m||[]}
  if(!m.some(x=>x.user_id===ME)){await SB.auth.signOut();loginView('Ce compte n’est pas relié au duo. Chacun crée son compte sur SA propre app.');return}
- const tg=m.find(x=>x.app===APP);TGT=tg?tg.user_id:ME;OTHER=m.find(x=>x.app!==APP)||null;VIEW=TGT!==ME;
+ const tg=m.find(x=>x.app===APP),mine=m.find(x=>x.user_id===ME);
+ if(!tg&&mine.app!==APP){/* connecté avec le compte de l'autre : on ne mélange jamais les données */
+  try{await SB.auth.signOut({scope:'local'})}catch(e){}ME=null;
+  loginView('Ce navigateur était connecté avec le compte '+(mine.app==='fre'?'de Fré':'d’Oli')+'. Crée ou connecte ici le compte '+APP_FOR+'.');return}
+ TGT=tg?tg.user_id:ME;OTHER=m.find(x=>x.app!==APP)||null;VIEW=TGT!==ME;
  if(VIEW){LK=LK+'_view';S.ro=true;S.unlock=true;S.owner=false;S.view='coach'}else{S.owner=APP_OWNER}
  S.mode='cloud';await sync();await loadOpp();listen();qflush();pubSoon();if(!VIEW&&typeof Notification!=='undefined'&&Notification.permission==='granted')enablePush(true);
  if(S.view!=='sess')render();setTimeout(bootPopup,700);
