@@ -2,6 +2,13 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest-fre.json">
+<link rel="apple-touch-icon" href="fre-180.png">
+<link rel="icon" href="fre-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glute Club">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fré · Glute Club</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -133,7 +140,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='3.0';
+const VERSION='3.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -597,7 +604,7 @@ function render(){
  if(S.mode==='loading'){$('#nav').innerHTML='';return}
  if(S.view==='sess'&&!S.cur)S.view='home';if(S.view==='coach'&&!S.owner&&!S.unlock)S.view='home';
  $('#app').innerHTML=S.view==='duel'?vDuel():S.view==='prev'?vPrev():S.view==='sess'?vSess():S.view==='suivi'?vSuivi():S.view==='coach'?vCoach():vHome();
- $('#nav').innerHTML=navH();paintAll();
+ $('#nav').innerHTML=navH();paintAll();if(window.addNotif)addNotif();
 }
 const rerender=()=>{const y=scrollY;render();scrollTo(0,y)};
 let toT;function toast(m,ms){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.append(t)}t.textContent=m;clearTimeout(toT);toT=setTimeout(()=>t.remove(),ms||2600)}
@@ -638,6 +645,7 @@ function showNews(){
  <li><b>Évolutions</b> : quand tu as le niveau, l’app te propose d’évoluer. C’est toujours toi qui décides.</li>
  <li><b>J’ai mes règles</b> : un bouton en début de séance qui allège les charges, sans pénalité.</li>
  <li><b>Choix de la machine</b> sous chaque exo. Machine jamais faite ? L’app estime ta charge d’après tes autres exos.</li>
+ <li><b>Duel en direct</b> contre Oli : quand l’un finit sa séance, l’autre le voit tout de suite. Active les notifications pour être prévenue.</li>
  <li><b>Cardio</b> mieux noté : machine, minutes, niveau.</li></ul>
  <button class="btn full" data-act="newsok">C’est parti !</button></div>`;
  ov.classList.add('on');paintAll();
@@ -681,7 +689,7 @@ function vDuel(){
  <div class="panel"><div class="burst"></div><div style="position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:14px">
  <div style="text-align:center">${sprite(S.st.lvl,'','vs')}<div class="it" style="font-size:22px">Fré</div><div class="num" style="font-size:44px;color:#ff8cc6">${w.f.t}</div></div>
  <div class="it" style="font-size:30px;color:var(--gold)">VS</div>
- <div style="text-align:center"><div class="vs" style="margin:0 auto">${WOLF}</div><div class="it" style="font-size:22px">Oli</div><div class="num" style="font-size:44px;color:#8ea0ff">${w.o.t}</div></div></div>
+ <div style="text-align:center"><div class="vs" style="margin:0 auto">${oppImg('oli',OPP.lvl)}</div><div class="it" style="font-size:22px">Oli</div><div class="num" style="font-size:44px;color:#8ea0ff">${w.o.t}</div></div></div>
  <div style="position:relative;margin:0 14px 14px;height:14px;border-radius:3px;overflow:hidden;background:#2747ff;transform:skew(-15deg)"><i style="display:block;height:100%;width:${pf}%;background:linear-gradient(90deg,#ff3d9a,#ff8cc6)"></i></div></div>
  ${loveCard(duelLine(w,ws),'— Le commentateur du duel')}
  <div class="card"><h2>Le détail</h2>${rows.map(([n,k])=>`<div class="bar"><div><span>${n}</span><b><span style="color:#ff8cc6">${w.f[k]}</span> · <span style="color:#8ea0ff">${w.o[k]}</span></b></div></div>`).join('')}
@@ -695,7 +703,7 @@ function duelUnseen(){try{return localStorage.getItem(DUEL_KEY)!==OPP_REV+'|'+wk
 function duelPop(){const ws=wkStart(today()),w=duelWeek(ws),last=duelHist()[0];const ov=$('#evo');
  const fresh=OPP.logs.filter(x=>x.date>=ws).sort((a,b)=>b.date.localeCompare(a.date))[0];
  const lines=[];if(last&&last[0]===addD(ws,-7))lines.push(duelLine(last[1],last[0],true));if(fresh)lines.push(`Pendant ce temps, Oli a bouclé sa séance ${fresh.n}.`);lines.push(duelLine(w,ws));
- ov.innerHTML=`<div class="news"><span class="badge go">DUEL</span><div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:10px 0"><div style="text-align:center">${sprite(S.st.lvl,'','vs')}<b class="num" style="font-size:34px;color:#ff8cc6">${w.f.t}</b></div><b class="it" style="color:var(--gold);font-size:24px">VS</b><div style="text-align:center"><div class="vs" style="margin:0 auto">${WOLF}</div><b class="num" style="font-size:34px;color:#8ea0ff">${w.o.t}</b></div></div>
+ ov.innerHTML=`<div class="news"><span class="badge go">DUEL</span><div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:10px 0"><div style="text-align:center">${sprite(S.st.lvl,'','vs')}<b class="num" style="font-size:34px;color:#ff8cc6">${w.f.t}</b></div><b class="it" style="color:var(--gold);font-size:24px">VS</b><div style="text-align:center"><div class="vs" style="margin:0 auto">${oppImg('oli',OPP.lvl)}</div><b class="num" style="font-size:34px;color:#8ea0ff">${w.o.t}</b></div></div>
  ${lines.map(l=>`<p style="font:800 italic 18px/1.3 Rubik;margin:8px 0">${esc(l)}</p>`).join('')}<button class="btn full" data-act="duelgo" style="margin-top:12px">Voir le duel</button><button class="btn ghost full" style="margin-top:8px" data-act="duelok">OK</button></div>`;
  ov.classList.add('on');paintAll()}
 function nextPopup(){if(!newsSeen())return showNews();if(shouldAsk()&&!S.introDone)return evoIntro();if(duelUnseen())return duelPop()}
@@ -780,7 +788,7 @@ const APP='fre',APP_WHO='Fré',APP_FOR='de Fré',APP_TITLE='Fré · Glute Club',
 function duelMine(){const dl=doneLogs().slice().sort((a,b)=>lkey(a).localeCompare(lkey(b)));const last=dl[dl.length-1];
  return {name:'Fré',crea:CREA[S.st.lvl],status:STATUS[S.st.lvl].n,lvl:S.st.lvl,logs:freSess(),chk:S.checkins.map(c=>({date:c.date})),quests:freQ(),rev:dl.length+'|'+(last?last.id:''),upd:Date.now()}}
 function setOpp(d,live){const prev=OPP_REV;
- Object.assign(OPP,{name:d.name||'Oli',crea:d.crea||'Louvi',status:d.status||'Louveteau',logs:d.logs||[],chk:d.chk||[],quests:d.quests||{}});OPP_REV=d.rev||'';
+ Object.assign(OPP,{lvl:d.lvl|0,name:d.name||'Oli',crea:d.crea||'Louvi',status:d.status||'Louveteau',logs:d.logs||[],chk:d.chk||[],quests:d.quests||{}});OPP_REV=d.rev||'';
  if(live&&!VIEW&&prev!==OPP_REV){const f=OPP.logs.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
   if(S.view==='sess'||$('#evo').classList.contains('on'))toast(`Oli vient de boucler sa séance${f?' '+f.n:''} ! Regarde le duel après ta séance.`,5000);else duelPop()}
  if(S.view!=='sess')rerender()}
@@ -872,7 +880,7 @@ async function afterLogin(sess){ME=sess.user.id;
  if(!m.some(x=>x.user_id===ME)){await SB.auth.signOut();loginView('Ce compte n’est pas relié au duo. Chacun crée son compte sur SA propre app.');return}
  const tg=m.find(x=>x.app===APP);TGT=tg?tg.user_id:ME;OTHER=m.find(x=>x.app!==APP)||null;VIEW=TGT!==ME;
  if(VIEW){LK=LK+'_view';S.ro=true;S.unlock=true;S.owner=false;S.view='coach'}else{S.owner=APP_OWNER}
- S.mode='cloud';await sync();await loadOpp();listen();qflush();pubSoon();
+ S.mode='cloud';await sync();await loadOpp();listen();qflush();pubSoon();if(!VIEW&&typeof Notification!=='undefined'&&Notification.permission==='granted')enablePush(true);
  if(S.view!=='sess')render();setTimeout(bootPopup,700);
 }
 async function logout(){try{await SB.auth.signOut()}catch(e){}location.reload()}
@@ -881,6 +889,27 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
  else if(a==='logout'){ev.stopPropagation();logout()}},true);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ME){qflush();sync();loadOpp()}});
 window.addEventListener('online',()=>{if(ME)qflush()});
+/* ---------- écran d'accueil + notifications ---------- */
+try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}catch(e){}
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isStand=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function b64u(s){const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+function pushSt(){if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return isIOS&&!isStand()?'install':'na';return Notification.permission}
+async function enablePush(silent){try{
+ const p=silent?Notification.permission:await Notification.requestPermission();
+ if(p!=='granted'){if(!silent){toast('Notifications refusées. Tu pourras les réactiver dans les Réglages de l’iPhone.');rerender()}return}
+ const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+ if(!sub){const r=await fetch(SB_URL+'/functions/v1/duel-push?vapid=1');const V=(await r.text()).trim();if(!r.ok||V.length<40)throw new Error('vapid');sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(V)})}
+ const {error}=await SB.from('state').upsert({owner:ME,key:'push',data:{subs:[sub.toJSON()],app:APP,at:Date.now()}},{onConflict:'owner,key'});if(error)throw error;
+ if(!silent){toast('Notifications activées 🔔');rerender()}}catch(e){if(!silent)toast('Impossible d’activer les notifications ici.')}}
+function notifCard(){if(VIEW||!ME)return '';const s=pushSt(),who=APP==='fre'?'Oli':'Fré';
+ if(s==='default')return `<div class="card"><h2>🔔 Notifications</h2><p class="sm mut" style="margin:0 0 10px">Sois prévenu${APP==='fre'?'e':''} dès que ${who} termine une séance.</p><button class="btn full" data-act="push">Activer les notifications</button></div>`;
+ if(s==='install')return `<div class="card"><h2>📲 Installe l’app</h2><p class="sm" style="margin:0">Pour l’avoir en icône et recevoir les notifications : dans Safari, touche <b>Partager</b> (le carré avec la flèche) → <b>Sur l’écran d’accueil</b> → <b>Ajouter</b>. Ensuite, ouvre l’app depuis l’icône et reconnecte-toi une fois.</p></div>`;
+ if(s==='denied')return `<div class="card"><p class="sm mut" style="margin:0">Notifications bloquées. Pour les réactiver : Réglages de l’iPhone → Notifications → ${esc(APP_TITLE)}.</p></div>`;
+ return ''}
+window.addNotif=function(){if(S.view!=='home'&&S.view!=='duel')return;const w=document.querySelector('#app .wrap');if(!w)return;const h=notifCard();if(!h)return;const t=w.querySelector('.top');if(t)t.insertAdjacentHTML('afterend',h);else w.insertAdjacentHTML('afterbegin',h)};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act=push]');if(!b)return;ev.stopPropagation();enablePush(false)},true);
+const oppImg=(app,lvl)=>`<img src="${app}${Math.max(0,Math.min(app==='oli'?4:5,lvl|0))}.png" alt="" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated">`;
 (async()=>{
  S.mode='pending';S.owner=APP_OWNER;lapply();render();
  if(!window.supabase){S.mode='local';render();toast('Mode hors ligne.');return}
