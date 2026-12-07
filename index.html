@@ -140,7 +140,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='3.1';
+const VERSION='3.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -210,7 +210,8 @@ const VAR={
  htp:{n:'Hip thrust Smith, pause 2 s',g:'L',f:.65,inc:2.5},htp_bb:{n:'Booty builder, pause 2 s',g:'L',f:.7,inc:5},htp_m:{n:'Hip thrust machine, pause 2 s',g:'L',f:.72,inc:5},
  press:{n:'Presse pieds hauts',g:'L',f:1.45,inc:5},press45:{n:'Presse 45° pieds hauts',g:'L',f:1.45,inc:5},hack:{n:'Hack squat',g:'L',f:.75,inc:5},belt:{n:'Belt squat',g:'L',f:.8,inc:5},squat_smith:{n:'Squat Smith',g:'L',f:.65,inc:2.5},
  rdl:{n:'RDL barre',g:'L',f:.55,inc:2.5},rdl_smith:{n:'RDL Smith',g:'L',f:.5,inc:2.5},rdl_db:{n:'RDL haltères (total 2 haltères)',g:'L',f:.5,inc:2},
- stepup:{n:'Step-up haltères (total 2 haltères)',g:'L',f:.11,inc:2},stepup_smith:{n:'Step-up Smith',g:'L',f:.2,inc:2.5},
+ stepup:{n:'Step-up haltères (total 2 haltères)',g:'L',f:.11,inc:2},
+ stepup_kb:{n:'Step-up kettlebell (1 KB)',g:'L',f:.1,inc:4},stepup_smith:{n:'Step-up Smith',g:'L',f:.2,inc:2.5},
  lcurl:{n:'Leg curl assis',g:'L',f:.21,inc:2.5},lcurl_lie:{n:'Leg curl allongé',g:'L',f:.17,inc:2.5},
  abd:{n:'Abduction machine',g:'L',f:.5,inc:5},abd2:{n:'Abduction machine',g:'L',f:.5,inc:5},abd_cable:{n:'Abduction poulie (par jambe)',g:'L',f:.06,inc:1.25},
  hyper:{n:'Banc à lombaires 45° (fessiers)',g:'L',f:.2,inc:2.5},gm_smith:{n:'Good morning Smith',g:'L',f:.35,inc:2.5},
@@ -228,7 +229,7 @@ const P={
 J1:{n:'Fessiers — Force',s:'Hip thrust lourd + arrière des cuisses',min:60,fin:'stair',ex:[
  {id:'ht',v:['ht','ht_smith','ht_bb','htm'],t:'top',bo:3,rest:150,c:'Haut du dos sur le banc, menton rentré, côtes basses. Pause 1 s en haut, fessiers serrés.'},
  {id:'rdl',v:['rdl','rdl_smith','rdl_db'],t:'dp',sets:3,rr:[6,10],rpe:8,rest:120,c:'Hanches en arrière, barre collée aux cuisses, dos droit. Garde 2 reps sous le coude.'},
- {id:'stepup',v:['stepup','stepup_smith'],t:'dp',sets:3,rr:[8,12],rpe:8,uni:1,rest:75,c:'Box à hauteur de genou. Pousse par le talon, redescends doucement.'},
+ {id:'stepup',v:['stepup_kb','stepup','stepup_smith'],t:'dp',sets:3,rr:[8,12],rpe:8,uni:1,rest:75,c:'Box à hauteur de genou. Pousse par le talon, redescends doucement.'},
  {id:'lcurl',v:['lcurl','lcurl_lie'],t:'dp',sets:3,rr:[10,15],rpe:8,rest:60,c:'Buste penché en avant. Contrôle la remontée.'},
  {id:'abd',v:['abd','abd_cable'],t:'dp',sets:3,rr:[15,25],rpe:9,rest:45,c:'Buste penché en avant, mains sur la machine : ça vise le haut des fessiers. Va presque au bout.'}]},
 J2:{n:'Haut du corps',s:'3 supersets + marche inclinée',min:35,fin:'walk',ex:[
@@ -330,7 +331,7 @@ function reqs(i){const T=STATUS[i],x=stats(),r=[{l:'Séances terminées',v:x.s,t
 const eligible=()=>S.st.lvl<5&&reqs(S.st.lvl+1).every(r=>r.v>=r.t-1e-9);
 const shouldAsk=()=>eligible()&&S.st.asks<4&&doneLogs().length>(S.st.lastAsk||0);
 function qDone(q,c){q=q||{};return {pas:num(q.pas)>=STEPS[c.b-1],prot:num(q.prot)>=S.cfg.p,vert:!!q.vert,eau:num(q.eau)>=(S.cfg.eau||2.5)}}
-function xpOfLog(l){let x=40+Object.values(l.ex||{}).concat(l.extra||[]).reduce((a,e)=>a+doneSets(e).length*4,0);if(cardioDone(l))x+=80;if(l.fb&&(l.fb.note||l.fb.nrj))x+=10;if(l.pr)x+=50;return x}
+function xpOfLog(l){let x=40+Object.values(l.ex||{}).concat(l.extra||[]).reduce((a,e)=>a+doneSets(e).length*4,0);if(cardioDone(l))x+=80+Math.min(2,Math.max(0,(l.cardio||[]).filter(c=>num(c.q)>0).length-1))*40;if(l.fb&&(l.fb.note||l.fb.nrj))x+=10;if(l.pr)x+=50;return x}
 function xpCalc(){
  const c=ctx(),t=today();let all=0,day=0;
  for(const l of doneLogs()){const x=xpOfLog(l);all+=x;if((l.doneAt||'').slice(0,10)===t||l.date===t)day+=x}
@@ -422,7 +423,7 @@ function charPanel(){
  <div class="lv"><small>LV</small><b>${L}</b></div><div class="xpb">${seg}</div><div class="xpl"><span>${b-x.all} XP avant LV ${L+1}</span>${x.day?`<em>+${x.day} XP</em>`:''}</div></div>
  <div class="sprbox">${sprite(S.st.lvl,'','')}<span class="rank">${STATUS[S.st.lvl].n.toUpperCase()}</span></div></div>
  <div class="stats">${st.map(([n,v,c])=>`<div>${n}<b>${v}</b><i><em style="width:${Math.min(100,v*2.5)}%;background:${c}"></em></i></div>`).join('')}</div>
- <button class="infob" data-act="info" aria-expanded="${S.info?'true':'false'}">${S.info?'Fermer':'ⓘ Que veulent dire ces stats ?'}</button>${S.info?`<div class="infop"><p><b>LV</b> : ton niveau. Tu gagnes de l’XP à chaque série (4), séance terminée (40), cardio (80, c’est doublé), ressenti rempli (10), record (50), bilan (30) et quête du jour (10).</p><p><b>FOR</b> (force) : part de 10 et gagne 1 point par % de progression sur ton hip thrust.</p><p><b>CAR</b> (cardio) : nombre de séances où tu as fait ton cardio.</p><p><b>RÉG</b> (régularité) : nombre de séances terminées.</p><p><b>TEC</b> (technique) : ton niveau sur l’exercice à une jambe du J3 (le split squat). Il y a 4 niveaux, du plus facile (au Smith) au plus dur (bulgare aux haltères). Chaque niveau débloqué vaut 5 points : niveau 1 = 5, niveau 2 = 10… jusqu’à 20.</p><p><b>MEN</b> (mental) : nombre de bilans et de ressentis que tu as remplis.</p><p>Tes stats servent aussi à débloquer tes évolutions (onglet Évolution).</p></div>`:''}</div>`;
+ <button class="infob" data-act="info" aria-expanded="${S.info?'true':'false'}">${S.info?'Fermer':'ⓘ Que veulent dire ces stats ?'}</button>${S.info?`<div class="infop"><p><b>LV</b> : ton niveau. Tu gagnes de l’XP à chaque série (4), séance terminée (40), cardio (80, c’est doublé, +40 par cardio en plus), ressenti rempli (10), record (50), bilan (30) et quête du jour (10).</p><p><b>FOR</b> (force) : part de 10 et gagne 1 point par % de progression sur ton hip thrust.</p><p><b>CAR</b> (cardio) : nombre de séances où tu as fait ton cardio.</p><p><b>RÉG</b> (régularité) : nombre de séances terminées.</p><p><b>TEC</b> (technique) : ton niveau sur l’exercice à une jambe du J3 (le split squat). Il y a 4 niveaux, du plus facile (au Smith) au plus dur (bulgare aux haltères). Chaque niveau débloqué vaut 5 points : niveau 1 = 5, niveau 2 = 10… jusqu’à 20.</p><p><b>MEN</b> (mental) : nombre de bilans et de ressentis que tu as remplis.</p><p>Tes stats servent aussi à débloquer tes évolutions (onglet Évolution).</p></div>`:''}</div>`;
 }
 function vHome(){
  const c=ctx(),x=xpCalc();const wk=S.logs.filter(l=>l.week===c.W);const done=wk.filter(l=>l.status==='done'&&l.day!=='J4').length;
@@ -667,8 +668,8 @@ function duelPts(sessions,chk,quests,ws,otherDates){
  const we=addD(ws,6),inW=d=>d>=ws&&d<=we;const ss=sessions.filter(x=>inW(x.date)).slice(0,4);
  const r={s:ss.length*100,c:Math.min(4,ss.filter(x=>x.cardio).length)*50,b:chk.some(c=>inW(c.date))?30:0,q:0,duo:0};
  for(const [d,n] of Object.entries(quests))if(inW(d))r.q+=Math.min(4,n)*10;
- r.duo=[...new Set(ss.map(x=>x.date))].filter(d=>otherDates.includes(d)).length*40;r.t=r.s+r.c+r.b+r.q+r.duo;return r}
-function freSess(){return doneLogs().map(l=>({date:l.date,n:P[l.day]?P[l.day].n:l.day,cardio:cardioDone(l)}))}
+ r.duo=[...new Set(ss.map(x=>x.date))].filter(d=>otherDates.includes(d)).length*40;r.x=ss.reduce((a,x)=>a+(x.b||0),0);r.t=r.s+r.c+r.b+r.q+r.duo+r.x;return r}
+function freSess(){return doneLogs().map(l=>({date:l.date,n:P[l.day]?P[l.day].n:l.day,cardio:cardioDone(l),b:bonusOf(l)}))}
 function freQ(){const c=ctx(),o={};for(const [d,q] of Object.entries(S.quests))o[d]=Object.values(qDone(q,c)).filter(Boolean).length;return o}
 function duelWeek(ws){const fs=freSess(),os=OPP.logs;
  return {f:duelPts(fs,S.checkins,freQ(),ws,os.map(x=>x.date)),o:duelPts(os,OPP.chk,OPP.quests,ws,fs.map(x=>x.date))}}
@@ -683,7 +684,7 @@ function duelLine(w,ws,past){const d=w.f.t-w.o.t,a=Math.abs(d);
 function duelHist(){const out=[];let ws=wkStart('2026-11-30');const cur=wkStart(today());while(ws<cur){out.push([ws,duelWeek(ws)]);ws=addD(ws,7)}return out.reverse()}
 function vDuel(){
  const ws=wkStart(today()),w=duelWeek(ws),T=Math.max(1,w.f.t+w.o.t),pf=Math.round(w.f.t/T*100);
- const rows=[['Séances (100)','s'],['Cardio (50)','c'],['Quêtes (10)','q'],['Bilan (30)','b'],['Séance duo (40)','duo']];
+ const rows=[['Séances (100)','s'],['Cardio (50)','c'],['Quêtes (10)','q'],['Bilan (30)','b'],['Séance duo (40)','duo'],['Bonus effort','x']];
  const os=OPP.logs.filter(x=>x.date>=ws).sort((a,b)=>b.date.localeCompare(a.date));const fd=freSess().map(x=>x.date);const hist=duelHist();
  return `<div class="wrap"><div class="top"><span class="pill">Duel</span><span class="pill">Semaine du ${fmtD(ws)}</span></div>
  <div class="panel"><div class="burst"></div><div style="position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:14px">
@@ -693,8 +694,8 @@ function vDuel(){
  <div style="position:relative;margin:0 14px 14px;height:14px;border-radius:3px;overflow:hidden;background:#2747ff;transform:skew(-15deg)"><i style="display:block;height:100%;width:${pf}%;background:linear-gradient(90deg,#ff3d9a,#ff8cc6)"></i></div></div>
  ${loveCard(duelLine(w,ws),'— Le commentateur du duel')}
  <div class="card"><h2>Le détail</h2>${rows.map(([n,k])=>`<div class="bar"><div><span>${n}</span><b><span style="color:#ff8cc6">${w.f[k]}</span> · <span style="color:#8ea0ff">${w.o[k]}</span></b></div></div>`).join('')}
- <p class="xs mut" style="margin:12px 0 0">Score équilibré : séances (4 max), cardio, quêtes (4 par jour max), bilan. Une séance faite le même jour que l’autre = séance duo, +40 pour chacun.</p></div>
- <div class="card"><h2>Les séances d’Oli</h2>${os.length?os.map(x=>`<div class="li"><span>${fmtD(x.date)} · <b>${esc(x.n)}</b>${fd.includes(x.date)?' <span class="badge go">DUO</span>':''}</span><b>+${100+(x.cardio?50:0)}</b></div>`).join(''):'<p class="sm mut">Pas encore de séance cette semaine.</p>'}</div>
+ <p class="xs mut" style="margin:12px 0 0">Score équilibré : séances (4 max), cardio, quêtes (4 par jour max), bilan. Une séance faite le même jour que l’autre = séance duo, +40 pour chacun. Bonus effort : +15 par exo en plus (2 max), +25 pour un cardio en plus.</p></div>
+ <div class="card"><h2>Les séances d’Oli</h2>${os.length?os.map(x=>`<div class="li"><span>${fmtD(x.date)} · <b>${esc(x.n)}</b>${fd.includes(x.date)?' <span class="badge go">DUO</span>':''}</span><b>+${100+(x.cardio?50:0)+(x.b||0)}</b></div>`).join(''):'<p class="sm mut">Pas encore de séance cette semaine.</p>'}</div>
  ${hist.length?`<div class="card"><h2>Semaines passées</h2>${hist.map(([d,h])=>`<div class="li"><span>${fmtD(d)}</span><b>${h.f.t>h.o.t?'Fré':h.f.t<h.o.t?'Oli':'Égalité'} · ${h.f.t} – ${h.o.t}</b></div>`).join('')}</div>`:''}
  <p class="ver">Version ${VERSION} · <button data-act="logout" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;padding:0;cursor:pointer">Se déconnecter</button></p></div>`;
 }
@@ -794,6 +795,8 @@ function setOpp(d,live){const prev=OPP_REV;
  if(S.view!=='sess')rerender()}
 function bootPopup(){if(!VIEW)nextPopup()}
 
+/* bonus d'effort : exo en plus +15 (max 2), cardio en plus +25 (max 1) */
+function bonusOf(l){const ex=(l.extra||[]).filter(e=>doneSets(e).length).length,cd=Math.max(0,(l.cardio||[]).filter(c=>num(c.q)>0).length-1);return Math.min(30,ex*15)+Math.min(25,cd*25)}
 /* ---------- cloud (Supabase) : synchro automatique entre les deux apps ---------- */
 const SB_URL='https://gaiclzklhbkxpjgduoxw.supabase.co',SB_KEY='sb_publishable_qFwyTCnZDOAdvEJH6di1uw_9O3esvUe';
 let SB=null,ME=null,TGT=null,OTHER=null,VIEW=false;
