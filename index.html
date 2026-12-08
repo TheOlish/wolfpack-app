@@ -140,7 +140,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='3.7';
+const VERSION='3.8';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -232,12 +232,12 @@ J1:{n:'Fessiers — Force',s:'Hip thrust lourd + arrière des cuisses',min:60,fi
  {id:'stepup',v:['stepup_kb','stepup','stepup_smith'],t:'dp',sets:3,rr:[8,12],rpe:8,uni:1,rest:75,c:'Box à hauteur de genou. Pousse par le talon, redescends doucement.'},
  {id:'lcurl',v:['lcurl','lcurl_lie'],t:'dp',sets:3,rr:[10,15],rpe:8,rest:60,c:'Buste penché en avant. Contrôle la remontée.'},
  {id:'abd',v:['abd','abd_cable'],t:'dp',sets:3,rr:[15,25],rpe:9,rest:45,c:'Buste penché en avant, mains sur la machine : ça vise le haut des fessiers. Va presque au bout.'}]},
-J2:{n:'Haut du corps',s:'Développé incliné lourd + 2 supersets + marche inclinée',min:45,fin:'walk',ex:[
+J2:{n:'Haut du corps',s:'Développé incliné lourd + dos, épaules, triceps + marche inclinée',min:55,fin:'walk',ex:[
  {id:'inc',v:['inc_bb','inc_s','incdb','inc_m'],t:'top',bo:2,rest:150,c:'Barre au-dessus du haut de la poitrine. Règle les sécurités à hauteur de poitrine ou fais-toi parer : tu peux lâcher la barre sans risque.'},
- {id:'lat',ss:'A',v:['lat','lat_m','lat2'],t:'dp',sets:3,rr:[8,12],rpe:8,rest:15,c:'Poitrine vers la barre, coudes vers les poches.'},
- {id:'latr',ss:'A',v:['latr','latr_m','latr_c'],t:'dp',sets:3,rr:[12,20],rpe:9,rest:75,c:'Monte jusqu’aux épaules, pas plus. Lente à la descente.'},
- {id:'row',ss:'B',v:['row','row_s','row_m','row_c'],t:'dp',sets:3,rr:[8,12],rpe:8,rest:15,c:'Poitrine collée au support, tire avec les coudes.'},
- {id:'tri',ss:'B',v:['tri','tri_db'],t:'dp',sets:2,rr:[10,15],rpe:9,rest:60,c:'Coudes fixes le long du corps.'},
+ {id:'lat',v:['lat','lat_m','lat2'],t:'dp',sets:3,rr:[8,12],rpe:8,rest:90,c:'Poitrine vers la barre, coudes vers les poches.'},
+ {id:'latr',v:['latr','latr_m','latr_c'],t:'dp',sets:3,rr:[12,20],rpe:9,rest:75,c:'Monte jusqu’aux épaules, pas plus. Lente à la descente.'},
+ {id:'row',v:['row','row_s','row_m','row_c'],t:'dp',sets:3,rr:[8,12],rpe:8,rest:90,c:'Poitrine collée au support, tire avec les coudes.'},
+ {id:'tri',v:['tri','tri_db'],t:'dp',sets:2,rr:[10,15],rpe:9,rest:60,c:'Coudes fixes le long du corps.'},
  {id:'kick',v:['kick','kick_m'],t:'dp',sets:2,rr:[12,15],rpe:9,uni:1,rest:45,c:'Buste penché, jambe vers l’arrière et un peu vers l’extérieur.'}]},
 J3:{n:'Cuisses + Fessiers',s:'Presse lourde + exercice une jambe',min:55,fin:'sled',ex:[
  {id:'press',v:['press','press45','hack','belt','squat_smith'],t:'top',bo:2,rOff:2,rest:150,c:'Pieds hauts et écartés = plus de fessiers. Descends bas sans décoller les fesses.'},
