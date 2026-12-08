@@ -129,7 +129,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='2.6';
+const VERSION='2.7';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -206,7 +206,7 @@ const VAR={
  dips:{n:'Dips lestés (lest ajouté)',g:'DI',f:1,inc:2.5},
  dips_bw:{n:'Dips poids de corps',g:'DB0',f:0,inc:0},dips_m:{n:'Dips machine',g:'DI',f:6,inc:5},
  /* dos */
- row:{n:'Rowing barre',g:'U',f:1.05,inc:2.5},lat:{n:'Tirage vertical',g:'U',f:.92,inc:2.5},lat2:{n:'Tirage vertical prise serrée',g:'U',f:.85,inc:2.5},lat_m:{n:'Tirage machine convergente',g:'U',f:1,inc:2.5},row_m:{n:'Rowing machine',g:'U',f:.95,inc:2.5},row_c:{n:'Rowing poulie basse',g:'U',f:.9,inc:2.5},row_sup:{n:'Rowing barre prise supination',g:'U',f:.95,inc:2.5},row_db:{n:'Rowing haltère (par haltère)',g:'U',f:.4,inc:2},
+ row:{n:'Rowing barre',g:'U',f:1.05,inc:2.5},lat:{n:'Tirage vertical',g:'U',f:.92,inc:2.5},lat2:{n:'Tirage vertical prise serrée',g:'U',f:.85,inc:2.5},lat_m:{n:'Tirage machine convergente',g:'U',f:1,inc:2.5},row_m:{n:'Rowing machine',g:'U',f:.95,inc:2.5},row_c:{n:'Rowing poulie basse',g:'U',f:.9,inc:2.5},row_sup:{n:'Rowing barre prise supination',g:'U',f:.95,inc:2.5},pull_c:{n:'Pull-over poulie haute (bras tendus)',g:'U',f:.26,inc:2.5},row_db:{n:'Rowing haltère (par haltère)',g:'U',f:.4,inc:2},
  /* tractions lestées */
  pullup:{n:'Tractions lestées (lest ajouté)',g:'PU',f:1,inc:2.5},pullup_bw:{n:'Tractions poids de corps',g:'PU',f:.5,inc:2.5},
  /* biceps */
@@ -238,9 +238,9 @@ J1:{n:'Push — Force',s:'Développé couché lourd + épaules/triceps',min:70,f
  {id:'tri',v:['tri','tri_barre','tri_db'],t:'dp',sets:3,rr:[10,15],rpe:9,rest:60,c:'Coudes fixes le long du corps.'}]},
 J2:{n:'Pull — Force + dos',s:'Rowing lourd + dos/biceps',min:65,fin:'row',ex:[
  {id:'row',v:['row','lat_m','row_m'],t:'top',bo:2,rest:180,c:'Buste ~45°, dos neutre, tire la barre vers le nombril avec les coudes.'},
- {id:'pullup',v:['pullup','pullup_bw'],t:'dp',sets:3,rr:[5,8],rpe:8,rest:120,c:'Amplitude complète, menton au-dessus. Lest progressif, poids de corps si besoin.'},
+ {id:'pullup',v:['pullup_bw','pullup'],t:'dp',sets:3,rr:[5,8],rpe:8,rest:120,c:'Amplitude complète, menton au-dessus. Lest progressif, poids de corps si besoin.'},
  {id:'lat',v:['lat','lat_m','lat2'],t:'dp',sets:3,rr:[8,12],rpe:8,rest:90,c:'Poitrine vers la barre, coudes vers les poches.'},
- {id:'row_c',v:['row_sup','row_c','row_m','row_db'],t:'dp',sets:3,rr:[10,12],rpe:8,rest:75,c:'Serre les omoplates, tire avec les coudes.'},
+ {id:'row_c',v:['pull_c','row_db','row_sup','row_c'],t:'dp',sets:3,rr:[12,15],rpe:8,rest:60,c:'Bras presque tendus, descends la barre jusqu’aux cuisses en serrant les dorsaux.'},
  {id:'curl',v:['curl','curl_db','curl_c'],t:'dp',sets:3,rr:[8,12],rpe:9,rest:60,c:'Coudes fixes, pas d’élan.'},
  {id:'facepull',v:['facepull'],t:'dp',sets:3,rr:[15,20],rpe:9,rest:45,c:'Tire vers le front, coudes hauts. Épaules en bonne santé.'}]},
 J3:{n:'Legs — Force + KB',s:'Squat + deadlift + kettlebell',min:75,fin:'bike',ex:[
