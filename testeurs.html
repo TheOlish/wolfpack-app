@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gymonsters · Questionnaire testeurs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0d0c;--card:#1b1714;--line:#3a322b;--ink:#f6efe6;--mut:#b9ab9a;--acc:#d9482b;--acc2:#e9a93c}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
+.hero{position:relative;border-radius:14px;overflow:hidden;min-height:170px;display:flex;align-items:flex-end;padding:16px;margin-bottom:16px;background:#222 url(q-perso.jpg?v=2) center/cover}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.75),rgba(0,0,0,.25)),linear-gradient(0deg,rgba(0,0,0,.6),transparent 60%)}
+.hero>*{position:relative}h1,h2{font-family:'Dela Gothic One',Inter,sans-serif;font-weight:400;margin:0;line-height:1.1}
+h1{font-size:30px;text-shadow:0 2px 0 #000}h2{font-size:22px;margin:4px 0 6px}.mut{color:var(--mut)}.sm{font-size:14px}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:6px 0 18px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 10px;font:inherit;cursor:pointer}
+.opt.on{border-color:var(--acc2);background:#2a2118}
+input[type=text],textarea{width:100%;background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:14px;font:inherit}
+textarea{min-height:110px;resize:vertical}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:16px;font:800 17px Inter,sans-serif;background:var(--acc);color:#fff;cursor:pointer;margin-top:10px;text-align:center;text-decoration:none}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.row{display:flex;gap:10px}.row .btn{flex:1}.err{color:#ff8a73;font-size:14px;min-height:20px;margin:4px 0}
+pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font:13px/1.5 Inter,sans-serif;color:var(--mut)}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mut);margin:12px 0}.chk input{width:22px;height:22px;flex:none;margin-top:1px}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+const Q=[
+ {k:'nom',t:'text',q:'Ton prénom ou ton pseudo',ph:'Ex. Sam'},
+ {k:'age',t:'one',q:'Ta tranche d’âge',o:['18-24','25-34','35-44','45-54','55 et plus']},
+ {k:'genre',t:'one',q:'Tu es…',o:['Un homme','Une femme','Autre / je préfère ne pas dire']},
+ {k:'activite',t:'one',q:'Aujourd’hui, ton activité physique, c’est plutôt…',o:['Quasiment rien','De la marche, sans plus','Un sport hors salle (yoga, course, foot…)','La salle de temps en temps','La salle régulièrement, avec un programme']},
+ {k:'sports',t:'multi',q:'Ce que tu pratiques (plusieurs choix possibles)',o:['Musculation','Yoga / pilates','Course à pied','Sports collectifs','Sports de combat','Natation','Vélo','Danse','Rien pour l’instant']},
+ {k:'frequence',t:'one',q:'Combien de fois par semaine ?',o:['0','1','2 à 3','4 à 5','6 ou plus']},
+ {k:'anciennete',t:'one',q:'Depuis combien de temps tu t’entraînes en salle ?',o:['Jamais','Moins de 6 mois','6 mois à 2 ans','2 à 5 ans','Plus de 5 ans']},
+ {k:'objectif',t:'one',q:'Ton objectif principal',o:['Reprendre le sport en douceur','Perdre du gras','Prendre du muscle','Gagner en force','Être en forme, me sentir mieux','Souplesse et mobilité','Préparer une compétition']},
+ {k:'freins',t:'multi',q:'Qu’est-ce qui t’empêche d’être régulier ? (plusieurs choix)',o:['Le manque de temps','La motivation','Je ne sais pas quoi faire en salle','Le regard des autres','La fatigue','Une douleur ou une blessure','Le budget','Rien, je suis régulier']},
+ {k:'lieu',t:'one',q:'Où tu préfères t’entraîner ?',o:['En salle','À la maison','Dehors','Un mélange']},
+ {k:'duree',t:'one',q:'Le temps que tu peux y consacrer par séance',o:['20-30 min','30-45 min','45-60 min','Plus d’1 h']},
+ {k:'habitudes',t:'multi',q:'Les habitudes que tu aimerais travailler (plusieurs choix)',o:['Marcher plus','Boire plus d’eau','Mieux dormir','Manger plus sain','Réduire la cigarette','Réduire l’alcool','Réduire le sucre','Lire','Méditer','Moins d’écrans']},
+ {k:'motivation',t:'multi',q:'Ce qui te motiverait le plus (plusieurs choix)',o:['Le jeu et les récompenses','Défier mon/ma partenaire ou un ami','Les classements','Voir mes progrès','Être guidé pas à pas','Une communauté']},
+ {k:'avec',t:'one',q:'Tu te vois t’entraîner…',o:['Seul','En couple','Avec un ami','En groupe']},
+ {k:'douleur',t:'text',opt:1,q:'Une douleur ou une blessure à prendre en compte ? (facultatif)',ph:'Ex. genou droit sensible'},
+ {k:'attente',t:'area',opt:1,q:'En une phrase : qu’est-ce que tu attends d’une appli comme celle-là ? (facultatif)',ph:'Ce qui te donnerait envie de l’ouvrir chaque jour…'}];
+let i=-1,A={},sel=null;const app=document.getElementById('app');const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function txt(){return 'GYMONSTERS · Questionnaire testeur\n\n'+Q.map(x=>{const v=A[x.k];return `• ${x.q.replace(/ \(.*\)$/,'')} : ${Array.isArray(v)?v.join(', '):(v||'–')}`}).join('\n')}
+function render(){
+ if(i<0){app.innerHTML=`<div class="hero"><div><h1>Gymonsters</h1><div class="sm" style="color:#eee">Questionnaire testeurs · 3 minutes</div></div></div>
+ <h2>Aide-nous à créer l’appli</h2><p class="mut">Gymonsters, c’est une appli de sport en forme de jeu : ta créature évolue avec tes séances, et tu peux défier ton partenaire ou tes amis. Tes réponses nous servent à construire un programme qui marche pour tout le monde, du débutant au sportif confirmé.</p>
+ <p class="mut sm">Il n’y a pas de bonne ou de mauvaise réponse. À la fin, tu nous envoies tes réponses sur WhatsApp en un tap.</p><button class="btn" id="go">C’est parti</button>`;
+ document.getElementById('go').onclick=()=>{i=0;render()};return}
+ if(i>=Q.length){const t=txt();
+  app.innerHTML=`<h2>Merci ${esc(A.nom||'')} !</h2><p class="mut">Dernière étape : envoie tes réponses à Oli.</p>
+  <label class="chk"><input type="checkbox" id="ok"><span>J’accepte que mes réponses servent uniquement à préparer la version test de Gymonsters. Elles ne seront ni partagées ni revendues.</span></label><div class="err" id="er"></div>
+  <a class="btn" id="wa" href="#">Envoyer sur WhatsApp</a><button class="btn ghost" id="cp">Copier mes réponses</button><button class="btn ghost" id="bk">Modifier mes réponses</button>
+  <p class="mut sm" style="margin-top:18px">Aperçu :</p><pre>${esc(t)}</pre>`;
+  const ok=document.getElementById('ok'),er=document.getElementById('er');ok.onchange=()=>er.textContent='';
+  document.getElementById('wa').onclick=e=>{e.preventDefault();if(!ok.checked){er.textContent='Coche la case pour continuer.';return}location.href='https://wa.me/?text='+encodeURIComponent(t)};
+  document.getElementById('cp').onclick=async()=>{if(!ok.checked){er.textContent='Coche la case pour continuer.';return}try{await navigator.clipboard.writeText(t);er.style.color='#9fd39b';er.textContent='Copié ! Colle-le dans un message à Oli.'}catch(x){er.textContent='Sélectionne le texte de l’aperçu et copie-le.'}};
+  document.getElementById('bk').onclick=()=>{i=Q.length-1;sel=A[Q[i].k];render()};return}
+ const x=Q[i];const v=A[x.k];sel=sel??(x.t==='multi'?(v||[]).slice():v);
+ let body='';
+ if(x.t==='one')body=x.o.map(o=>`<button class="opt${sel===o?' on':''}" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+ else if(x.t==='multi')body=x.o.map(o=>`<button class="opt${(sel||[]).includes(o)?' on':''}" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+ else if(x.t==='text')body=`<input type="text" id="tx" value="${esc(sel||'')}" placeholder="${esc(x.ph||'')}">`;
+ else body=`<textarea id="tx" placeholder="${esc(x.ph||'')}">${esc(sel||'')}</textarea>`;
+ app.innerHTML=`<div class="sm mut">Question ${i+1} sur ${Q.length}</div><div class="bar"><i style="width:${Math.round(100*i/Q.length)}%"></i></div>
+ <h2>${esc(x.q)}</h2><div style="margin-top:14px">${body}</div><div class="err" id="er"></div>
+ <div class="row"><button class="btn ghost" id="pv">Retour</button><button class="btn" id="nx">${i===Q.length-1?'Terminer':'Suivant'}</button></div>`;
+ app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=b.dataset.o;if(x.t==='one'){sel=o;A[x.k]=o;setTimeout(()=>{i++;sel=null;render();scrollTo(0,0)},180);render()}else{sel=sel||[];sel=sel.includes(o)?sel.filter(y=>y!==o):[...sel,o];render()}});
+ const tx=document.getElementById('tx');if(tx){tx.oninput=()=>{sel=tx.value;document.getElementById('er').textContent=''};if(!x.opt)tx.focus()}
+ document.getElementById('pv').onclick=()=>{i--;sel=null;render();scrollTo(0,0)};
+ document.getElementById('nx').onclick=()=>{let val=x.t==='multi'?(sel||[]):(tx?tx.value.trim():sel);
+  if(!x.opt&&(!val||(Array.isArray(val)&&!val.length))){document.getElementById('er').textContent=x.t==='multi'?'Choisis au moins une réponse.':x.t==='one'?'Choisis une réponse.':'Écris ta réponse pour continuer.';return}
+  A[x.k]=val;i++;sel=null;render();scrollTo(0,0)};
+}
+render();
+</script></body></html>
