@@ -871,6 +871,7 @@ const djTint=c=>c?`<i class="djt" style="background:${c}"></i>`:'';
 .panel .djt{-webkit-mask-position:${DJ.pos};mask-position:${DJ.pos}}
 .panel .djsh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(8,5,8,.86) 0%,rgba(8,5,8,.62) 42%,rgba(8,5,8,.12) 72%,rgba(8,5,8,0) 100%),linear-gradient(0deg,rgba(8,5,8,.92) 0%,rgba(8,5,8,.55) 28%,rgba(8,5,8,0) 50%)}
 .panel.dj .sprbox{cursor:pointer}
+.panel.dj .djbg,.panel.dj .djt,.panel.dj .djsh{height:var(--djh,100%);bottom:auto}
 .djgo{position:absolute;top:8px;right:8px;z-index:3;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;font:800 11px/1 Inter,sans-serif;letter-spacing:.08em;padding:6px 9px;border-radius:999px;cursor:pointer;backdrop-filter:blur(4px)}
 #dojo{position:fixed;inset:0;z-index:9000;background:#000;display:none;overflow:hidden}#dojo.on{display:block}
 #dojo .djblur{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(22px) brightness(.45)}
@@ -893,7 +894,7 @@ const djTint=c=>c?`<i class="djt" style="background:${c}"></i>`:'';
 .djsw button.wh{background:repeating-linear-gradient(45deg,#f4eee2 0 5px,#ddd4c3 5px 10px)}`;document.head.appendChild(st)})();
 function djWon(){return TRO.map(t=>({t,r:troLv(t)})).filter(x=>x.r.lv>0)}
 function dojoPaint(){if(S.view!=='home')return;const p=document.querySelector('#app .panel');if(!p||p.classList.contains('dj'))return;
- p.classList.add('dj');
+ p.classList.add('dj');const hh=s=>{const n=p.querySelector(s);return n?n.offsetHeight:0};p.style.setProperty('--djh',(hh('.pin')+hh('.stats')+hh('.infob'))+'px');
  p.insertAdjacentHTML('afterbegin',`<img class="djbg" src="${DJ.img}" alt="" style="object-position:${DJ.pos}">${djTint(djCol())}<i class="djsh"></i><button class="djgo" data-dj="open">⛩ MON DOJO</button>`);
  const sb=p.querySelector('.sprbox');if(sb)sb.dataset.dj='open';
  if(!VIEW){try{if(!localStorage.getItem(LK+'_djnews')){localStorage.setItem(LK+'_djnews','1');arcade(`<div style="display:flex;gap:12px;align-items:center"><span style="font-size:34px">⛩</span><div><div style="font-size:11px;letter-spacing:.12em;font-weight:900;color:var(--acc2)">NOUVEAU</div><b style="font-size:18px">Ta créature a son dojo</b><div style="font-size:12px;color:var(--mut)">Touche-la pour entrer : tes trophées sont sur l’étagère.</div></div></div>`,1)}}catch(e){}}}

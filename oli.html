@@ -109,7 +109,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 .warn{background:#121722;border:1px solid #263247;border-radius:8px;padding:10px 12px;font-size:14px;margin-top:12px}
 .q{font-weight:700;margin:14px 0 2px}
 .ver{text-align:center;font:600 12px Inter;color:#55575f;margin:22px 0 0}
-#evo{position:fixed;inset:0;z-index:20;display:none;background:#060608;align-items:center;justify-content:center;padding:20px}#evo.on{display:flex}.vs{width:96px;height:96px;margin:0 auto}.vs svg{width:100%;height:100%}
+#evo{position:fixed;inset:0;z-index:20;display:none;background:#060608;align-items:center;justify-content:center;padding:20px}#evo.on{display:flex}.infob{display:block;width:100%;min-height:44px;border:0;border-top:1px dashed var(--line);background:none;color:var(--acc2);font:700 13px Inter,sans-serif;cursor:pointer;position:relative}.infop{position:relative;padding:4px 14px 12px;font-size:14px;line-height:1.45}.infop p{margin:6px 0}.vs{width:96px;height:96px;margin:0 auto}.vs svg{width:100%;height:100%}
 .gb{width:100%;max-width:400px;background:#c7cdb6;border-radius:10px 10px 40px 10px;padding:18px;box-shadow:0 0 0 6px #22232b,0 0 0 9px #44464f}
 .gbs{background:#d7e0c6;border:4px solid #2b3a28;padding:14px;text-align:center;color:#1d2b1a}
 .gbs canvas{width:180px;height:180px;margin:6px auto 12px}
@@ -129,7 +129,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='2.8';
+const VERSION='2.9';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -334,7 +334,7 @@ function stats(){
 }
 function reqs(i){const T=STATUS[i],x=stats(),r=[{l:'Séances terminées',v:x.s,t:T.s,txt:`${x.s}/${T.s}`},{l:'Cardios faits',v:x.f,t:T.f,txt:`${x.f}/${T.f}`}];
  if(T.str)r.push({l:'Force au développé couché',v:x.str-1,t:T.str-1,txt:`+${Math.max(0,Math.round((x.str-1)*100))} % / +${Math.round((T.str-1)*100)} %`});
- if(T.kb!=null)r.push({l:'Niveau kettlebell',v:x.kb,t:T.kb,txt:`${KB_W[x.kb]} / ${KB_W[T.kb]} kg`});
+ if(T.kb!=null)r.push({l:'Technique (swing kettlebell)',v:x.kb,t:T.kb,txt:`${KB_W[x.kb]} / ${KB_W[T.kb]} kg`});
  return r;}
 const eligible=()=>S.st.lvl<4&&reqs(S.st.lvl+1).every(r=>r.v>=r.t-1e-9);
 const shouldAsk=()=>eligible()&&S.st.asks<4&&doneLogs().length>(S.st.lastAsk||0);
@@ -351,7 +351,7 @@ const lvlAt=xp=>Math.max(1,Math.floor((1+Math.sqrt(1+4*xp/15))/2));
 const xpFor=L=>15*L*(L-1);
 function streak(){const c=ctx();const n=w=>doneLogs().filter(l=>l.week===w&&l.day!=='J4').length;let s=0,w=c.W;if(n(w)>=3)s++;w--;while(w>=1&&n(w)>=3){s++;w--}return s}
 function charStats(){const x=stats(),dl=doneLogs();
- return [['FOR',10+Math.max(0,Math.round((x.str-1)*100)),'#2f8bff'],['CAR',x.f,'#e01e2b'],['RÉG',x.s,'#9aa0ad'],['KB',KB_W[S.lad],'#6b9dff'],['MEN',S.checkins.length+dl.filter(l=>l.fb&&(l.fb.note||l.fb.nrj)).length,'#c81e2b']]}
+ return [['FOR',10+Math.max(0,Math.round((x.str-1)*100)),'#2f8bff'],['CAR',x.f,'#e01e2b'],['RÉG',x.s,'#9aa0ad'],['TEC',(S.lad+1)*5,'#6b9dff'],['MEN',S.checkins.length+dl.filter(l=>l.fb&&(l.fb.note||l.fb.nrj)).length,'#c81e2b']]}
 
 /* ---------- stockage ---------- */
 let LK='wlf_v1';
@@ -428,7 +428,8 @@ function charPanel(){
  return `<div class="panel"><div class="burst"></div><div class="pin"><div><div class="pname">Oli</div><span class="pst">forme ${CREA[S.st.lvl]}</span>
  <div class="lv"><small>LV</small><b>${L}</b></div><div class="xpb">${seg}</div><div class="xpl"><span>${b-x.all} XP avant LV ${L+1}</span>${x.day?`<em>+${x.day} aujourd’hui</em>`:''}</div></div>
  <div class="sprbox">${sprite(S.st.lvl,'','')}<span class="rank">${STATUS[S.st.lvl].n.toUpperCase()}</span></div></div>
- <div class="stats">${st.map(([n,v,c])=>`<div>${n}<b>${v}</b><i><em style="width:${Math.min(100,v*2.5)}%;background:${c}"></em></i></div>`).join('')}</div></div>`;
+ <div class="stats">${st.map(([n,v,c])=>`<div>${n}<b>${v}</b><i><em style="width:${Math.min(100,v*2.5)}%;background:${c}"></em></i></div>`).join('')}</div>
+ <button class="infob" data-act="info" aria-expanded="${S.info?'true':'false'}">${S.info?'Fermer':'ⓘ Que veulent dire ces stats ?'}</button>${S.info?`<div class="infop"><p><b>FOR</b> (force) : part de 10 et gagne 1 point par % de progression sur ton développé couché.</p><p><b>CAR</b> (cardio) : nombre de séances où tu as fait ton cardio.</p><p><b>RÉG</b> (régularité) : nombre de séances terminées.</p><p><b>TEC</b> (technique) : ton niveau sur l’exercice échelle, le swing kettlebell. 4 niveaux (20, 24, 28 puis 32 kg), chaque niveau vaut 5 points : 20 kg = 5, 24 kg = 10… jusqu’à 20.</p><p><b>MEN</b> (mental) : nombre de bilans et de ressentis que tu as remplis.</p><p>Tes stats servent aussi à débloquer tes évolutions (onglet Évolution).</p></div>`:''}</div>`;
 }
 function vHome(){
  const c=ctx(),x=xpCalc();const wk=S.logs.filter(l=>l.week===c.W);const done=wk.filter(l=>l.status==='done'&&l.day!=='J4').length;
@@ -659,6 +660,7 @@ document.addEventListener('change',async ev=>{const el=ev.target,f=el.dataset.f;
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
  if(a==='nav'){S.view=b.dataset.v;S.flash=null;S.showCopy=null;S.bilSent=0;S.stNo=0;render();scrollTo(0,0)}
  else if(a==='tab'){S.tab=b.dataset.v;rerender()}
+ else if(a==='info'){S.info=!S.info;rerender()}
  else if(a==='qchk'){const k=b.dataset.k,c=ctx(),q=S.quests[today()]||{};const on=qDone(q,c)[k];
   if(k==='cig')await saveQuest('cig',!on);else if(k==='pas')await saveQuest('pas',on?0:STEPS[c.b-1]);else if(k==='prot')await saveQuest('prot',on?0:S.cfg.p);else if(k==='eau')await saveQuest('eau',on?0:(S.cfg.eau||3));else if(k==='sommeil')await saveQuest('sommeil',on?0:7);
   if(!on)toast('Quête validée : +10 XP');rerender()}
@@ -856,6 +858,7 @@ const djTint=c=>c?`<i class="djt" style="background:${c}"></i>`:'';
 .panel .djt{-webkit-mask-position:${DJ.pos};mask-position:${DJ.pos}}
 .panel .djsh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(8,5,8,.86) 0%,rgba(8,5,8,.62) 42%,rgba(8,5,8,.12) 72%,rgba(8,5,8,0) 100%),linear-gradient(0deg,rgba(8,5,8,.92) 0%,rgba(8,5,8,.55) 28%,rgba(8,5,8,0) 50%)}
 .panel.dj .sprbox{cursor:pointer}
+.panel.dj .djbg,.panel.dj .djt,.panel.dj .djsh{height:var(--djh,100%);bottom:auto}
 .djgo{position:absolute;top:8px;right:8px;z-index:3;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;font:800 11px/1 Inter,sans-serif;letter-spacing:.08em;padding:6px 9px;border-radius:999px;cursor:pointer;backdrop-filter:blur(4px)}
 #dojo{position:fixed;inset:0;z-index:9000;background:#000;display:none;overflow:hidden}#dojo.on{display:block}
 #dojo .djblur{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(22px) brightness(.45)}
@@ -878,7 +881,7 @@ const djTint=c=>c?`<i class="djt" style="background:${c}"></i>`:'';
 .djsw button.wh{background:repeating-linear-gradient(45deg,#f4eee2 0 5px,#ddd4c3 5px 10px)}`;document.head.appendChild(st)})();
 function djWon(){return TRO.map(t=>({t,r:troLv(t)})).filter(x=>x.r.lv>0)}
 function dojoPaint(){if(S.view!=='home')return;const p=document.querySelector('#app .panel');if(!p||p.classList.contains('dj'))return;
- p.classList.add('dj');
+ p.classList.add('dj');const hh=s=>{const n=p.querySelector(s);return n?n.offsetHeight:0};p.style.setProperty('--djh',(hh('.pin')+hh('.stats')+hh('.infob'))+'px');
  p.insertAdjacentHTML('afterbegin',`<img class="djbg" src="${DJ.img}" alt="" style="object-position:${DJ.pos}">${djTint(djCol())}<i class="djsh"></i><button class="djgo" data-dj="open">⛩ MON DOJO</button>`);
  const sb=p.querySelector('.sprbox');if(sb)sb.dataset.dj='open';
  if(!VIEW){try{if(!localStorage.getItem(LK+'_djnews')){localStorage.setItem(LK+'_djnews','1');arcade(`<div style="display:flex;gap:12px;align-items:center"><span style="font-size:34px">⛩</span><div><div style="font-size:11px;letter-spacing:.12em;font-weight:900;color:var(--acc2)">NOUVEAU</div><b style="font-size:18px">Ta créature a son dojo</b><div style="font-size:12px;color:var(--mut)">Touche-la pour entrer : tes trophées sont sur l’étagère.</div></div></div>`,1)}}catch(e){}}}
