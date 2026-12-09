@@ -140,7 +140,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='3.8';
+const VERSION='3.9';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -854,6 +854,69 @@ const qArt=k=>QIMG[k]?`<img class="bgart qimg" src="${QIMG[k]}" alt="" loading="
 .qcard:has(.qimg) .qmeta{color:#f1f1f1;text-shadow:0 1px 3px rgba(0,0,0,.9)}
 .qcard.done:has(.qimg){opacity:.85}.qcard.done .qimg{filter:grayscale(.5) brightness(.8)}`;document.head.appendChild(st)})();
 
+/* ---------- dojo : décor de la créature + étagère à trophées ---------- */
+const DJ=APP==='fre'
+ ?{img:'dojo-taureau.jpg',mask:'mask-taureau.png',def:'#ff3d9a',feet:13,w:50,pos:'50% 64%',
+   rows:[[736,[550,582,614,646]],[780,[552,584,616,648]],[836,[556,588,620,652]]]}
+ :{img:'dojo-loup.jpg',mask:'mask-loup.png',def:'#2f7bff',feet:14,w:52,pos:'50% 66%',
+   rows:[[748,[672,702,732]],[784,[672,702,732]],[818,[670,700,730]],[862,[664,696,728]]]};
+const DJC=[['#ff3d9a','Rose'],['#e53935','Rouge'],['#ff8a00','Orange'],['#f5c451','Or'],['#2bb673','Vert'],['#2f7bff','Bleu'],['#8e5cff','Violet'],['#2a2a2a','Noir'],['','Blanc']];
+const DJK=()=>LK+'_dojo';
+const djCol=()=>{try{const v=localStorage.getItem(DJK());return v===null?DJ.def:v}catch(e){return DJ.def}};
+const djTint=c=>c?`<i class="djt" style="background:${c}"></i>`:'';
+(()=>{const st=document.createElement('style');st.textContent=`
+.panel.dj{background:#0b0709}.panel.dj .burst{display:none}
+.panel .djbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.panel .djt,.djst .djt{position:absolute;inset:0;mix-blend-mode:multiply;-webkit-mask:url(${DJ.mask}) center/cover no-repeat;mask:url(${DJ.mask}) center/cover no-repeat;pointer-events:none}
+.panel .djt{-webkit-mask-position:${DJ.pos};mask-position:${DJ.pos}}
+.panel .djsh{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(8,5,8,.86) 0%,rgba(8,5,8,.62) 42%,rgba(8,5,8,.12) 72%,rgba(8,5,8,0) 100%),linear-gradient(0deg,rgba(8,5,8,.92) 0%,rgba(8,5,8,.55) 28%,rgba(8,5,8,0) 50%)}
+.panel.dj .sprbox{cursor:pointer}
+.djgo{position:absolute;top:8px;right:8px;z-index:3;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.55);color:#fff;font:800 11px/1 Inter,sans-serif;letter-spacing:.08em;padding:6px 9px;border-radius:999px;cursor:pointer;backdrop-filter:blur(4px)}
+#dojo{position:fixed;inset:0;z-index:9000;background:#000;display:none;overflow:hidden}#dojo.on{display:block}
+#dojo .djblur{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(22px) brightness(.45)}
+.djst{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:756/1344;height:min(100dvh,calc(100vw*1344/756));overflow:hidden}
+.djst>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.djst .djt{-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.djst .spr{position:absolute;left:50%;transform:translateX(-50%);height:auto;image-rendering:pixelated;animation:djbob 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 4px rgba(0,0,0,.35))}
+.djst .djshadow{position:absolute;left:50%;transform:translateX(-50%);width:30%;height:3.2%;border-radius:50%;background:radial-gradient(rgba(0,0,0,.45),transparent 70%)}
+@keyframes djbob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-1.2%)}}
+.djst .djtro{position:absolute;transform:translate(-50%,-100%);font-size:calc(var(--s)*3.5);line-height:1;background:none;border:0;padding:0;cursor:pointer;filter:drop-shadow(0 0 4px rgba(255,220,120,.85)) drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+.djtop{position:absolute;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 40px;background:linear-gradient(180deg,rgba(0,0,0,.7),transparent);color:#fff;display:flex;align-items:flex-start;gap:10px}
+.djtop h2{margin:0;font:400 24px/1.05 'Dela Gothic One',Rubik,Oswald,sans-serif;text-shadow:0 2px 0 rgba(0,0,0,.8)}
+.djtop small{display:block;font-size:12px;opacity:.85;margin-top:4px}
+.djx{margin-left:auto;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.5);color:#fff;font-size:20px;cursor:pointer}
+.djbot{position:absolute;left:0;right:0;bottom:0;padding:44px 14px calc(env(safe-area-inset-bottom,0px) + 16px);background:linear-gradient(0deg,rgba(0,0,0,.82),transparent);color:#fff;text-align:center}
+.djbot p{margin:0 0 9px;font-size:12px;opacity:.9}
+.djsw{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.djsw button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0}
+.djsw button.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.djsw button.wh{background:repeating-linear-gradient(45deg,#f4eee2 0 5px,#ddd4c3 5px 10px)}`;document.head.appendChild(st)})();
+function djWon(){return TRO.map(t=>({t,r:troLv(t)})).filter(x=>x.r.lv>0)}
+function dojoPaint(){if(S.view!=='home')return;const p=document.querySelector('#app .panel');if(!p||p.classList.contains('dj'))return;
+ p.classList.add('dj');
+ p.insertAdjacentHTML('afterbegin',`<img class="djbg" src="${DJ.img}" alt="" style="object-position:${DJ.pos}">${djTint(djCol())}<i class="djsh"></i><button class="djgo" data-dj="open">⛩ MON DOJO</button>`);
+ const sb=p.querySelector('.sprbox');if(sb)sb.dataset.dj='open';
+ if(!VIEW){try{if(!localStorage.getItem(LK+'_djnews')){localStorage.setItem(LK+'_djnews','1');arcade(`<div style="display:flex;gap:12px;align-items:center"><span style="font-size:34px">⛩</span><div><div style="font-size:11px;letter-spacing:.12em;font-weight:900;color:var(--acc2)">NOUVEAU</div><b style="font-size:18px">Ta créature a son dojo</b><div style="font-size:12px;color:var(--mut)">Touche-la pour entrer : tes trophées sont sur l’étagère.</div></div></div>`,1)}}catch(e){}}}
+function dojoOpen(){let el=document.getElementById('dojo');if(!el){el=document.createElement('div');el.id='dojo';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Mon dojo');document.body.appendChild(el)}
+ const c=djCol(),won=djWon(),L=lvlAt(xpCalc().all),who=VIEW?APP_WHO:(FEM?'Fré':'Oli');
+ const slots=[];DJ.rows.forEach(([y,xs])=>xs.forEach(x=>slots.push([x,y])));
+ const tro=won.slice(0,slots.length).map((w,i)=>{const [x,y]=slots[i];return `<button class="djtro" data-dj="tro" data-i="${i}" style="left:${x/7.56}%;top:${y/13.44}%" aria-label="${esc(w.t.n)}">${w.t.ic}</button>`}).join('');
+ el.innerHTML=`<div class="djblur" style="background-image:url(${DJ.img})"></div><div class="djst"><img src="${DJ.img}" alt="Dojo">${djTint(c)}
+ <i class="djshadow" style="bottom:${DJ.feet-1.4}%"></i>${sprite(S.st.lvl,'','djspr')}${tro}</div>
+ <div class="djtop"><div><h2>Dojo de ${esc(who)}</h2><small>${esc(CREA[S.st.lvl])} · LV ${L} · ${won.length}/${TRO.length} trophées</small></div><button class="djx" data-dj="close" aria-label="Fermer">✕</button></div>
+ <div class="djbot"><p>${VIEW?'Couleur du dojo':'Choisis la couleur de ton dojo'}</p><div class="djsw">${DJC.map(([h,n])=>`<button class="${h===c?'on':''}${h?'':' wh'}" style="${h?'background:'+h:''}" data-dj="col" data-c="${h}" aria-label="${n}"></button>`).join('')}</div></div>`;
+ const sp=el.querySelector('.djspr');sp.style.width=DJ.w+'%';sp.style.bottom=DJ.feet+'%';
+ const st=el.querySelector('.djst');const fit=()=>st.style.setProperty('--s',(st.clientWidth/100)+'px');
+ el.classList.add('on');document.body.style.overflow='hidden';paintAll();fit();el._won=won}
+function dojoClose(){const el=document.getElementById('dojo');if(el)el.classList.remove('on');document.body.style.overflow=''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dj]');if(!b)return;const a=b.dataset.dj;
+ if(a==='open'){e.preventDefault();e.stopPropagation();dojoOpen()}
+ else if(a==='close')dojoClose();
+ else if(a==='col'){if(VIEW){toast('Lecture seule.');return}try{localStorage.setItem(DJK(),b.dataset.c)}catch(x){}dojoOpen();const p=document.querySelector('#app .panel.dj');if(p){p.classList.remove('dj');p.querySelectorAll('.djbg,.djt,.djsh,.djgo').forEach(n=>n.remove());dojoPaint()}}
+ else if(a==='tro'){const w=(document.getElementById('dojo')._won||[])[+b.dataset.i];if(w)toast(`${w.t.ic} ${w.t.n} · ${w.t.sec?'secret':TIER[w.r.lv-1]} : ${w.t.d.toLowerCase()} (${w.r.v})`,3200)}
+},true);
+window.addEventListener('resize',()=>{const st=document.querySelector('#dojo.on .djst');if(st)st.style.setProperty('--s',(st.clientWidth/100)+'px')});
+
 /* bonus d'effort : exo en plus +15 (max 2), cardio en plus +25 (max 1) */
 function bonusOf(l){const ex=(l.extra||[]).filter(e=>doneSets(e).length).length,cd=Math.max(0,(l.cardio||[]).filter(c=>num(c.q)>0).length-1);return Math.min(30,ex*15)+Math.min(25,cd*25)}
 /* ---------- cloud (Supabase) : synchro automatique entre les deux apps ---------- */
@@ -973,7 +1036,7 @@ function notifCard(){if(VIEW||!ME)return '';const s=pushSt(),who=APP==='fre'?'Ol
  if(s==='install')return `<div class="card"><h2>📲 Installe l’app</h2><p class="sm" style="margin:0">Pour l’avoir en icône et recevoir les notifications : dans Safari, touche <b>Partager</b> (le carré avec la flèche) → <b>Sur l’écran d’accueil</b> → <b>Ajouter</b>. Ensuite, ouvre l’app depuis l’icône et reconnecte-toi une fois.</p></div>`;
  if(s==='denied')return `<div class="card"><p class="sm mut" style="margin:0">Notifications bloquées. Pour les réactiver : Réglages de l’iPhone → Notifications → ${esc(APP_TITLE)}.</p></div>`;
  return ''}
-window.addNotif=function(){try{troRoom();arcadeWatch()}catch(e){}addNotif0()};
+window.addNotif=function(){try{troRoom();arcadeWatch()}catch(e){}try{dojoPaint()}catch(e){}addNotif0()};
 function addNotif0(){if(S.view!=='home'&&S.view!=='duel')return;const w=document.querySelector('#app .wrap');if(!w)return;const h=notifCard();if(!h)return;const t=w.querySelector('.top');if(t)t.insertAdjacentHTML('afterend',h);else w.insertAdjacentHTML('afterbegin',h)}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act=push]');if(!b)return;ev.stopPropagation();enablePush(false)},true);
 const oppImg=(app,lvl)=>`<img src="${app}${Math.max(0,Math.min(app==='oli'?4:5,lvl|0))}.png" alt="" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated">`;
