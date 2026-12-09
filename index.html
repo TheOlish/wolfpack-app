@@ -140,7 +140,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='4.1';
+const VERSION='4.2';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -857,9 +857,11 @@ const qArt=k=>QIMG[k]?`<img class="bgart qimg" src="${QIMG[k]}" alt="" loading="
 /* ---------- dojo : décor de la créature + étagère à trophées ---------- */
 const DJ=APP==='fre'
  ?{img:'dojo-taureau.jpg',mask:'mask-taureau.png',def:'#ff3d9a',feet:13,w:50,pos:'50% 64%',
-   rows:[[736,[550,582,614,646]],[780,[552,584,616,648]],[836,[556,588,620,652]]]}
+   rows:[[736,[550,582,614,646]],[780,[552,584,616,648]],[836,[556,588,620,652]]],
+   tree:[108,1012,1],gift:[200,1036,.9],gar:[168,592,560,26],rugY:1160}
  :{img:'dojo-loup.jpg',mask:'mask-loup.png',def:'#2f7bff',feet:14,w:52,pos:'50% 66%',
-   rows:[[748,[672,702,732]],[784,[672,702,732]],[818,[670,700,730]],[862,[664,696,728]]]};
+   rows:[[748,[672,702,732]],[784,[672,702,732]],[818,[670,700,730]],[862,[664,696,728]]],
+   tree:[112,1084,1],gift:[206,1104,.9],gar:[150,606,606,26],rugY:1148};
 const DJC=[['#ff3d9a','Rose'],['#e53935','Rouge'],['#ff8a00','Orange'],['#f5c451','Or'],['#2bb673','Vert'],['#2f7bff','Bleu'],['#8e5cff','Violet'],['#2a2a2a','Noir'],['','Blanc']];
 const DJK=()=>LK+'_dojo';
 const djCol=()=>{try{const v=localStorage.getItem(DJK());return v===null?DJ.def:v}catch(e){return DJ.def}};
@@ -877,6 +879,9 @@ const djTint=c=>c?`<i class="djt" style="background:${c}"></i>`:'';
 #dojo .djblur{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(22px) brightness(.45)}
 .djst{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:756/1344;height:min(100dvh,calc(100vw*1344/756));overflow:hidden}
 .djst>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.djst .djdeco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.panel .djdeco{position:absolute;pointer-events:none}
+.panel.dj .sprbox .djrugp{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:96%;max-width:200px;z-index:0;pointer-events:none}.panel.dj .sprbox canvas{position:relative;z-index:1}
 .djst .djt{-webkit-mask-size:100% 100%;mask-size:100% 100%}
 .djst .spr{position:absolute;left:50%;transform:translateX(-50%);height:auto;image-rendering:pixelated;animation:djbob 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 4px rgba(0,0,0,.35))}
 .djst .djshadow{position:absolute;left:50%;transform:translateX(-50%);width:30%;height:3.2%;border-radius:50%;background:radial-gradient(rgba(0,0,0,.45),transparent 70%)}
@@ -892,18 +897,52 @@ const djTint=c=>c?`<i class="djt" style="background:${c}"></i>`:'';
 .djsw button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.35);cursor:pointer;padding:0}
 .djsw button.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
 .djsw button.wh{background:repeating-linear-gradient(45deg,#f4eee2 0 5px,#ddd4c3 5px 10px)}`;document.head.appendChild(st)})();
+
+/* ---------- tapis + décor de saison (dessinés en SVG) ---------- */
+const DJO='stroke="#1b1410" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"';
+function djSeason(){const q=new URLSearchParams(location.search).get('saison');if(q)return q;const d=new Date(),m=d.getMonth()+1,j=d.getDate();
+ if(m===12||(m===1&&j<=6))return 'noel';if(m===10&&j>=20)return 'halloween';if(m===2&&j>=7&&j<=14)return 'valentin';return null}
+function djRug(cx,cy,c){const b=c||'#efe6d4';return `<g class="djrug"><ellipse cx="${cx}" cy="${cy+6}" rx="214" ry="58" fill="rgba(0,0,0,.28)"/>
+ <ellipse cx="${cx}" cy="${cy}" rx="210" ry="54" fill="${b}" ${DJO}/>
+ <ellipse cx="${cx}" cy="${cy}" rx="176" ry="44" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="5" stroke-dasharray="14 10"/>
+ <ellipse cx="${cx}" cy="${cy}" rx="140" ry="34" fill="rgba(255,255,255,.18)" stroke="rgba(0,0,0,.18)" stroke-width="3"/>
+ <path d="M${cx-96} ${cy} q16 -12 32 0 t32 0 t32 0 t32 0 t32 0 t32 0" fill="none" stroke="rgba(255,255,255,.6)" stroke-width="4"/>
+ <path d="M${cx-210} ${cy} a210 54 0 0 0 420 0" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="8"/></g>`}
+function djTree(x,y,s){const L=[[-44,-70,'#e53935'],[40,-92,'#f5c451'],[-20,-128,'#f5c451'],[28,-150,'#e53935'],[-12,-196,'#e53935'],[18,-214,'#f5c451'],[-56,-60,'#f5c451'],[60,-62,'#e53935']];
+ return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="2" rx="60" ry="12" fill="rgba(0,0,0,.3)"/>
+ <path d="M-38 0 L38 0 L46 -46 L-46 -46 Z" fill="#9a6336" ${DJO}/><path d="M-42 -24 L42 -24" stroke="#5e3a1e" stroke-width="4"/>
+ <path d="M-96 -44 L96 -44 L0 -152 Z" fill="#2f8a4a" ${DJO}/><path d="M0 -152 L96 -44 L22 -44 Z" fill="#1f6b37"/>
+ <path d="M-76 -108 L76 -108 L0 -202 Z" fill="#35964f" ${DJO}/><path d="M0 -202 L76 -108 L18 -108 Z" fill="#22723b"/>
+ <path d="M-54 -168 L54 -168 L0 -246 Z" fill="#3aa257" ${DJO}/><path d="M0 -246 L54 -168 L12 -168 Z" fill="#257a40"/>
+ <path d="M-80 -60 Q0 -40 78 -74 M-60 -122 Q0 -104 60 -134 M-40 -180 Q0 -168 40 -190" fill="none" stroke="#f5c451" stroke-width="3" stroke-dasharray="2 7"/>
+ ${L.map(([a,b,c])=>`<g transform="translate(${a} ${b})"><rect x="-6" y="-9" width="12" height="18" rx="5" fill="${c}" stroke="#1b1410" stroke-width="2.5"/><rect x="-4" y="-11" width="8" height="3" fill="#1b1410"/><circle r="9" fill="${c}" opacity=".25"/></g>`).join('')}
+ <path d="M0 -276 L8 -258 L28 -256 L13 -243 L18 -224 L0 -234 L-18 -224 L-13 -243 L-28 -256 L-8 -258 Z" fill="#f5c451" ${DJO}/>
+ <circle cx="0" cy="-250" r="34" fill="#ffd970" opacity=".22"/></g>`}
+function djGift(x,y,s){const box=(x0,y0,w,h,c,k)=>`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="5" fill="${c}" ${DJO}/><path d="M${x0+w*.62} ${y0} v${h}" stroke="rgba(0,0,0,.18)" stroke-width="${w*.38}" opacity=".6"/>
+ <path d="M${x0+w/2-14} ${y0+2} q-12 -24 6 -22 q10 2 8 20 M${x0+w/2+14} ${y0+2} q12 -24 -6 -22 q-10 2 -8 20" fill="${k}" ${DJO} stroke-width="3"/><circle cx="${x0+w/2}" cy="${y0+1}" r="6" fill="${k}" stroke="#1b1410" stroke-width="3"/>`;
+ return `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="6" cy="2" rx="70" ry="12" fill="rgba(0,0,0,.3)"/>
+ ${box(4,-48,64,48,'#2f8a4a','#f5c451')}${box(-56,-62,70,62,'#d93a3a','#f6efe2')}${box(-30,-104,50,42,'#f5c451','#d93a3a')}</g>`}
+function djGarland(x0,x1,y,sag){const n=3,w=(x1-x0)/n;let p=`M${x0} ${y}`,lan='';for(let i=0;i<n;i++){const a=x0+i*w;p+=` Q${a+w/2} ${y+sag*2} ${a+w} ${y}`;
+  const lx=a+w/2,ly=y+sag;lan+=`<g transform="translate(${lx} ${ly})"><path d="M0 0 v10" stroke="#1b1410" stroke-width="3"/><circle cy="24" r="22" fill="#ffcf5c" opacity=".25"/><rect x="-9" y="10" width="18" height="26" rx="8" fill="${i%2?'#f5c451':'#d93a3a'}" stroke="#1b1410" stroke-width="3"/><rect x="-6" y="7" width="12" height="4" fill="#1b1410"/><rect x="-6" y="35" width="12" height="4" fill="#1b1410"/></g>`}
+ return `<g><path d="${p}" fill="none" stroke="#1b1410" stroke-width="20" stroke-linecap="round"/><path d="${p}" fill="none" stroke="#2f7d45" stroke-width="14" stroke-linecap="round"/>
+ <path d="${p}" fill="none" stroke="#4aa864" stroke-width="5" stroke-dasharray="3 9" stroke-linecap="round"/>${[x0,x1].map(xx=>`<circle cx="${xx}" cy="${y}" r="9" fill="#d93a3a" stroke="#1b1410" stroke-width="3"/>`).join('')}${lan}</g>`}
+function djDeco(c,mode){const s=djSeason();let g='';if(mode!=='panel')g+=djRug(378,DJ.rugY,c);
+ if(s==='noel'){const [gx0,gx1,gy,sg]=DJ.gar;g+=djGarland(gx0,gx1,gy,sg);if(mode!=='panel')g+=djTree(...DJ.tree)+djGift(...DJ.gift)}
+ return g?`<svg class="djdeco" viewBox="0 0 756 1344" aria-hidden="true">${g}</svg>`:''}
+function djRugMini(c){return `<svg class="djrugp" viewBox="160 1090 436 140" aria-hidden="true">${djRug(378,1160,c||'#efe6d4')}</svg>`}
 function djWon(){return TRO.map(t=>({t,r:troLv(t)})).filter(x=>x.r.lv>0)}
 function dojoPaint(){if(S.view!=='home')return;const p=document.querySelector('#app .panel');if(!p||p.classList.contains('dj'))return;
  p.classList.add('dj');const hh=s=>{const n=p.querySelector(s);return n?n.offsetHeight:0};p.style.setProperty('--djh',(hh('.pin')+hh('.stats')+hh('.infob'))+'px');
  p.insertAdjacentHTML('afterbegin',`<img class="djbg" src="${DJ.img}" alt="" style="object-position:${DJ.pos}">${djTint(djCol())}<i class="djsh"></i><button class="djgo" data-dj="open">⛩ MON DOJO</button>`);
- const sb=p.querySelector('.sprbox');if(sb)sb.dataset.dj='open';
+ const dc=djDeco(djCol(),'panel');if(dc){p.querySelector('.djsh').insertAdjacentHTML('beforebegin',dc);const sv=p.querySelector('.djdeco'),pw=p.clientWidth,ph=hh('.pin')+hh('.stats')+hh('.infob'),k=Math.max(pw/756,ph/1344),py=parseFloat(DJ.pos.split(' ')[1])/100;Object.assign(sv.style,{width:756*k+'px',height:1344*k+'px',left:(pw-756*k)/2+'px',top:(ph-1344*k)*py+'px'})}
+ const sb=p.querySelector('.sprbox');if(sb){sb.dataset.dj='open';sb.insertAdjacentHTML('afterbegin',djRugMini(djCol()))}
  if(!VIEW){try{if(!localStorage.getItem(LK+'_djnews')){localStorage.setItem(LK+'_djnews','1');arcade(`<div style="display:flex;gap:12px;align-items:center"><span style="font-size:34px">⛩</span><div><div style="font-size:11px;letter-spacing:.12em;font-weight:900;color:var(--acc2)">NOUVEAU</div><b style="font-size:18px">Ta créature a son dojo</b><div style="font-size:12px;color:var(--mut)">Touche-la pour entrer : tes trophées sont sur l’étagère.</div></div></div>`,1)}}catch(e){}}}
 function dojoOpen(){let el=document.getElementById('dojo');if(!el){el=document.createElement('div');el.id='dojo';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Mon dojo');document.body.appendChild(el)}
  const c=djCol(),won=djWon(),L=lvlAt(xpCalc().all),who=VIEW?APP_WHO:(FEM?'Fré':'Oli');
  const slots=[];DJ.rows.forEach(([y,xs])=>xs.forEach(x=>slots.push([x,y])));
  const tro=won.slice(0,slots.length).map((w,i)=>{const [x,y]=slots[i];return `<button class="djtro" data-dj="tro" data-i="${i}" style="left:${x/7.56}%;top:${y/13.44}%" aria-label="${esc(w.t.n)}">${w.t.ic}</button>`}).join('');
  el.innerHTML=`<div class="djblur" style="background-image:url(${DJ.img})"></div><div class="djst"><img src="${DJ.img}" alt="Dojo">${djTint(c)}
- <i class="djshadow" style="bottom:${DJ.feet-1.4}%"></i>${sprite(S.st.lvl,'','djspr')}${tro}</div>
+ ${djDeco(c,'stage')}${sprite(S.st.lvl,'','djspr')}${tro}</div>
  <div class="djtop"><div><h2>Dojo de ${esc(who)}</h2><small>${esc(CREA[S.st.lvl])} · LV ${L} · ${won.length}/${TRO.length} trophées</small></div><button class="djx" data-dj="close" aria-label="Fermer">✕</button></div>
  <div class="djbot"><p>${VIEW?'Couleur du dojo':'Choisis la couleur de ton dojo'}</p><div class="djsw">${DJC.map(([h,n])=>`<button class="${h===c?'on':''}${h?'':' wh'}" style="${h?'background:'+h:''}" data-dj="col" data-c="${h}" aria-label="${n}"></button>`).join('')}</div></div>`;
  const sp=el.querySelector('.djspr');sp.style.width=DJ.w+'%';sp.style.bottom=DJ.feet+'%';
@@ -913,7 +952,7 @@ function dojoClose(){const el=document.getElementById('dojo');if(el)el.classList
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dj]');if(!b)return;const a=b.dataset.dj;
  if(a==='open'){e.preventDefault();e.stopPropagation();dojoOpen()}
  else if(a==='close')dojoClose();
- else if(a==='col'){if(VIEW){toast('Lecture seule.');return}try{localStorage.setItem(DJK(),b.dataset.c)}catch(x){}dojoOpen();const p=document.querySelector('#app .panel.dj');if(p){p.classList.remove('dj');p.querySelectorAll('.djbg,.djt,.djsh,.djgo').forEach(n=>n.remove());dojoPaint()}}
+ else if(a==='col'){if(VIEW){toast('Lecture seule.');return}try{localStorage.setItem(DJK(),b.dataset.c)}catch(x){}dojoOpen();const p=document.querySelector('#app .panel.dj');if(p){p.classList.remove('dj');p.querySelectorAll('.djbg,.djt,.djsh,.djgo,.djdeco,.djrugp').forEach(n=>n.remove());dojoPaint()}}
  else if(a==='tro'){const w=(document.getElementById('dojo')._won||[])[+b.dataset.i];if(w)toast(`${w.t.ic} ${w.t.n} · ${w.t.sec?'secret':TIER[w.r.lv-1]} : ${w.t.d.toLowerCase()} (${w.r.v})`,3200)}
 },true);
 window.addEventListener('resize',()=>{const st=document.querySelector('#dojo.on .djst');if(st)st.style.setProperty('--s',(st.clientWidth/100)+'px')});
