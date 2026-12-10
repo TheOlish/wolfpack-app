@@ -129,7 +129,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='3.5';
+const VERSION='3.6';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -549,7 +549,7 @@ function vSuivi(){
 }
 function orderedKeys(l){const day=P[l.day];const ord=day?day.ex.map(sl=>keyIn(l,sl)).filter(Boolean):[];return ord.concat(Object.keys(l.ex||{}).filter(k=>!ord.includes(k)))}
 function cardioTxt(l){const cs=(l.cardio||[]).filter(c=>String(c.q||'').trim());if(cs.length)return cs.map(c=>`${c.m} ${c.q} ${unitOf(c.m)}${c.lv?` (${lvlOf(c.m)} ${c.lv})`:''}${c.sp?` à ${c.sp} km/h`:''}`).join(' + ');return l.fin&&l.fin.v?l.fin.v:''}
-function recap(l){if(!l)return '';const day=P[l.day];const st=l.tf||l.t0;const m=l.doneAt&&st?Math.round((new Date(l.doneAt)-st)/6e4)+(l.tf?5:0):0;const mins=m>0&&m<=300?m+' min':'';
+function recap(l){if(!l)return '';const day=P[l.day];const st=l.tf||l.t0;const m=l.doneAt&&st?Math.round((new Date(l.doneAt)-st)/6e4)+(l.tf?5:0):0;const mins='';
  let t=`WOLFPACK · ${l.day} ${day?day.n:''}\n${fmtD(l.date)} · semaine ${l.week}${mins?' · '+mins:''}${l.recup?'\nMode récup activé (charges allégées)':''}\n`;
  for(const k of orderedKeys(l)){const e=l.ex[k];const ss=doneSets(e);const nm=e.alt?`${e.alt} (à la place de ${e.n})`:e.n;if(ss.length)t+=`\n${nm} : `+ss.map(s=>fr(s.kg)+'×'+s.reps+(s.enc!==''&&s.enc!=null?' (+'+(s.enc==4?'4+':s.enc)+')':'')).join(', ');else if(e.alt)t+=`\n${nm}`}
  for(const x of l.extra||[]){const ss=doneSets(x);if(x.n||ss.length)t+=`\nEn plus · ${x.n||'exercice'} : `+ss.map(s=>fr(s.kg)+'×'+s.reps).join(', ')}
@@ -677,7 +677,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ac
   const sets=Object.values(cur.ex).concat(cur.extra||[]).reduce((x,e)=>x+doneSets(e).length,0);
   const st=cur.tf?cur.tf-5*6e4:cur.t0;const mins=Math.round((Date.now()-st)/6e4);
   let pr='';for(const [k,nm] of [['dc','développé couché'],['sq','squat'],['dl','soulevé de terre']]){const e=cur.ex[k];if(!e||e.alt)continue;const ts=doneSets(e).find(s=>s.k==='top');const prev=refE1(k,cur.id);if(ts&&prev&&setE1(ts)>prev+0.5){pr=' Record battu au '+nm+' !';cur.pr=true}}
-  const xp=xpOfLog(cur);S.flash=`${sets} série${sets>1?'s':''}${mins<=300?` en ${mins} min`:''} · +${xp} XP.${pr}`;S.lastId=cur.id;await flush();
+  const xp=xpOfLog(cur);S.flash=`${sets} série${sets>1?'s':''} · +${xp} XP.${pr}`;S.lastId=cur.id;await flush();
   if(!S.logs.find(l=>l.id===cur.id&&l.status==='done'))S.logs=S.logs.filter(l=>l.id!==cur.id).concat([clone(cur)]);
   S.cur=null;tStop();S.view='home';S.tab='seances';render();scrollTo(0,0)}
  else if(a==='quit'){if(!S.confirmQuit){S.confirmQuit=1;rerender();return}S.confirmQuit=0;const id=S.cur.id;clearTimeout(sT);S.cur=null;tStop();try{await del('logs',id)}catch(e){}S.view='home';render()}
@@ -1084,6 +1084,25 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-nz]');if(!
  const go=()=>{n++;if(NZ)return;if(d==='all'&&(VIEW||localStorage.getItem(LK+'_nztest')))return;
   if(S.view==='home'&&document.querySelector('#app .panel')&&!document.querySelector('#evo.on')&&!document.querySelector('#dojo.on'))nzStart(d);else if(n<600)setTimeout(go,1000)};setTimeout(go,2500)})();
 window.nzStart=nzStart;
+
+/* ---------- rappel 1 h 30 après le début de la séance ---------- */
+function remCheck(){const c=S.cur;if(!c||c.status!=='draft'||c.rem90||VIEW||!c.t0)return;if(Date.now()-c.t0<90*6e4)return;
+ c.rem90=1;try{save()}catch(e){}
+ let el=document.getElementById('nzr');if(el)el.remove();el=document.createElement('div');el.id='nzr';el.setAttribute('role','dialog');el.setAttribute('aria-label','Rappel de Maître Nezumi');
+ el.innerHTML=`<div class="nzbox bot"><img class="nzimg" src="nz-montre.webp" alt=""><div class="nzdlg"><span class="nzname">MAÎTRE NEZUMI</span><p class="nztxt">Ta séance a commencé il y a 1 h 30. Avant de partir, note tes dernières séries et appuie sur <b>Terminer la séance</b>.<br><br>Astuce : remplis chaque série juste après l’avoir faite, c’est plus simple et plus juste.</p><div class="nzrow"><span class="nzdots"></span><button class="nzskip" data-nzr="ok">Compris</button><button class="nznext" data-nzr="go">Aller à Terminer ▸</button></div></div></div>`;
+ document.body.appendChild(el)}
+(()=>{const st=document.createElement('style');st.textContent=`#nzr{position:fixed;inset:0;z-index:9400;background:rgba(4,2,6,.6)}
+#nzr .nzbox{position:fixed;left:50%;transform:translateX(-50%);width:min(94vw,440px);display:flex;align-items:flex-end;bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}
+#nzr .nzimg{width:112px;height:112px;object-fit:contain;flex:none;margin-right:-14px;margin-bottom:-4px;position:relative;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+#nzr .nzdlg{flex:1;background:linear-gradient(180deg,#221a12,#140f0a);border:2px solid #c9a24a;border-radius:14px;padding:12px 14px 10px 22px;color:#f6efe2;box-shadow:0 12px 30px rgba(0,0,0,.6);position:relative}
+#nzr .nzname{position:absolute;top:-12px;left:18px;background:#c9a24a;color:#1a1208;font:900 10px/1 Inter,sans-serif;letter-spacing:.14em;padding:5px 8px;border-radius:6px}
+#nzr .nztxt{font:500 15px/1.42 Inter,sans-serif;margin:4px 0 10px}#nzr .nztxt b{color:#f5c451}
+#nzr .nzrow{display:flex;align-items:center;gap:8px}#nzr .nzdots{margin-right:auto}
+#nzr .nzskip{background:none;border:0;color:#b9a888;font:600 13px Inter,sans-serif;cursor:pointer;padding:8px}
+#nzr .nznext{background:#f5c451;color:#1a1208;border:0;border-radius:10px;font:800 13px Inter,sans-serif;padding:9px 14px;cursor:pointer}`;document.head.appendChild(st)})();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-nzr]');if(!b)return;e.preventDefault();e.stopPropagation();const el=document.getElementById('nzr');if(el)el.remove();
+ if(b.dataset.nzr==='go'){const f=document.querySelector('[data-act=finish]');if(f)f.scrollIntoView({block:'center',behavior:'smooth'})}},true);
+setInterval(remCheck,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(remCheck,800)});window.addEventListener('focus',()=>setTimeout(remCheck,800));
 
 /* bonus d'effort : exo en plus +15 (max 2), cardio en plus +25 (max 1) */
 function bonusOf(l){const ex=(l.extra||[]).filter(e=>doneSets(e).length).length,cd=Math.max(0,(l.cardio||[]).filter(c=>num(c.q)>0).length-1);return Math.min(30,ex*15)+Math.min(25,cd*25)}
