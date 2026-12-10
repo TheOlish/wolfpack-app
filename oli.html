@@ -129,7 +129,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='3.9';
+const VERSION='4.0';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -999,10 +999,10 @@ let DJWT=0;async function djWxFetch(){if(DJW&&Date.now()-DJW.ts<30*6e4)return;if
  localStorage.setItem(DJWX_K,JSON.stringify(DJW));djRepaint()}catch(e){}}
 function djRepaint(){const p=document.querySelector('#app .panel.dj');if(p){p.classList.remove('dj');p.querySelectorAll('.djbg,.djt,.djsh,.djgo,.djdeco,.djrugp,.djwx,.djfx').forEach(n=>n.remove());dojoPaint()}if(document.querySelector('#dojo.on'))dojoOpen()}
 function djWxTint(){const w=djWxKind();if(!w)return '';const c=['djwx'];
- if(w.night)c.push('n');else if(DJ.night)c.push('dayn');
- if(w.k!=='clear')c.push('w-'+w.k);if(w.gold&&!w.night)c.push('gold');return `<i class="${c.join(' ')}"></i>`}
+ if(w.night&&!DJ.night)c.push('n');
+ if(w.k!=='clear')c.push('w-'+w.k);if(w.gold&&!w.night&&!DJ.night)c.push('gold');return `<i class="${c.join(' ')}"></i>`}
 function djWxFx(){const w=djWxKind();if(!w)return '';return w.k==='rain'||w.k==='storm'?`<i class="djfx rain${w.k==='storm'?' storm':''}"></i>`:w.k==='snow'?'<i class="djfx snow"></i>':''}
-function djWxLabel(){const w=djWxKind();if(!w)return '';return `${w.night?'Nuit · ':''}${DJWXL[w.k]||''}${w.temp!=null?` · ${w.temp} °C`:''} à ${DJCITY}`}
+function djWxLabel(){const w=djWxKind();if(!w)return '';return `${w.night&&!DJ.night?'Nuit · ':''}${DJWXL[w.k]||''}${w.temp!=null?` · ${w.temp} °C`:''} à ${DJCITY}`}
 (()=>{const st=document.createElement('style');st.textContent=`
 .djwx{position:absolute;inset:0;pointer-events:none}
 .djwx.n{background:linear-gradient(180deg,rgba(20,30,90,.78),rgba(30,40,90,.55));mix-blend-mode:multiply}
