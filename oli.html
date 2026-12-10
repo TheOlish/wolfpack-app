@@ -92,7 +92,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:10px}
 .dcard .big{position:absolute;right:10px;top:-14px;font:700 108px/1 Oswald;color:rgba(255,255,255,.05)}
 .dcard .in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
 .dcard h3{font-size:23px}
-.cardio{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr);gap:6px;margin-top:8px}
+.cardio{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr);gap:6px;margin-top:8px}.cardio:has(input[data-f=cs]),.cardio.clab:has(span:nth-child(4)){grid-template-columns:minmax(0,1.25fr) minmax(0,.7fr) minmax(0,.85fr) minmax(0,.75fr)}.cardio.clab{margin-top:3px;font-size:11px;color:var(--mut);text-align:center}
 nav{position:fixed;left:0;right:0;bottom:0;background:#0d0d11;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
 nav button{flex:1;max-width:160px;min-height:58px;border:0;background:none;color:var(--mut);font:700 14px Inter;cursor:pointer}
 nav button.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
@@ -129,7 +129,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='3.4';
+const VERSION='3.5';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -256,7 +256,7 @@ J4:{n:'Bonus — Pump + VO2max',s:'Optionnel : volume léger + cardio intense',m
  {id:'latr2',slot:'latr2',v:['latr','latr_c','latr_m'],t:'dp',sets:3,rr:[15,20],rpe:9,rest:45},
  {id:'kbg',v:['kbg','kbcp'],t:'dp',sets:3,rr:[12,15],rpe:8,rest:60,c:'Goblet : KB contre la poitrine, descends droit, pousse les genoux vers l’extérieur.'}]}};
 const TOPS=[[[6,7],[5,7.5],[5,8]],[[5,7.5],[4,8],[4,8.5]],[[4,8],[3,8.5],[3,9]]];
-const MACH=['Tapis','Rameur','Vélo','Elliptique','Assault bike','Stairmaster','Corde à sauter','Autre'];
+const SPD=['Marche inclinée','Tapis','Vélo','Elliptique'];const MACH=['Tapis','Rameur','Vélo','Elliptique','Assault bike','Stairmaster','Corde à sauter','Autre'];
 const FIN={run:{m:'Tapis',v:[10,12,15],dl:8},row:{m:'Rameur',v:[8,10,12],dl:6},bike:{m:'Vélo',v:[10,12,15],dl:8},vo2:{m:'Assault bike',v:[15,20,25],dl:12}};
 const unitOf=m=>'min';
 const lvlOf=m=>m==='Tapis'?'allure':m==='Stairmaster'?'niveau':'niveau';
@@ -511,7 +511,7 @@ function vSess(){
  const f=FIN[day.fin],fv=c.dl?f.dl:f.v[c.b-1];
  h+=loveCard(CARDIO_PRE[seeded(cur.id+'c',CARDIO_PRE.length)]);
  h+=`<div class="card"><span class="badge go">XP × 2</span><h3 style="margin-top:8px">Cardio</h3><p class="pres">Objectif : ${f.m.toLowerCase()}, ${fv} ${unitOf(f.m)}</p>
- ${cur.cardio.map((cd,j)=>`<div class="cardio"><select data-f="cm" data-j="${j}" aria-label="Machine">${MACH.map(m=>`<option${m===cd.m?' selected':''}>${m}</option>`).join('')}</select><input inputmode="decimal" data-f="cq" data-j="${j}" value="${esc(cd.q)}" placeholder="${unitOf(cd.m)}" aria-label="Durée"><input data-f="cl" data-j="${j}" value="${esc(cd.lv)}" placeholder="${lvlOf(cd.m)}" aria-label="Niveau"></div>`).join('')}
+ ${cur.cardio.map((cd,j)=>`<div class="cardio"><select data-f="cm" data-j="${j}" aria-label="Machine">${MACH.map(m=>`<option${m===cd.m?' selected':''}>${m}</option>`).join('')}</select><input inputmode="decimal" data-f="cq" data-j="${j}" value="${esc(cd.q)}" placeholder="${unitOf(cd.m)}" aria-label="Durée"><input data-f="cl" data-j="${j}" value="${esc(cd.lv)}" placeholder="${lvlOf(cd.m)}" aria-label="Niveau">${SPD.includes(cd.m)?`<input inputmode="decimal" data-f="cs" data-j="${j}" value="${esc(cd.sp||'')}" placeholder="km/h" aria-label="Vitesse">`:''}</div><div class="cardio clab" aria-hidden="true"><span></span><span>${unitOf(cd.m)}</span><span>${lvlOf(cd.m)}</span>${SPD.includes(cd.m)?'<span>km/h</span>':''}</div>`).join('')}
  <button class="btn ghost full" style="margin-top:8px" data-act="cadd">+ un autre cardio</button></div>
  <div class="card"><h2>Ton ressenti</h2><p class="q">Ton énergie aujourd’hui</p><div class="chips"></div><div class="qctl" style="margin-top:0">${NRJ.map((n,i)=>`<button data-act="nrj" data-v="${i+1}" style="${cur.fb.nrj==i+1?'background:var(--acc);border-color:var(--acc)':''}">${n}</button>`).join('')}</div>
  <p class="q">Une douleur ou une gêne ?</p><input data-f="pain" value="${esc(cur.fb.pain)}" placeholder="Rien, ou : genou droit sur le squat…">
@@ -548,7 +548,7 @@ function vSuivi(){
  <button class="btn full" data-act="backup">Copier mon code de sauvegarde</button>${S.showCopy?`<textarea readonly style="margin-top:10px" onclick="this.select()">${esc(S.showCopy)}</textarea>`:''}</div><p class="ver">Wolfpack · version ${VERSION}</p></div>`;
 }
 function orderedKeys(l){const day=P[l.day];const ord=day?day.ex.map(sl=>keyIn(l,sl)).filter(Boolean):[];return ord.concat(Object.keys(l.ex||{}).filter(k=>!ord.includes(k)))}
-function cardioTxt(l){const cs=(l.cardio||[]).filter(c=>String(c.q||'').trim());if(cs.length)return cs.map(c=>`${c.m} ${c.q} ${unitOf(c.m)}${c.lv?` (${lvlOf(c.m)} ${c.lv})`:''}`).join(' + ');return l.fin&&l.fin.v?l.fin.v:''}
+function cardioTxt(l){const cs=(l.cardio||[]).filter(c=>String(c.q||'').trim());if(cs.length)return cs.map(c=>`${c.m} ${c.q} ${unitOf(c.m)}${c.lv?` (${lvlOf(c.m)} ${c.lv})`:''}${c.sp?` à ${c.sp} km/h`:''}`).join(' + ');return l.fin&&l.fin.v?l.fin.v:''}
 function recap(l){if(!l)return '';const day=P[l.day];const st=l.tf||l.t0;const m=l.doneAt&&st?Math.round((new Date(l.doneAt)-st)/6e4)+(l.tf?5:0):0;const mins=m>0&&m<=300?m+' min':'';
  let t=`WOLFPACK · ${l.day} ${day?day.n:''}\n${fmtD(l.date)} · semaine ${l.week}${mins?' · '+mins:''}${l.recup?'\nMode récup activé (charges allégées)':''}\n`;
  for(const k of orderedKeys(l)){const e=l.ex[k];const ss=doneSets(e);const nm=e.alt?`${e.alt} (à la place de ${e.n})`:e.n;if(ss.length)t+=`\n${nm} : `+ss.map(s=>fr(s.kg)+'×'+s.reps+(s.enc!==''&&s.enc!=null?' (+'+(s.enc==4?'4+':s.enc)+')':'')).join(', ');else if(e.alt)t+=`\n${nm}`}
@@ -636,7 +636,7 @@ async function saveQuest(k,v){const d=today();const q={...(S.quests[d]||{}),[k]:
 document.addEventListener('input',ev=>{const el=ev.target,f=el.dataset.f;if(!f||!S.cur||S.view!=='sess')return;const cur=S.cur;
  if(f==='pain'||f==='note')cur.fb[f]=el.value;else if(f==='alt')cur.ex[el.dataset.k].alt=el.value;
  else if(f==='xn')cur.extra[+el.dataset.j].n=el.value;else if(f==='xkg'||f==='xreps')cur.extra[+el.dataset.j].sets[+el.dataset.i][f==='xkg'?'kg':'reps']=num(el.value);
- else if(f==='cq')cur.cardio[+el.dataset.j].q=el.value;else if(f==='cl')cur.cardio[+el.dataset.j].lv=el.value;
+ else if(f==='cq')cur.cardio[+el.dataset.j].q=el.value;else if(f==='cl')cur.cardio[+el.dataset.j].lv=el.value;else if(f==='cs')cur.cardio[+el.dataset.j].sp=el.value;
  else if(f==='kg'||f==='reps')cur.ex[el.dataset.k].sets[+el.dataset.i][f]=num(el.value);
  save();});
 document.addEventListener('change',async ev=>{const el=ev.target,f=el.dataset.f;

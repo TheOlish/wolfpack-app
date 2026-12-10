@@ -100,7 +100,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:10px}
 .dcard .big{position:absolute;right:10px;top:-10px;font:900 italic 110px/1 Rubik;color:rgba(255,255,255,.06)}
 .dcard .in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
 .dcard h3{font-size:24px}
-.cardio{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr);gap:6px;margin-top:8px}
+.cardio{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr);gap:6px;margin-top:8px}.cardio:has(input[data-f=cs]),.cardio.clab:has(span:nth-child(4)){grid-template-columns:minmax(0,1.25fr) minmax(0,.7fr) minmax(0,.85fr) minmax(0,.75fr)}.cardio.clab{margin-top:3px;font-size:11px;color:var(--mut);text-align:center}
 nav{position:fixed;left:0;right:0;bottom:0;background:#170b13;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
 nav button{flex:1;max-width:160px;min-height:58px;border:0;background:none;color:var(--mut);font:700 14px Inter;cursor:pointer}
 nav button.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
@@ -140,7 +140,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='4.4';
+const VERSION='4.5';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -216,13 +216,13 @@ const VAR={
  abd:{n:'Abduction machine',g:'L',f:.5,inc:5},abd2:{n:'Abduction machine',g:'L',f:.5,inc:5},abd_cable:{n:'Abduction poulie (par jambe)',g:'L',f:.06,inc:1.25},
  hyper:{n:'Banc à lombaires 45° (fessiers)',g:'L',f:.2,inc:2.5},gm_smith:{n:'Good morning Smith',g:'L',f:.35,inc:2.5},
  pull:{n:'Pull-through poulie',g:'L',f:.14,inc:2.5},kick:{n:'Kickback poulie',g:'L',f:.17,inc:2.5},kick_m:{n:'Kickback machine',g:'L',f:.35,inc:5},
- uni0:{n:'Split squat Smith, pied avant surélevé',g:'L',f:.14,inc:2.5},uni1:{n:'Pas arrière au Smith',g:'L',f:.16,inc:2.5},uni2:{n:'Pas arrière haltères (total 2 haltères)',g:'L',f:.18,inc:2},uni3:{n:'Split squat bulgare (total 2 haltères)',g:'L',f:.18,inc:2},
+ uni0:{n:'Split squat haltères, pied avant surélevé (total 2 haltères)',g:'L',f:.14,inc:2.5},uni1:{n:'Pas arrière au Smith',g:'L',f:.16,inc:2.5},uni2:{n:'Pas arrière haltères (total 2 haltères)',g:'L',f:.18,inc:2},uni3:{n:'Split squat bulgare (total 2 haltères)',g:'L',f:.18,inc:2},
  lat:{n:'Tirage vertical',g:'U',f:1,inc:2.5},lat2:{n:'Tirage vertical prise serrée',g:'U',f:.92,inc:2.5},lat_m:{n:'Tirage machine convergente',g:'U',f:1,inc:2.5},
  row:{n:'Rowing poitrine appuyée (total 2 haltères)',g:'U',f:.32,inc:2},row_m:{n:'Rowing machine',g:'U',f:.9,inc:2.5},row_c:{n:'Rowing poulie basse',g:'U',f:.85,inc:2.5},row_s:{n:'Rowing Smith',g:'U',f:.77,inc:2.5},
  incdb:{n:'Développé incliné haltères (total 2 haltères)',g:'U',f:.56,inc:2},inc_bb:{n:'Développé incliné barre',g:'U',f:.73,inc:2.5},inc_m:{n:'Développé incliné machine',g:'U',f:1,inc:2.5},inc_s:{n:'Développé incliné Smith',g:'U',f:.85,inc:2.5},
  latr:{n:'Élévations latérales (total 2 haltères)',g:'U',f:.25,inc:1},latr_m:{n:'Élévations latérales machine',g:'U',f:.5,inc:2.5},latr_c:{n:'Élévations latérales poulie',g:'U',f:.12,inc:1.25},
  tri:{n:'Extension triceps poulie',g:'U',f:.2,inc:2.5},tri_db:{n:'Extension triceps haltère',g:'U',f:.15,inc:2}};
-const LADDER_C=['Le rail tient l’équilibre pour toi. Pied avant sur un step de 5-10 cm, descends le genou arrière vers le sol, pousse dans le talon avant.','Recule d’un grand pas, buste légèrement penché en avant, remonte en poussant dans le talon avant.','Même mouvement, sans rail. Fixe un point devant toi, ça stabilise.','Pied arrière posé sur le banc, buste penché = fessiers. Le boss final.'];
+const LADDER_C=['Un haltère dans chaque main, pied avant sur un step de 5-10 cm, descends le genou arrière vers le sol, pousse dans le talon avant.','Recule d’un grand pas, buste légèrement penché en avant, remonte en poussant dans le talon avant.','Même mouvement, sans rail. Fixe un point devant toi, ça stabilise.','Pied arrière posé sur le banc, buste penché = fessiers. Le boss final.'];
 
 /* ---------- programme ---------- */
 const P={
@@ -250,7 +250,7 @@ J4:{n:'Bonus — Pump + cardio',s:'Optionnel : léger + cardio tranquille',min:5
  {id:'abd2',v:['abd2','abd_cable'],t:'dp',sets:3,rr:[20,30],rpe:9,rest:45},
  {id:'lat2',v:['lat2','lat','lat_m'],t:'dp',sets:2,rr:[10,15],rpe:8,rest:60}]}};
 const TOPS=[[[10,7],[8,7.5],[8,8]],[[8,7.5],[6,8],[6,8.5]],[[6,8],[5,8.5],[5,9]]];
-const MACH=['Stairmaster','Marche inclinée','Vélo','Elliptique','Sled','Rameur','Corde à sauter','Autre'];
+const SPD=['Marche inclinée','Tapis','Vélo','Elliptique'];const MACH=['Stairmaster','Marche inclinée','Vélo','Elliptique','Sled','Rameur','Corde à sauter','Autre'];
 const FIN={stair:{m:'Stairmaster',v:[8,10,12],dl:6},walk:{m:'Marche inclinée',v:[15,20,25],dl:15},sled:{m:'Sled',v:[6,8,8],dl:4},z2:{m:'Vélo',v:[25,30,35],dl:20}};
 const unitOf=m=>m==='Sled'?'allers':'min';
 const lvlOf=m=>m==='Marche inclinée'?'pente %':m==='Sled'?'kg':'niveau';
@@ -423,7 +423,7 @@ function charPanel(){
  <div class="lv"><small>LV</small><b>${L}</b></div><div class="xpb">${seg}</div><div class="xpl"><span>${b-x.all} XP avant LV ${L+1}</span>${x.day?`<em>+${x.day} XP</em>`:''}</div></div>
  <div class="sprbox">${sprite(S.st.lvl,'','')}<span class="rank">${STATUS[S.st.lvl].n.toUpperCase()}</span></div></div>
  <div class="stats">${st.map(([n,v,c])=>`<div>${n}<b>${v}</b><i><em style="width:${Math.min(100,v*2.5)}%;background:${c}"></em></i></div>`).join('')}</div>
- <button class="infob" data-act="info" aria-expanded="${S.info?'true':'false'}">${S.info?'Fermer':'ⓘ Que veulent dire ces stats ?'}</button>${S.info?`<div class="infop"><p><b>LV</b> : ton niveau. Tu gagnes de l’XP à chaque série (4), séance terminée (40), cardio (80, c’est doublé, +40 par cardio en plus), ressenti rempli (10), record (50), bilan (30) et quête du jour (10).</p><p><b>FOR</b> (force) : part de 10 et gagne 1 point par % de progression sur ton hip thrust.</p><p><b>CAR</b> (cardio) : nombre de séances où tu as fait ton cardio.</p><p><b>RÉG</b> (régularité) : nombre de séances terminées.</p><p><b>TEC</b> (technique) : ton niveau sur l’exercice à une jambe du J3 (le split squat). Il y a 4 niveaux, du plus facile (au Smith) au plus dur (bulgare aux haltères). Chaque niveau débloqué vaut 5 points : niveau 1 = 5, niveau 2 = 10… jusqu’à 20.</p><p><b>MEN</b> (mental) : nombre de bilans et de ressentis que tu as remplis.</p><p>Tes stats servent aussi à débloquer tes évolutions (onglet Évolution).</p></div>`:''}</div>`;
+ <button class="infob" data-act="info" aria-expanded="${S.info?'true':'false'}">${S.info?'Fermer':'ⓘ Que veulent dire ces stats ?'}</button>${S.info?`<div class="infop"><p><b>LV</b> : ton niveau. Tu gagnes de l’XP à chaque série (4), séance terminée (40), cardio (80, c’est doublé, +40 par cardio en plus), ressenti rempli (10), record (50), bilan (30) et quête du jour (10).</p><p><b>FOR</b> (force) : part de 10 et gagne 1 point par % de progression sur ton hip thrust.</p><p><b>CAR</b> (cardio) : nombre de séances où tu as fait ton cardio.</p><p><b>RÉG</b> (régularité) : nombre de séances terminées.</p><p><b>TEC</b> (technique) : ton niveau sur l’exercice à une jambe du J3 (le split squat). Il y a 4 niveaux, du plus facile (split squat aux haltères, pied surélevé) au plus dur (bulgare aux haltères). Chaque niveau débloqué vaut 5 points : niveau 1 = 5, niveau 2 = 10… jusqu’à 20.</p><p><b>MEN</b> (mental) : nombre de bilans et de ressentis que tu as remplis.</p><p>Tes stats servent aussi à débloquer tes évolutions (onglet Évolution).</p></div>`:''}</div>`;
 }
 function vHome(){
  const c=ctx(),x=xpCalc();const wk=S.logs.filter(l=>l.week===c.W);const done=wk.filter(l=>l.status==='done'&&l.day!=='J4').length;
@@ -504,7 +504,7 @@ function vSess(){
  const f=FIN[day.fin],fv=c.dl?f.dl:f.v[c.b-1];
  h+=loveCard(CARDIO_PRE[seeded(cur.id+'c',CARDIO_PRE.length)]);
  h+=`<div class="card"><span class="badge go">XP × 2</span><h3 style="margin-top:8px">Cardio</h3><p class="pres">Objectif : ${f.m.toLowerCase()}, ${fv} ${unitOf(f.m)}</p>
- ${cur.cardio.map((cd,j)=>`<div class="cardio"><select data-f="cm" data-j="${j}" aria-label="Machine">${MACH.map(m=>`<option${m===cd.m?' selected':''}>${m}</option>`).join('')}</select><input inputmode="decimal" data-f="cq" data-j="${j}" value="${esc(cd.q)}" placeholder="${unitOf(cd.m)}" aria-label="Durée"><input data-f="cl" data-j="${j}" value="${esc(cd.lv)}" placeholder="${lvlOf(cd.m)}" aria-label="Niveau"></div>`).join('')}
+ ${cur.cardio.map((cd,j)=>`<div class="cardio"><select data-f="cm" data-j="${j}" aria-label="Machine">${MACH.map(m=>`<option${m===cd.m?' selected':''}>${m}</option>`).join('')}</select><input inputmode="decimal" data-f="cq" data-j="${j}" value="${esc(cd.q)}" placeholder="${unitOf(cd.m)}" aria-label="Durée"><input data-f="cl" data-j="${j}" value="${esc(cd.lv)}" placeholder="${lvlOf(cd.m)}" aria-label="Niveau">${SPD.includes(cd.m)?`<input inputmode="decimal" data-f="cs" data-j="${j}" value="${esc(cd.sp||'')}" placeholder="km/h" aria-label="Vitesse">`:''}</div><div class="cardio clab" aria-hidden="true"><span></span><span>${unitOf(cd.m)}</span><span>${lvlOf(cd.m)}</span>${SPD.includes(cd.m)?'<span>km/h</span>':''}</div>`).join('')}
  <button class="btn ghost full" style="margin-top:8px" data-act="cadd">+ un autre cardio</button></div>
  <div class="card"><h2>Ton ressenti</h2><p class="q">Ton énergie aujourd’hui</p><div class="chips">${NRJ.map((n,i)=>`<button data-act="nrj" data-v="${i+1}" class="${cur.fb.nrj==i+1?'on':''}">${n}</button>`).join('')}</div>
  <p class="q">Une douleur ou une gêne ?</p><input data-f="pain" value="${esc(cur.fb.pain)}" placeholder="Rien, ou : genou droit sur la presse…">
@@ -566,7 +566,7 @@ function vSuivi(){
  <button class="btn full" data-act="backup">Copier mon code de sauvegarde</button>${S.showCopy?`<textarea readonly style="margin-top:10px" onclick="this.select()">${esc(S.showCopy)}</textarea>`:''}</div><p class="ver">Version ${VERSION} · <button data-act="logout" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;padding:0;cursor:pointer">Se déconnecter</button></p></div>`;
 }
 function orderedKeys(l){const day=P[l.day];const ord=day?day.ex.map(sl=>keyIn(l,sl)).filter(Boolean):[];return ord.concat(Object.keys(l.ex||{}).filter(k=>!ord.includes(k)))}
-function cardioTxt(l){const cs=(l.cardio||[]).filter(c=>String(c.q||'').trim());if(cs.length)return cs.map(c=>`${c.m} ${c.q} ${unitOf(c.m)}${c.lv?` (${lvlOf(c.m)} ${c.lv})`:''}`).join(' + ');return l.fin&&l.fin.v?l.fin.v:''}
+function cardioTxt(l){const cs=(l.cardio||[]).filter(c=>String(c.q||'').trim());if(cs.length)return cs.map(c=>`${c.m} ${c.q} ${unitOf(c.m)}${c.lv?` (${lvlOf(c.m)} ${c.lv})`:''}${c.sp?` à ${c.sp} km/h`:''}`).join(' + ');return l.fin&&l.fin.v?l.fin.v:''}
 function recap(l){if(!l)return '';const day=P[l.day];const st=l.tf||l.t0;const m=l.doneAt&&st?Math.round((new Date(l.doneAt)-st)/6e4)+(l.tf?5:0):0;const mins=m>0&&m<=240?m+' min':'';
  let t=`GLUTE CLUB · ${l.day} ${day?day.n:''}\n${fmtD(l.date)} · semaine ${l.week}${mins?' · '+mins:''}${l.regles?'\nMode règles activé (charges allégées)':''}\n`;
  for(const k of orderedKeys(l)){const e=l.ex[k];const ss=doneSets(e);const nm=e.alt?`${e.alt} (à la place de ${e.n})`:e.n;if(ss.length)t+=`\n${nm} : `+ss.map(s=>fr(s.kg)+'×'+s.reps+(s.enc!==''&&s.enc!=null?' (+'+(s.enc==4?'4+':s.enc)+')':'')).join(', ');else if(e.alt)t+=`\n${nm}`}
@@ -713,7 +713,7 @@ async function saveQuest(k,v){const d=today();const q={...(S.quests[d]||{}),[k]:
 document.addEventListener('input',ev=>{const el=ev.target,f=el.dataset.f;if(!f||!S.cur||S.view!=='sess')return;const cur=S.cur;
  if(f==='pain'||f==='note')cur.fb[f]=el.value;else if(f==='alt')cur.ex[el.dataset.k].alt=el.value;
  else if(f==='xn')cur.extra[+el.dataset.j].n=el.value;else if(f==='xkg'||f==='xreps')cur.extra[+el.dataset.j].sets[+el.dataset.i][f==='xkg'?'kg':'reps']=num(el.value);
- else if(f==='cq')cur.cardio[+el.dataset.j].q=el.value;else if(f==='cl')cur.cardio[+el.dataset.j].lv=el.value;
+ else if(f==='cq')cur.cardio[+el.dataset.j].q=el.value;else if(f==='cl')cur.cardio[+el.dataset.j].lv=el.value;else if(f==='cs')cur.cardio[+el.dataset.j].sp=el.value;
  else if(f==='kg'||f==='reps')cur.ex[el.dataset.k].sets[+el.dataset.i][f]=num(el.value);
  save();});
 document.addEventListener('change',async ev=>{const el=ev.target,f=el.dataset.f;
