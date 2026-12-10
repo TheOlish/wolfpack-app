@@ -129,7 +129,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='3.6';
+const VERSION='3.7';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -256,10 +256,10 @@ J4:{n:'Bonus — Pump + VO2max',s:'Optionnel : volume léger + cardio intense',m
  {id:'latr2',slot:'latr2',v:['latr','latr_c','latr_m'],t:'dp',sets:3,rr:[15,20],rpe:9,rest:45},
  {id:'kbg',v:['kbg','kbcp'],t:'dp',sets:3,rr:[12,15],rpe:8,rest:60,c:'Goblet : KB contre la poitrine, descends droit, pousse les genoux vers l’extérieur.'}]}};
 const TOPS=[[[6,7],[5,7.5],[5,8]],[[5,7.5],[4,8],[4,8.5]],[[4,8],[3,8.5],[3,9]]];
-const SPD=['Marche inclinée','Tapis','Vélo','Elliptique'];const MACH=['Tapis','Rameur','Vélo','Elliptique','Assault bike','Stairmaster','Corde à sauter','Autre'];
+const SPD=['Marche inclinée','Tapis','Course','Vélo','Elliptique'];const MACH=['Tapis','Course','Rameur','Vélo','Elliptique','Assault bike','Stairmaster','Corde à sauter','Autre'];
 const FIN={run:{m:'Tapis',v:[10,12,15],dl:8},row:{m:'Rameur',v:[8,10,12],dl:6},bike:{m:'Vélo',v:[10,12,15],dl:8},vo2:{m:'Assault bike',v:[15,20,25],dl:12}};
 const unitOf=m=>'min';
-const lvlOf=m=>m==='Tapis'?'allure':m==='Stairmaster'?'niveau':'niveau';
+const lvlOf=m=>m==='Tapis'||m==='Course'?'allure':m==='Stairmaster'?'niveau':'niveau';
 const STEPS=[8000,9000,10000];
 const BLOCKS=['Fondation','Construction','Intensification'];
 const CIG=[6,5,4];
@@ -1103,6 +1103,42 @@ function remCheck(){const c=S.cur;if(!c||c.status!=='draft'||c.rem90||VIEW||!c.t
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nzr]');if(!b)return;e.preventDefault();e.stopPropagation();const el=document.getElementById('nzr');if(el)el.remove();
  if(b.dataset.nzr==='go'){const f=document.querySelector('[data-act=finish]');if(f)f.scrollIntoView({block:'center',behavior:'smooth'})}},true);
 setInterval(remCheck,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(remCheck,800)});window.addEventListener('focus',()=>setTimeout(remCheck,800));
+
+/* ---------- challenges de la semaine (2 par personne, mesurables) ---------- */
+const CH0='2026-12-07';
+const chWeekN=()=>Math.max(1,Math.round((new Date(wkStart(today())+'T12:00')-new Date(CH0+'T12:00'))/(7*864e5))+1);
+const chWk=()=>wkStart(today());
+const chData=()=>((S.quests[chWk()]||{}).ch)||{};
+function chWeekLogs(){const a=chWk(),b=iso(new Date(new Date(a+'T12:00').getTime()+7*864e5));return doneLogs().filter(l=>l.date>=a&&l.date<b)}
+function chRunTarget(n){let t=5,pk=5;for(let i=2;i<=n;i++){if(i%4===0)t=pk*.8;else{pk=pk*1.1;t=pk}}return Math.round(t*2)/2}
+const CHDEF=APP==='fre'?[
+ {k:'cardio',t:'Cardio de la semaine',u:'min',tgt:n=>Math.min(70,40+5*(n-1)),val:d=>chWeekLogs().reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m!=='Sled').reduce((x,c)=>x+(num(c.q)||0),0),0),how:'Se remplit tout seul avec le cardio de tes séances.'},
+ {k:'veg',t:'Des légumes à 5 repas',u:'repas',tgt:()=>5,man:1,val:d=>d.veg||0,how:'Ajoute un repas chaque fois qu’il y a des légumes dans ton assiette.'}
+]:[
+ {k:'run',t:'Course de la semaine',u:'km',tgt:chRunTarget,val:d=>Math.round((chWeekLogs().reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m==='Tapis'||c.m==='Course').reduce((x,c)=>x+(num(c.q)||0)*(num(c.sp)||0)/60,0),0)+(num(d.runx)||0))*10)/10,runx:1,how:'Tapis et course en séance comptent tout seuls (durée × vitesse). Ajoute ici tes sorties hors séance.'},
+ {k:'meal',t:'Manger avant chaque séance',u:'séances',tgt:()=>3,man:1,val:d=>d.meal||0,how:'Un vrai repas ou un shaker + banane 1 h 30 avant. Ajoute une séance à chaque fois.'}
+];
+async function chSave(patch){const d=chWk();const q={...(S.quests[d]||{})};q.ch={...(q.ch||{}),...patch};S.quests={...S.quests,[d]:q};try{await put('quests',d,q)}catch(e){}}
+function chCheck(){if(VIEW)return;const d=chData(),n=chWeekN();for(const c of CHDEF){const v=c.val(d),t=c.tgt(n);if(v>=t&&!d['ok_'+c.k]){chSave({['ok_'+c.k]:today()});try{arcade(`<div style="display:flex;gap:12px;align-items:center"><img src="nz-content.webp" alt="" style="width:56px;height:56px;object-fit:contain"><div><div style="font-size:11px;letter-spacing:.12em;font-weight:900;color:var(--acc2)">CHALLENGE RÉUSSI</div><b style="font-size:18px">${esc(c.t)}</b><div style="font-size:12px;color:var(--mut)">+60 XP</div></div></div>`,1)}catch(e){}}}}
+function chHTML(){const d=chData(),n=chWeekN();
+ return `<div class="chsec"><div class="chhd"><span>CHALLENGES DE LA SEMAINE</span><small>Remise à zéro lundi · +60 XP chacun</small></div>${CHDEF.map(c=>{const v=c.val(d),t=c.tgt(n),ok=v>=t,p=Math.min(100,Math.round(v/t*100));
+  return `<div class="chcard${ok?' ok':''}"><div class="chtop"><h3>${esc(c.t)}</h3><b>${fr(v)}<span>/${fr(t)} ${c.u}</span></b></div><div class="chbar"><i style="width:${p}%"></i></div><p>${ok?'Réussi ✓':esc(c.how)}</p>
+  ${c.man&&!VIEW?`<div class="chctl"><button data-ch="minus" data-k="${c.k}" aria-label="Retirer un">−</button><button data-ch="plus" data-k="${c.k}">+ 1 ${c.u==='repas'?'repas':'séance'}</button></div>`:''}
+  ${c.runx&&!VIEW?`<div class="chctl"><input inputmode="decimal" data-ch="runx" value="${esc(d.runx||'')}" placeholder="km hors séance" aria-label="Kilomètres courus hors séance"></div>`:''}</div>`}).join('')}</div>`}
+(()=>{const st=document.createElement('style');st.textContent=`
+.chsec{margin:10px 0 14px}.chhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 2px 8px}.chhd span{font:900 12px Inter,sans-serif;letter-spacing:.12em;color:#f5c451}.chhd small{font-size:11px;color:var(--mut)}
+.chcard{border:1.5px solid #c9a24a;border-radius:10px;padding:12px 14px;margin:8px 0;background:linear-gradient(180deg,rgba(201,162,74,.12),rgba(201,162,74,.03))}
+.chcard.ok{border-color:#2bb673;background:linear-gradient(180deg,rgba(43,182,115,.16),rgba(43,182,115,.04))}
+.chtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.chtop h3{margin:0;font-size:16px}.chtop b{font-size:20px;white-space:nowrap}.chtop b span{font-size:12px;color:var(--mut);font-weight:600}
+.chbar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);margin:8px 0 6px;overflow:hidden}.chbar i{display:block;height:100%;background:#f5c451;border-radius:99px}.chcard.ok .chbar i{background:#2bb673}
+.chcard p{margin:0;font-size:12.5px;color:var(--mut);line-height:1.35}
+.chctl{display:flex;gap:8px;margin-top:10px}.chctl button{min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--tx,#fff);font:700 14px Inter,sans-serif;padding:0 14px;cursor:pointer}.chctl button[data-ch=plus]{flex:1;background:#f5c451;color:#1a1208;border-color:#f5c451}
+.chctl input{flex:1;min-height:40px}`;document.head.appendChild(st)})();
+{const _vQ=vQuests;vQuests=function(...a){try{setTimeout(chCheck,300);return chHTML()+_vQ(...a)}catch(e){return _vQ(...a)}}}
+{const _xp=xpCalc;xpCalc=function(){const r=_xp();try{const t=today();for(const q of Object.values(S.quests)){const ch=(q&&q.ch)||{};for(const [k,v] of Object.entries(ch))if(k.startsWith('ok_')){r.all+=60;if(v===t)r.day+=60}}}catch(e){}return r}}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-ch]');if(!b||b.tagName==='INPUT')return;e.preventDefault();if(VIEW)return;const d=chData(),k=b.dataset.k;
+ if(b.dataset.ch==='plus')await chSave({[k]:(d[k]||0)+1});else if(b.dataset.ch==='minus')await chSave({[k]:Math.max(0,(d[k]||0)-1)});rerender()});
+document.addEventListener('change',async e=>{const el=e.target;if(el.dataset.ch!=='runx'||VIEW)return;await chSave({runx:num(el.value)||0});rerender()});
 
 /* bonus d'effort : exo en plus +15 (max 2), cardio en plus +25 (max 1) */
 function bonusOf(l){const ex=(l.extra||[]).filter(e=>doneSets(e).length).length,cd=Math.max(0,(l.cardio||[]).filter(c=>num(c.q)>0).length-1);return Math.min(30,ex*15)+Math.min(25,cd*25)}
