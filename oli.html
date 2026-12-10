@@ -129,7 +129,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='3.8';
+const VERSION='3.9';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -746,7 +746,7 @@ function duelLine(w,ws,past){const d=w.m.t-w.o.t,a=Math.abs(d);
 function duelHist(){const out=[];let ws=wkStart('2026-11-30');const cur=wkStart(today());while(ws<cur){out.push([ws,duelWeek(ws)]);ws=addD(ws,7)}return out.reverse()}
 function vDuel(){
  const ws=wkStart(today()),w=duelWeek(ws),T=Math.max(1,w.m.t+w.o.t),pm=Math.round(w.m.t/T*100);
- const rows=[['Séances (100)','s'],['Cardio (50)','c'],['Quêtes (10)','q'],['Bilan (30)','b'],['Séance duo (40)','duo'],['Bonus effort','x'],['Challenge (30)','ch']];
+ const rows=[['Séances (100)','s'],['Cardio (50)','c'],['Quêtes (10)','q'],['Bilan (30)','b'],['Séance duo (40)','duo'],['Bonus effort','x'],['Challenges (30)','ch']];
  const os=OPP.logs.filter(x=>x.date>=ws).sort((a,b)=>b.date.localeCompare(a.date));const md=mySess().map(x=>x.date);const hist=duelHist();
  return `<div class="wrap"><div class="top"><span class="pill">Duel</span><span class="pill">Semaine du ${fmtD(ws)}</span></div>
  <div class="panel"><div class="burst"></div><div style="position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:6px;padding:14px">
@@ -909,7 +909,7 @@ const DJ=APP==='fre'
    tree:[112,1000,1.02],gift:[176,1078,.82],gar:[168,592,560,26],rugY:1160}
  :{img:'dojo-loup.jpg',mask:'mask-loup.png',def:'#2f7bff',feet:14,w:52,pos:'50% 66%',
    rows:[[748,[672,702,732]],[784,[672,702,732]],[818,[670,700,730]],[862,[664,696,728]]],
-   tree:[116,1070,1.02],gift:[180,1146,.82],gar:[150,606,606,26],rugY:1148};
+   tree:[116,1070,1.02],gift:[180,1146,.82],gar:[150,606,606,26],rugY:1148,night:1};
 const DJC=[['#ff3d9a','Rose'],['#e53935','Rouge'],['#ff8a00','Orange'],['#f5c451','Or'],['#2bb673','Vert'],['#2f7bff','Bleu'],['#8e5cff','Violet'],['#2a2a2a','Noir'],['','Blanc']];
 const DJK=()=>LK+'_dojo';
 const djCol=()=>{try{const v=localStorage.getItem(DJK());return v===null?DJ.def:v}catch(e){return DJ.def}};
@@ -981,10 +981,51 @@ function djRugMini(c){return `<svg class="djrugp" viewBox="160 1090 436 140" ari
 function djRugFit(sb){const r=sb.querySelector('.djrugp'),c=sb.querySelector('canvas');if(!r||!c)return;const w=c.offsetWidth,h=c.offsetHeight,x=c.offsetLeft,y=c.offsetTop,rw=w*.92,rh=rw*140/436;
  Object.assign(r.style,{width:rw+'px',height:rh+'px',left:(x+(w-rw)/2)+'px',top:(y+h*.9-rh/2)+'px'})}
 window.addEventListener('resize',()=>{const sb=document.querySelector('#app .panel.dj .sprbox');if(sb)djRugFit(sb)});
+
+/* ---------- météo réelle (Open-Meteo, Paris) ---------- */
+const DJWX_K='djwx_v1',DJLAT=48.85,DJLON=2.35,DJCITY='Paris';
+let DJW=null;try{DJW=JSON.parse(localStorage.getItem(DJWX_K)||'null')}catch(e){}
+function djWxKind(){const f=new URLSearchParams(location.search).get('meteo');
+ const w=DJW||{};let code=w.code,day=w.day,gold=false;
+ if(f){return {k:f==='night'||f==='golden'?'clear':f,night:f==='night',gold:f==='golden',temp:w.temp}}
+ if(code==null)return null;
+ if(w.sunset&&day){const ms=new Date(w.sunset).getTime()-Date.now();gold=ms>0&&ms<75*6e4}
+ const k=code<=1?'clear':code<=3?'cloudy':code<=48?'fog':code<=67||(code>=80&&code<=82)?'rain':code<=77||code===85||code===86?'snow':code>=95?'storm':'cloudy';
+ return {k,night:!day,gold,temp:w.temp}}
+const DJWXL={clear:'Ciel dégagé',cloudy:'Nuageux',fog:'Brouillard',rain:'Pluie',snow:'Neige',storm:'Orage'};
+let DJWT=0;async function djWxFetch(){if(DJW&&Date.now()-DJW.ts<30*6e4)return;if(Date.now()-DJWT<5*6e4)return;DJWT=Date.now();try{
+ const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${DJLAT}&longitude=${DJLON}&current=weather_code,is_day,temperature_2m&daily=sunset&timezone=Europe%2FParis&forecast_days=1`);
+ const j=await r.json();DJW={code:j.current.weather_code,day:!!j.current.is_day,temp:Math.round(j.current.temperature_2m),sunset:j.daily&&j.daily.sunset&&j.daily.sunset[0],ts:Date.now()};
+ localStorage.setItem(DJWX_K,JSON.stringify(DJW));djRepaint()}catch(e){}}
+function djRepaint(){const p=document.querySelector('#app .panel.dj');if(p){p.classList.remove('dj');p.querySelectorAll('.djbg,.djt,.djsh,.djgo,.djdeco,.djrugp,.djwx,.djfx').forEach(n=>n.remove());dojoPaint()}if(document.querySelector('#dojo.on'))dojoOpen()}
+function djWxTint(){const w=djWxKind();if(!w)return '';const c=['djwx'];
+ if(w.night)c.push('n');else if(DJ.night)c.push('dayn');
+ if(w.k!=='clear')c.push('w-'+w.k);if(w.gold&&!w.night)c.push('gold');return `<i class="${c.join(' ')}"></i>`}
+function djWxFx(){const w=djWxKind();if(!w)return '';return w.k==='rain'||w.k==='storm'?`<i class="djfx rain${w.k==='storm'?' storm':''}"></i>`:w.k==='snow'?'<i class="djfx snow"></i>':''}
+function djWxLabel(){const w=djWxKind();if(!w)return '';return `${w.night?'Nuit · ':''}${DJWXL[w.k]||''}${w.temp!=null?` · ${w.temp} °C`:''} à ${DJCITY}`}
+(()=>{const st=document.createElement('style');st.textContent=`
+.djwx{position:absolute;inset:0;pointer-events:none}
+.djwx.n{background:linear-gradient(180deg,rgba(20,30,90,.78),rgba(30,40,90,.55));mix-blend-mode:multiply}
+.djwx.dayn{background:linear-gradient(180deg,rgba(150,200,255,.55),rgba(150,200,255,.12) 60%);mix-blend-mode:screen}
+.djwx.w-cloudy{background:linear-gradient(180deg,rgba(140,146,156,.85),rgba(170,175,182,.35) 55%,rgba(170,175,182,.15));mix-blend-mode:multiply}
+.djwx.w-fog{background:linear-gradient(180deg,rgba(235,238,242,.75),rgba(235,238,242,.35) 60%,rgba(235,238,242,.15))}
+.djwx.w-rain{background:linear-gradient(180deg,rgba(95,108,128,.9),rgba(130,140,155,.45) 55%,rgba(130,140,155,.25));mix-blend-mode:multiply}
+.djwx.w-storm{background:linear-gradient(180deg,rgba(55,60,80,.95),rgba(80,88,105,.6) 55%,rgba(80,88,105,.35));mix-blend-mode:multiply}
+.djwx.w-snow{background:linear-gradient(180deg,rgba(225,235,250,.6),rgba(225,235,250,.15) 60%)}
+.djwx.n.w-cloudy,.djwx.n.w-rain,.djwx.n.w-storm{background:linear-gradient(180deg,rgba(15,20,55,.9),rgba(25,30,65,.62))}
+.djwx.gold{background:linear-gradient(180deg,rgba(255,120,40,.55),rgba(255,170,80,.25) 50%,rgba(255,170,80,0) 75%);mix-blend-mode:soft-light}
+.djfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.djfx.rain{background-image:repeating-linear-gradient(104deg,transparent 0 22px,rgba(210,225,255,.38) 22px 23px),repeating-linear-gradient(98deg,transparent 0 37px,rgba(210,225,255,.25) 37px 38px);background-size:90px 90px,140px 140px;animation:djrain .45s linear infinite}
+@keyframes djrain{to{background-position:-22px 90px,-24px 140px}}
+.djfx.storm::after{content:'';position:absolute;inset:0;background:#fff;opacity:0;animation:djflash 7s infinite}
+@keyframes djflash{0%,93%,100%{opacity:0}94%{opacity:.55}95%{opacity:0}96%{opacity:.35}}
+.djfx.snow{background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 2px,transparent 2.5px),radial-gradient(circle,rgba(255,255,255,.75) 0 1.3px,transparent 1.8px);background-size:60px 60px,34px 34px;animation:djsnow 6s linear infinite}
+@keyframes djsnow{to{background-position:20px 60px,-12px 136px}}
+.djtop small .djwl{display:block;margin-top:3px;opacity:.9}`;document.head.appendChild(st)})();
 function djWon(){return TRO.map(t=>({t,r:troLv(t)})).filter(x=>x.r.lv>0)}
 function dojoPaint(){if(S.view!=='home')return;const p=document.querySelector('#app .panel');if(!p||p.classList.contains('dj'))return;
- p.classList.add('dj');const hh=s=>{const n=p.querySelector(s);return n?n.offsetHeight:0};p.style.setProperty('--djh',(hh('.pin')+hh('.stats')+hh('.infob'))+'px');
- p.insertAdjacentHTML('afterbegin',`<img class="djbg" src="${DJ.img}" alt="" style="object-position:${DJ.pos}">${djTint(djCol())}<i class="djsh"></i><button class="djgo" data-dj="open">⛩ MON DOJO</button>`);
+ p.classList.add('dj');djWxFetch();const hh=s=>{const n=p.querySelector(s);return n?n.offsetHeight:0};p.style.setProperty('--djh',(hh('.pin')+hh('.stats')+hh('.infob'))+'px');
+ p.insertAdjacentHTML('afterbegin',`<img class="djbg" src="${DJ.img}" alt="" style="object-position:${DJ.pos}">${djTint(djCol())}${djWxTint()}${djWxFx()}<i class="djsh"></i><button class="djgo" data-dj="open">⛩ MON DOJO</button>`);
  const dc=djDeco(djCol(),'panel');if(dc){p.querySelector('.djsh').insertAdjacentHTML('beforebegin',dc);const sv=p.querySelector('.djdeco'),pw=p.clientWidth,ph=hh('.pin')+hh('.stats')+hh('.infob'),k=Math.max(pw/756,ph/1344),py=parseFloat(DJ.pos.split(' ')[1])/100;Object.assign(sv.style,{width:756*k+'px',height:1344*k+'px',left:(pw-756*k)/2+'px',top:(ph-1344*k)*py+'px'})}
  const sb=p.querySelector('.sprbox');if(sb){sb.dataset.dj='open';sb.insertAdjacentHTML('afterbegin',djRugMini(djCol()));requestAnimationFrame(()=>djRugFit(sb))}
  if(!VIEW){try{if(!localStorage.getItem(LK+'_djnews')){localStorage.setItem(LK+'_djnews','1');arcade(`<div style="display:flex;gap:12px;align-items:center"><span style="font-size:34px">⛩</span><div><div style="font-size:11px;letter-spacing:.12em;font-weight:900;color:var(--acc2)">NOUVEAU</div><b style="font-size:18px">Ta créature a son dojo</b><div style="font-size:12px;color:var(--mut)">Touche-la pour entrer : tes trophées sont sur l’étagère.</div></div></div>`,1)}}catch(e){}}}
@@ -992,9 +1033,9 @@ function dojoOpen(){let el=document.getElementById('dojo');if(!el){el=document.c
  const c=djCol(),won=djWon(),L=lvlAt(xpCalc().all),who=VIEW?APP_WHO:(FEM?'Fré':'Oli');
  const slots=[];DJ.rows.forEach(([y,xs])=>xs.forEach(x=>slots.push([x,y])));
  const tro=won.slice(0,slots.length).map((w,i)=>{const [x,y]=slots[i];return `<button class="djtro" data-dj="tro" data-i="${i}" style="left:${x/7.56}%;top:${y/13.44}%" aria-label="${esc(w.t.n)}">${w.t.ic}</button>`}).join('');
- el.innerHTML=`<div class="djblur" style="background-image:url(${DJ.img})"></div><div class="djst"><img src="${DJ.img}" alt="Dojo">${djTint(c)}
- ${djDeco(c,'stage')}${sprite(S.st.lvl,'','djspr')}${tro}</div>
- <div class="djtop"><div><h2>Dojo de ${esc(who)}</h2><small>${esc(CREA[S.st.lvl])} · LV ${L} · ${won.length}/${TRO.length} trophées</small></div><button class="djx" data-dj="close" aria-label="Fermer">✕</button></div>
+ el.innerHTML=`<div class="djblur" style="background-image:url(${DJ.img})"></div><div class="djst"><img src="${DJ.img}" alt="Dojo">${djTint(c)}${djWxTint()}
+ ${djDeco(c,'stage')}${sprite(S.st.lvl,'','djspr')}${tro}${djWxFx()}</div>
+ <div class="djtop"><div><h2>Dojo de ${esc(who)}</h2><small>${esc(CREA[S.st.lvl])} · LV ${L} · ${won.length}/${TRO.length} trophées${djWxLabel()?`<span class="djwl">${esc(djWxLabel())}</span>`:''}</small></div><button class="djx" data-dj="close" aria-label="Fermer">✕</button></div>
  <div class="djbot"><p>${VIEW?'Couleur du dojo':'Choisis la couleur de ton dojo'}</p><div class="djsw">${DJC.map(([h,n])=>`<button class="${h===c?'on':''}${h?'':' wh'}" style="${h?'background:'+h:''}" data-dj="col" data-c="${h}" aria-label="${n}"></button>`).join('')}</div></div>`;
  const sp=el.querySelector('.djspr');sp.style.width=DJ.w+'%';sp.style.bottom=DJ.feet+'%';
  const st=el.querySelector('.djst');const fit=()=>st.style.setProperty('--s',(st.clientWidth/100)+'px');
@@ -1003,7 +1044,7 @@ function dojoClose(){const el=document.getElementById('dojo');if(el)el.classList
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dj]');if(!b)return;const a=b.dataset.dj;
  if(a==='open'){e.preventDefault();e.stopPropagation();dojoOpen()}
  else if(a==='close')dojoClose();
- else if(a==='col'){if(VIEW){toast('Lecture seule.');return}try{localStorage.setItem(DJK(),b.dataset.c)}catch(x){}dojoOpen();const p=document.querySelector('#app .panel.dj');if(p){p.classList.remove('dj');p.querySelectorAll('.djbg,.djt,.djsh,.djgo,.djdeco,.djrugp').forEach(n=>n.remove());dojoPaint()}}
+ else if(a==='col'){if(VIEW){toast('Lecture seule.');return}try{localStorage.setItem(DJK(),b.dataset.c)}catch(x){}dojoOpen();const p=document.querySelector('#app .panel.dj');if(p){p.classList.remove('dj');p.querySelectorAll('.djbg,.djt,.djsh,.djgo,.djdeco,.djrugp,.djwx,.djfx').forEach(n=>n.remove());dojoPaint()}}
  else if(a==='tro'){const w=(document.getElementById('dojo')._won||[])[+b.dataset.i];if(w)toast(`${w.t.ic} ${w.t.n} · ${w.t.sec?'secret':TIER[w.r.lv-1]} : ${w.t.d.toLowerCase()} (${w.r.v})`,3200)}
 },true);
 window.addEventListener('resize',()=>{const st=document.querySelector('#dojo.on .djst');if(st)st.style.setProperty('--s',(st.clientWidth/100)+'px')});
@@ -1110,17 +1151,23 @@ const chWeekN=()=>Math.max(1,Math.round((new Date(wkStart(today())+'T12:00')-new
 const chWk=()=>wkStart(today());
 const chData=()=>((S.quests[chWk()]||{}).ch)||{};
 function chWeekLogs(){const a=chWk(),b=iso(new Date(new Date(a+'T12:00').getTime()+7*864e5));return doneLogs().filter(l=>l.date>=a&&l.date<b)}
-function chRunTarget(n){let t=5,pk=5;for(let i=2;i<=n;i++){if(i%4===0)t=pk*.8;else{pk=pk*1.1;t=pk}}return Math.round(t*2)/2}
+function chRunTarget(n){let t=5,pk=5;for(let i=2;i<=n;i++){if(i%4===0)t=pk*.8;else{const was=pk;pk=Math.min(42.2,pk*1.1);if(was<21.1&&pk>21.1)pk=21.1;t=pk}}return t>=21.1&&(t===21.1||t===42.2)?t:Math.round(t*2)/2}
+const chRunGoal=t=>t>=42.2?'Marathon sur la semaine !':t>=21.1?'Semi-marathon sur la semaine ! Prochain cap : 42,2 km.':`Cap : semi-marathon sur la semaine (21,1 km), puis marathon (42,2 km).`;
+function chRecords(){const a=chWk(),b=iso(new Date(new Date(a+'T12:00').getTime()+7*864e5));let n=0;const seen=[];
+ for(const l of doneLogs().filter(l=>l.date>=a&&l.date<b)){for(const [k,e] of Object.entries(l.ex||{})){if(!e||e.alt)continue;const ss=doneSets(e).filter(s=>num(s.kg)>0&&num(s.reps)>0);if(!ss.length)continue;const best=Math.max(...ss.map(setE1));
+  const prev=hist(k).filter(x=>lkey(x)<lkey(l));if(!prev.length)continue;const pm=Math.max(...prev.map(x=>Math.max(0,...doneSets(x.ex[k]).filter(s=>num(s.kg)>0).map(setE1))));
+  if(best>pm+0.5){n++;seen.push(VAR[k]?VAR[k].n:k)}}}return {n,seen}}
+const CHREC={k:'rec',t:'Battre un record',u:'record',tgt:()=>1,val:()=>chRecords().n,how:'Se remplit tout seul : fais mieux que ta meilleure série sur n’importe quel exercice (plus lourd, ou plus de reps au même poids).'};
 const CHDEF=APP==='fre'?[
- {k:'veg',t:'Des légumes 5 jours sur 7',u:'jours',tgt:()=>5,val:d=>{const a=chWk();let n=0;for(let i=0;i<7;i++){const q=S.quests[iso(new Date(new Date(a+'T12:00').getTime()+i*864e5))];if(q&&q.vert)n++}return n},how:'Se remplit tout seul : coche ta quête « Manger du vert » chaque jour où il y a des légumes dans ton assiette.'}
+ {k:'veg',t:'Des légumes 5 jours sur 7',u:'jours',tgt:()=>5,val:d=>{const a=chWk();let n=0;for(let i=0;i<7;i++){const q=S.quests[iso(new Date(new Date(a+'T12:00').getTime()+i*864e5))];if(q&&q.vert)n++}return n},how:'Se remplit tout seul : coche ta quête « Manger du vert » chaque jour où il y a des légumes dans ton assiette.'},CHREC
 ]:[
- {k:'run',t:'Course de la semaine',u:'km',tgt:chRunTarget,val:d=>Math.round((chWeekLogs().reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m==='Tapis'||c.m==='Course').reduce((x,c)=>x+(num(c.q)||0)*(num(c.sp)||0)/60,0),0)+(num(d.runx)||0))*10)/10,runx:1,how:'Tapis et course en séance comptent tout seuls (durée × vitesse). Ajoute ici tes sorties hors séance.'}
+ {k:'run',t:'Course de la semaine',u:'km',tgt:chRunTarget,val:d=>Math.round((chWeekLogs().reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m==='Tapis'||c.m==='Course').reduce((x,c)=>x+(num(c.q)||0)*(num(c.sp)||0)/60,0),0)+(num(d.runx)||0))*10)/10,runx:1,how:'Tapis et course en séance comptent tout seuls (durée × vitesse). Ajoute ici tes sorties hors séance.',goal:1},CHREC
 ];
 async function chSave(patch){const d=chWk();const q={...(S.quests[d]||{})};q.ch={...(q.ch||{}),...patch};S.quests={...S.quests,[d]:q};try{await put('quests',d,q)}catch(e){}}
 function chCheck(){if(VIEW)return;const d=chData(),n=chWeekN();for(const c of CHDEF){const v=c.val(d),t=c.tgt(n);if(v>=t&&!d['ok_'+c.k]){chSave({['ok_'+c.k]:today()});try{arcade(`<div style="display:flex;gap:12px;align-items:center"><img src="nz-content.webp" alt="" style="width:56px;height:56px;object-fit:contain"><div><div style="font-size:11px;letter-spacing:.12em;font-weight:900;color:var(--acc2)">CHALLENGE RÉUSSI</div><b style="font-size:18px">${esc(c.t)}</b><div style="font-size:12px;color:var(--mut)">+60 XP</div></div></div>`,1)}catch(e){}}}}
 function chHTML(){const d=chData(),n=chWeekN();
- return `<div class="chsec"><div class="chhd"><span>CHALLENGE DE LA SEMAINE</span><small>Remise à zéro lundi · +60 XP · +30 pts de duel</small></div>${CHDEF.map(c=>{const v=c.val(d),t=c.tgt(n),ok=v>=t,p=Math.min(100,Math.round(v/t*100));
-  return `<div class="chcard${ok?' ok':''}"><div class="chtop"><h3>${esc(c.t)}</h3><b>${fr(v)}<span>/${fr(t)} ${c.u}</span></b></div><div class="chbar"><i style="width:${p}%"></i></div><p>${ok?'Réussi ✓':esc(c.how)}</p>
+ return `<div class="chsec"><div class="chhd"><span>CHALLENGES DE LA SEMAINE</span><small>Remise à zéro lundi · +60 XP et +30 pts de duel chacun</small></div>${CHDEF.map(c=>{const v=c.val(d),t=c.tgt(n),ok=v>=t,p=Math.min(100,Math.round(v/t*100));
+  return `<div class="chcard${ok?' ok':''}"><div class="chtop"><h3>${esc(c.t)}</h3><b>${fr(v)}<span>/${fr(t)} ${c.u}</span></b></div><div class="chbar"><i style="width:${p}%"></i></div><p>${ok?'Réussi ✓'+(c.k==='rec'?' '+esc(chRecords().seen.slice(0,2).join(', ')):''):esc(c.how)}</p>${c.goal?`<p class="chgoal">${esc(chRunGoal(t))}</p>`:''}
   ${c.man&&!VIEW?`<div class="chctl"><button data-ch="minus" data-k="${c.k}" aria-label="Retirer un">−</button><button data-ch="plus" data-k="${c.k}">+ 1 ${c.u==='repas'?'repas':'séance'}</button></div>`:''}
   ${c.runx&&!VIEW?`<div class="chctl"><input inputmode="decimal" data-ch="runx" value="${esc(d.runx||'')}" placeholder="km hors séance" aria-label="Kilomètres courus hors séance"></div>`:''}</div>`}).join('')}</div>`}
 (()=>{const st=document.createElement('style');st.textContent=`
@@ -1129,7 +1176,7 @@ function chHTML(){const d=chData(),n=chWeekN();
 .chcard.ok{border-color:#2bb673;background:linear-gradient(180deg,rgba(43,182,115,.16),rgba(43,182,115,.04))}
 .chtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.chtop h3{margin:0;font-size:16px}.chtop b{font-size:20px;white-space:nowrap}.chtop b span{font-size:12px;color:var(--mut);font-weight:600}
 .chbar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);margin:8px 0 6px;overflow:hidden}.chbar i{display:block;height:100%;background:#f5c451;border-radius:99px}.chcard.ok .chbar i{background:#2bb673}
-.chcard p{margin:0;font-size:12.5px;color:var(--mut);line-height:1.35}
+.chgoal{margin-top:4px!important;color:#f5c451!important;font-weight:600}.chcard p{margin:0;font-size:12.5px;color:var(--mut);line-height:1.35}
 .chctl{display:flex;gap:8px;margin-top:10px}.chctl button{min-height:40px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--tx,#fff);font:700 14px Inter,sans-serif;padding:0 14px;cursor:pointer}.chctl button[data-ch=plus]{flex:1;background:#f5c451;color:#1a1208;border-color:#f5c451}
 .chctl input{flex:1;min-height:40px}`;document.head.appendChild(st)})();
 {const _vQ=vQuests;vQuests=function(...a){try{setTimeout(chCheck,300);return chHTML()+_vQ(...a)}catch(e){return _vQ(...a)}}}
@@ -1138,10 +1185,10 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ch]'
  if(b.dataset.ch==='plus')await chSave({[k]:(d[k]||0)+1});else if(b.dataset.ch==='minus')await chSave({[k]:Math.max(0,(d[k]||0)-1)});rerender()});
 document.addEventListener('change',async e=>{const el=e.target;if(el.dataset.ch!=='runx'||VIEW)return;await chSave({runx:num(el.value)||0});rerender()});
 
-function chWeeksDone(){const o={};for(const [dt,q] of Object.entries(S.quests||{})){const ch=(q&&q.ch)||{};if(CHDEF.some(c=>ch['ok_'+c.k]))o[dt]=1}return o}
+function chWeeksDone(){const o={};for(const [dt,q] of Object.entries(S.quests||{})){const ch=(q&&q.ch)||{};const n=CHDEF.filter(c=>ch['ok_'+c.k]).length;if(n)o[dt]=n}return o}
 {const _dm=duelMine;duelMine=function(){const r=_dm();try{r.ch=chWeeksDone()}catch(e){}return r}}
 {const _so=setOpp;setOpp=function(d,live){OPP.ch=(d&&d.ch)||{};return _so(d,live)}}
-{const _dw=duelWeek;duelWeek=function(ws){const w=_dw(ws);try{const me=w.f||w.m,add=(r,ok)=>{r.ch=ok?30:0;r.t+=r.ch};add(me,!!chWeeksDone()[ws]);add(w.o,!!(OPP.ch||{})[ws])}catch(e){}return w}}
+{const _dw=duelWeek;duelWeek=function(ws){const w=_dw(ws);try{const me=w.f||w.m,add=(r,n)=>{r.ch=30*Math.min(2,(+n)||0);r.t+=r.ch};add(me,chWeeksDone()[ws]);add(w.o,(OPP.ch||{})[ws])}catch(e){}return w}}
 
 /* bonus d'effort : exo en plus +15 (max 2), cardio en plus +25 (max 1) */
 function bonusOf(l){const ex=(l.extra||[]).filter(e=>doneSets(e).length).length,cd=Math.max(0,(l.cardio||[]).filter(c=>num(c.q)>0).length-1);return Math.min(30,ex*15)+Math.min(25,cd*25)}
