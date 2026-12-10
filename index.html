@@ -919,10 +919,10 @@ function xGifts(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})">
 const DJ=APP==='fre'
  ?{img:'dojo-taureau.jpg',mask:'mask-taureau.png',def:'#ff3d9a',feet:13,w:50,pos:'50% 64%',
    rows:[[736,[550,582,614,646]],[780,[552,584,616,648]],[836,[556,588,620,652]]],
-   tree:[112,1000,1.02],gift:[176,1078,.82],gar:[168,592,560,26],rugY:1160}
+   tree:[112,1000,1.02],gift:[176,1078,.82],gar:[168,592,560,26],rugY:1160,kk:[[54,394,460],[618,394,460]]}
  :{img:'dojo-loup.jpg',mask:'mask-loup.png',def:'#2f7bff',feet:14,w:52,pos:'50% 66%',
    rows:[[748,[672,702,732]],[784,[672,702,732]],[818,[670,700,730]],[862,[664,696,728]]],
-   tree:[116,1070,1.02],gift:[180,1146,.82],gar:[150,606,606,26],rugY:1148,night:1};
+   tree:[116,1070,1.02],gift:[180,1146,.82],gar:[150,606,606,26],rugY:1148,night:1,kk:[[84,528,440],[592,528,440]]};
 const DJC=[['#ff3d9a','Rose'],['#e53935','Rouge'],['#ff8a00','Orange'],['#f5c451','Or'],['#2bb673','Vert'],['#2f7bff','Bleu'],['#8e5cff','Violet'],['#2a2a2a','Noir'],['','Blanc']];
 const DJK=()=>LK+'_dojo';
 const djCol=()=>{try{const v=localStorage.getItem(DJK());return v===null?DJ.def:v}catch(e){return DJ.def}};
@@ -941,6 +941,18 @@ const djTint=c=>c?`<i class="djt" style="background:${c}"></i>`:'';
 .djst{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);aspect-ratio:756/1344;height:min(100dvh,calc(100vw*1344/756));overflow:hidden}
 .djst>img{position:absolute;inset:0;width:100%;height:100%;display:block}
 .djst .djdeco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.djst .djkks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.djkk{transform-box:fill-box;transform-origin:50% 0;animation:djsway 5s ease-in-out infinite}.djkk:nth-child(odd){animation-delay:-2.5s}@keyframes djsway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1deg)}}
+.djtopA{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 92px);z-index:4}.djshelfA{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:8px;padding:0 12px 9px;margin:0 auto 14px;max-width:420px}.djshelfA .djmed{width:46px;height:46px}.djshelfA .djmed span{font-size:22px}
+.djshelfA .plank{position:absolute;left:0;right:0;bottom:0;height:11px;z-index:-1;border-radius:4px;background:linear-gradient(180deg,#a8723f,#6e4423 60%,#4a2c14);border:2px solid #1b1410;box-shadow:0 6px 10px rgba(0,0,0,.45)}
+.djshelfA p{margin:0 0 8px;font:700 12px Inter,sans-serif;color:#f6efe2;text-shadow:0 1px 3px #000;opacity:.9}
+.djmed{position:relative;width:calc(var(--s)*12);height:calc(var(--s)*12);max-width:52px;max-height:52px;border-radius:50%;border:0;padding:0;cursor:pointer;background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),var(--tc);box-shadow:0 0 0 2.5px #1b1410,0 4px 8px rgba(0,0,0,.5);display:grid;place-items:center;overflow:hidden}
+.djmed span{width:72%;height:72%;border-radius:50%;background:#1d1611;display:grid;place-items:center;font-size:calc(var(--s)*6);line-height:1;box-shadow:inset 0 2px 4px rgba(0,0,0,.6)}
+.djmed.more{--tc:#5a4a33}.djmed.more span{font:800 13px Inter,sans-serif;color:#f6efe2}
+.djmed .shine{position:absolute;inset:-40%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.75) 50%,transparent 60%);animation:djshine 3.2s ease-in-out infinite}
+@keyframes djshine{0%,60%{transform:translateX(-60%)}100%{transform:translateX(60%)}}
+.djshelfB{position:absolute;right:2.5%;top:24%;display:flex;flex-direction:column;align-items:center;gap:calc(var(--s)*2);padding:calc(var(--s)*2.5) calc(var(--s)*2);border-radius:12px;background:linear-gradient(180deg,rgba(60,38,20,.92),rgba(35,22,12,.92));border:2px solid #c9a24a;box-shadow:0 8px 16px rgba(0,0,0,.5);z-index:3}
+.djshelfB b{font:900 9px Inter,sans-serif;letter-spacing:.14em;color:#f5c451}.djshelfB p{margin:0;font:700 11px Inter,sans-serif;color:#f6efe2;opacity:.8;writing-mode:vertical-rl}
+.djshelfB .djmed{width:calc(var(--s)*11);height:calc(var(--s)*11)}
 .panel .djdeco{position:absolute;pointer-events:none}
 .panel.dj .sprbox .djrugp{position:absolute;z-index:0;pointer-events:none}.panel.dj .sprbox canvas{position:relative;z-index:1}.panel.dj .sprbox .rank{z-index:3}
 .djst .djt{-webkit-mask-size:100% 100%;mask-size:100% 100%}
@@ -1035,6 +1047,31 @@ function djWxLabel(){const w=djWxKind();if(!w)return '';return `${w.night&&!DJ.n
 .djfx.snow{background-image:radial-gradient(circle,rgba(255,255,255,.95) 0 2px,transparent 2.5px),radial-gradient(circle,rgba(255,255,255,.75) 0 1.3px,transparent 1.8px);background-size:60px 60px,34px 34px;animation:djsnow 6s linear infinite}
 @keyframes djsnow{to{background-position:20px 60px,-12px 136px}}
 .djtop small .djwl{display:block;margin-top:3px;opacity:.9}`;document.head.appendChild(st)})();
+
+/* ---------- kakémonos : un rouleau suspendu par trophée ---------- */
+const KKC=['#a8662e','#9aa3ad','#d9a627'],KKS='#7d4bd1';
+function djKake(x,y,w,h,lv,sec,ic,name,i){const c=sec?KKS:KKC[lv-1],py=y+22,ph=h-52;const nm=name.length>12?name.split(' ')[0]:name;
+ return `<g class="djkk" data-dj="tro" data-i="${i}" style="cursor:pointer;pointer-events:auto">
+ <path d="M${x+w/2} ${y-40} L${x+4} ${y+2} M${x+w/2} ${y-40} L${x+w-4} ${y+2}" stroke="#2a1a0c" stroke-width="2.5" fill="none"/><circle cx="${x+w/2}" cy="${y-41}" r="4" fill="#c9a24a" stroke="#1b1410" stroke-width="2"/>
+ <rect x="${x}" y="${y+6}" width="${w}" height="${h-12}" fill="${c}" stroke="#1b1410" stroke-width="3"/>
+ <rect x="${x}" y="${y+6}" width="${w}" height="${h-12}" fill="url(#kkSilk)" opacity=".35"/>
+ <rect x="${x+9}" y="${py}" width="${w-18}" height="${ph}" fill="#f4ead5" stroke="#1b1410" stroke-width="2"/>
+ <rect x="${x+9}" y="${py}" width="${w-18}" height="${ph}" fill="url(#kkPaper)" opacity=".5"/>
+ <circle cx="${x+w/2}" cy="${py+30}" r="${(w-18)/2-4}" fill="none" stroke="${c}" stroke-width="3"/>
+ <text x="${x+w/2}" y="${py+30}" text-anchor="middle" dominant-baseline="central" font-size="${(w-18)*.48}">${ic}</text>
+ ${(()=>{const L=nm.toUpperCase().slice(0,12),fs=Math.min(14,(ph-118)/L.length);return `<text x="${x+w/2}" y="${py+64}" text-anchor="start" font-family="'Dela Gothic One',Rubik,sans-serif" font-weight="900" font-size="${fs.toFixed(1)}" fill="#2a1a0c" style="writing-mode:vertical-rl;text-orientation:upright">${esc(L)}</text>`})()}
+ <rect x="${x+w/2-9}" y="${py+ph-24}" width="18" height="18" rx="2" fill="#c62f36" opacity=".85"/>
+ <rect x="${x-7}" y="${y}" width="${w+14}" height="9" rx="4" fill="#4a2c14" stroke="#1b1410" stroke-width="2.5"/>
+ <rect x="${x-10}" y="${y+h-9}" width="${w+20}" height="12" rx="6" fill="#3a2210" stroke="#1b1410" stroke-width="2.5"/>
+ <circle cx="${x-10}" cy="${y+h-3}" r="6" fill="#c9a24a" stroke="#1b1410" stroke-width="2"/><circle cx="${x+w+10}" cy="${y+h-3}" r="6" fill="#c9a24a" stroke="#1b1410" stroke-width="2"/>
+ ${lv===3&&!sec?`<rect x="${x}" y="${y+6}" width="${w}" height="${h-12}" fill="url(#kkShine)"><animate attributeName="opacity" values="0;.8;0" dur="3s" repeatCount="indefinite"/></rect>`:''}</g>`}
+function djKakes(won){if(new URLSearchParams(location.search).get('kkdemo'))won=TRO.slice(0,4).map((t,i)=>({t,r:{lv:[3,2,1,1][i],v:''}}));if(!won.length)return '';const S4=DJ.kk,w=82;
+ const top=won.slice().sort((a,b)=>(b.r.lv+(b.t.sec?3:0))-(a.r.lv+(a.t.sec?3:0))).slice(0,S4.length);
+ return `<svg class="djkks" viewBox="0 0 756 1344" aria-label="Trophées"><defs>
+ <pattern id="kkSilk" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10L10 0" stroke="#fff" stroke-width="1.2"/></pattern>
+ <pattern id="kkPaper" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#b9a27a"/></pattern>
+ <linearGradient id="kkShine" x1="0" x2="1" y1="0" y2="1"><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+ ${top.map((t,j)=>{const [x,y,h]=S4[j];return djKake(x,y+40,w,h-40,t.r.lv,t.t.sec,t.t.ic,t.t.n,won.indexOf(t))}).join('')}</svg>`}
 function djWon(){return TRO.map(t=>({t,r:troLv(t)})).filter(x=>x.r.lv>0)}
 function dojoPaint(){if(S.view!=='home')return;const p=document.querySelector('#app .panel');if(!p||p.classList.contains('dj'))return;
  p.classList.add('dj');djWxFetch();const hh=s=>{const n=p.querySelector(s);return n?n.offsetHeight:0};p.style.setProperty('--djh',(hh('.pin')+hh('.stats')+hh('.infob'))+'px');
@@ -1046,9 +1083,15 @@ function dojoOpen(){let el=document.getElementById('dojo');if(!el){el=document.c
  const c=djCol(),won=djWon(),L=lvlAt(xpCalc().all),who=VIEW?APP_WHO:(FEM?'Fré':'Oli');
  const slots=[];DJ.rows.forEach(([y,xs])=>xs.forEach(x=>slots.push([x,y])));
  const tro=won.slice(0,slots.length).map((w,i)=>{const [x,y]=slots[i];return `<button class="djtro" data-dj="tro" data-i="${i}" style="left:${x/7.56}%;top:${y/13.44}%" aria-label="${esc(w.t.n)}">${w.t.ic}</button>`}).join('');
+ const TV=new URLSearchParams(location.search).get('tro');
+ const med=(w,i)=>`<button class="djmed" data-dj="tro" data-i="${i}" style="--tc:${w.t.sec?'#b98cff':TCOL[w.r.lv-1]}" aria-label="${esc(w.t.n)}"><span>${w.t.ic}</span>${w.r.lv===3&&!w.t.sec?'<i class="shine"></i>':''}</button>`;
+ const more=won.length>6?`<button class="djmed more" data-dj="close" aria-label="Voir tous les trophées"><span>+${won.length-6}</span></button>`:'';
+ const shelfA=`<div class="djshelfA">${won.length?won.slice(0,6).map(med).join('')+more:'<p>Tes trophées s’installeront ici</p>'}<div class="plank"></div></div>`;
+ const shelfB=`<div class="djshelfB"><b>TROPHÉES</b>${won.length?won.slice(0,5).map(med).join('')+(won.length>5?`<button class="djmed more" data-dj="close"><span>+${won.length-5}</span></button>`:''):'<p>À gagner</p>'}</div>`;
+ const troHTML='',kkHTML=djKakes(won);
  el.innerHTML=`<div class="djblur" style="background-image:url(${DJ.img})"></div><div class="djst"><img src="${DJ.img}" alt="Dojo">${djTint(c)}${djWxTint()}
- ${djDeco(c,'stage')}${sprite(S.st.lvl,'','djspr')}${tro}${djWxFx()}</div>
- <div class="djtop"><div><h2>Dojo de ${esc(who)}</h2><small>${esc(CREA[S.st.lvl])} · LV ${L} · ${won.length}/${TRO.length} trophées${djWxLabel()?`<span class="djwl">${esc(djWxLabel())}</span>`:''}</small></div><button class="djx" data-dj="close" aria-label="Fermer">✕</button></div>
+ ${kkHTML}${djDeco(c,'stage')}${sprite(S.st.lvl,'','djspr')}${djWxFx()}${troHTML}</div>
+ <div class="djtop"><div><h2>Dojo de ${esc(who)}</h2><small>${esc(CREA[S.st.lvl])} · LV ${L} · ${won.length}/${TRO.length} trophées${djWxLabel()?`<span class="djwl">${esc(djWxLabel())}</span>`:''}</small></div><button class="djx" data-dj="close" aria-label="Fermer">✕</button></div>${TV==='a'?`<div class="djtopA">${shelfA}</div>`:''}
  <div class="djbot"><p>${VIEW?'Couleur du dojo':'Choisis la couleur de ton dojo'}</p><div class="djsw">${DJC.map(([h,n])=>`<button class="${h===c?'on':''}${h?'':' wh'}" style="${h?'background:'+h:''}" data-dj="col" data-c="${h}" aria-label="${n}"></button>`).join('')}</div></div>`;
  const sp=el.querySelector('.djspr');sp.style.width=DJ.w+'%';sp.style.bottom=DJ.feet+'%';
  const st=el.querySelector('.djst');const fit=()=>st.style.setProperty('--s',(st.clientWidth/100)+'px');
