@@ -20,7 +20,7 @@ html,body{height:100%;background:#0d0b14;color:#f6efe2;font-family:Inter,system-
 .sp{flex:1}
 .dlg{pointer-events:auto;position:relative;width:min(100%,440px);margin:0 auto;background:linear-gradient(180deg,rgba(34,26,18,.94),rgba(20,15,10,.96));border:2px solid var(--gold);border-radius:16px;padding:20px 18px 16px;box-shadow:0 14px 40px rgba(0,0,0,.55);opacity:0;animation:up .8s 1s ease-out forwards}
 .dlg .nm{position:absolute;top:-12px;left:18px;background:var(--gold);color:#1a1208;font:900 10px/1 Inter;letter-spacing:.14em;padding:5px 8px;border-radius:6px}
-.dlg p{font:500 15px/1.45 Inter;color:#f6efe2;min-height:4.4em}
+.dlg p{font:500 16px/1.45 Inter;color:#f6efe2}
 .dlg p b{color:var(--gold2);font-weight:700}
 .goals{display:flex;gap:8px;margin:14px 0 14px}
 .goals div{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(201,162,74,.35);border-radius:10px;padding:8px 6px;text-align:center;font:700 11px/1.25 Inter;color:#e9dcc3;opacity:0;transform:translateY(6px);transition:.5s}
@@ -62,8 +62,8 @@ const CFG={
 document.documentElement.style.setProperty('--acc',CFG.acc);
 document.getElementById('sub').textContent=CFG.sub;
 const MSG=APP==='gym'
- ?`Bienvenue au dojo. Ici, ton <b>vrai entraînement</b> fait grandir ta créature : chaque séance, chaque quête et chaque défi rapporte de l'XP. Ton but : progresser, évoluer et <b>gagner ton duel de la semaine</b>.`
- :`Bienvenue, ${CFG.name}. Ici, ton <b>vrai entraînement</b> fait grandir ta créature : chaque séance, chaque quête et chaque défi rapporte de l'XP. Ton but : progresser, évoluer et <b>battre ${CFG.opp} au duel de la semaine</b>.`;
+ ?`Bienvenue. Entraîne-toi, fais grandir ta créature et <b>gagne ton duel de la semaine</b>.`
+ :`Bienvenue, ${CFG.name}. Entraîne-toi, fais grandir ta créature et <b>bats ${CFG.opp} au duel</b>.`;
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* --- texte tapé à la machine, comme les bulles de Nezumi --- */
