@@ -1501,7 +1501,7 @@ function obGuide(){obCss();const el=document.createElement('div');el.id='ob';el.
  if(OB_CONFIRM||OB_FORCE==='confirm'){
   el.innerHTML=`<div class="obw">${obBubble('nz-content.webp',`Email confirmé ✅ Bravo${who?' '+who:''} ! Le compte est prêt. On termine dans ton appli, pas dans Safari.`)}
   <div class="st"><b class="n">1</b><p>Ferme Safari.</p></div>
-  <div class="st"><b class="n">2</b><p>Ouvre <b>${esc(APP_TITLE.split(' · ').pop())}</b> depuis ton écran d’accueil${APP==='dar'?' (l’icône du bébé paresseux)':''}.</p></div>
+  <div class="st"><b class="n">2</b><p>Ouvre ${APP==='dar'?'<b>Gymonsters</b>':'ton appli'} depuis ton écran d’accueil${APP==='dar'?' (l’icône du bébé paresseux)':' (son icône)'}.</p></div>
   <div class="st"><b class="n">3</b><p>Entre ton email et ton mot de passe, puis appuie sur <b>Me connecter</b>.</p></div>
   <p class="sm" style="opacity:.75;margin:12px 4px 0">Tu n’as pas encore l’icône sur ton écran d’accueil ? Appuie sur ${OB_SHARE} <b>Partager</b> en bas de Safari (ou ⋯ puis Partager), puis ${OB_ADD} <b>Sur l’écran d’accueil</b> → <b>Ajouter</b>.</p></div>`;
  }else{
