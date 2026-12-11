@@ -129,7 +129,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='5.0';
+const VERSION='5.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -1249,7 +1249,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ch]'
 document.addEventListener('change',async e=>{const el=e.target;if(el.dataset.ch!=='runx'||VIEW)return;await chSave({runx:num(el.value)||0});rerender()});
 
 function chWeeksDone(){const o={};for(const [dt,q] of Object.entries(S.quests||{})){const ch=(q&&q.ch)||{};const n=CHDEF.filter(c=>ch['ok_'+c.k]).length;if(n)o[dt]=n}return o}
-{const _dm=duelMine;duelMine=function(){const r=_dm();try{r.ch=chWeeksDone()}catch(e){}return r}}
+{const _dm=duelMine;duelMine=function(){const r=_dm();try{r.ch=chWeeksDone()}catch(e){}try{const w0=wkStart(today()),w1=iso(new Date(new Date(w0+'T12:00').getTime()-7*864e5));r.wk={};for(const ws of [w1,w0]){const w=duelWeek(ws);r.wk[ws]=(w.f||w.m).t}}catch(e){}try{r.pr=BUSTX.reduce((a,[k])=>a+djRecs(k).n,0)}catch(e){}return r}}
 {const _so=setOpp;setOpp=function(d,live){OPP.ch=(d&&d.ch)||{};return _so(d,live)}}
 {const _dw=duelWeek;duelWeek=function(ws){const w=_dw(ws);try{const me=w.f||w.m,add=(r,n)=>{r.ch=30*Math.min(2,(+n)||0);r.t+=r.ch};add(me,chWeeksDone()[ws]);add(w.o,(OPP.ch||{})[ws])}catch(e){}return w}}
 
