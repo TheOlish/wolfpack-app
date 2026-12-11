@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Gymonsters · prototype d'organisation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0c10;--card:#17151c;--card2:#201d27;--line:#2c2833;--ink:#f3eef6;--mut:#9a92a6;--acc:#5a8cff;--acc2:#8fb0ff;--opp:#ff4fa3;--gold:#f5c451;--ok:#2bb673}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.app{max-width:440px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 92px)}
+.proto{font-size:11px;color:var(--mut);text-align:center;margin:0 0 8px}
+h1,h2,.dg{font-family:'Dela Gothic One',Inter,sans-serif;font-weight:400;letter-spacing:.01em}
+/* barre du haut */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.av{width:42px;height:42px;border-radius:50%;background:var(--card2) url(oli1.png) center 30%/150% no-repeat;border:2px solid var(--acc);image-rendering:pixelated;flex:none}
+.who{flex:1;min-width:0}.who b{display:block;font-size:16px}.who small{color:var(--mut);font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-weight:700;font-size:13px}
+.menub{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.menub i,.menub i::before,.menub i::after{display:block;width:18px;height:2px;background:var(--ink);border-radius:2px;position:relative}
+.menub i::before,.menub i::after{content:'';position:absolute;left:0}.menub i::before{top:-6px}.menub i::after{top:6px}
+/* dojo */
+.dojo{position:relative;height:300px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#111}
+.dojo>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+.dojo .sh{position:absolute;inset:0;background:linear-gradient(0deg,rgba(13,12,16,.92) 0%,rgba(13,12,16,.2) 38%,rgba(13,12,16,0) 60%),linear-gradient(180deg,rgba(13,12,16,.55),rgba(13,12,16,0) 30%)}
+.dojo .rug{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);width:210px;height:52px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.18) 0 45%,transparent 46%),var(--acc);border:3px solid #1b1410;box-shadow:0 6px 10px rgba(0,0,0,.4)}
+.dojo .spr{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);width:170px;image-rendering:pixelated;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 6px 4px rgba(0,0,0,.4))}
+@keyframes bob{50%{transform:translate(-50%,-4px)}}
+.dojo .lv{position:absolute;left:14px;top:12px}.dojo .lv .dg{font-size:13px;color:var(--acc2)}.dojo .lv b{font-family:'Dela Gothic One';font-size:44px;line-height:1;display:block}
+.dojo .wx{position:absolute;right:12px;top:14px;font-size:12px;font-weight:700;background:rgba(0,0,0,.5);padding:5px 9px;border-radius:999px}
+.evo{position:absolute;left:14px;right:14px;bottom:12px}
+.evo .t{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px}.evo .t span{color:var(--gold)}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+/* bouton principal */
+.cta{margin:14px 0 0;display:block;width:100%;text-align:left;border:0;border-radius:18px;padding:16px 18px;background:linear-gradient(135deg,#3f6ef0,#5a8cff 55%,#7aa3ff);box-shadow:0 10px 24px rgba(90,140,255,.35);color:#fff;position:relative;overflow:hidden}
+.cta small{display:block;font-size:12px;font-weight:700;opacity:.85;letter-spacing:.08em}
+.cta b{display:block;font-family:'Dela Gothic One';font-size:22px;margin:2px 0}
+.cta span{font-size:13px;opacity:.9}
+.cta .go{position:absolute;right:16px;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-size:22px;font-weight:900}
+/* journée */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px}
+.day{display:flex;gap:14px;align-items:center}
+.ring{position:relative;width:76px;height:76px;flex:none}.ring svg{transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 17px Inter}
+.ring b small{display:block;font-size:10px;color:var(--mut);font-weight:600;text-align:center;line-height:1.1}
+.day h3{margin:0 0 2px;font-size:15px}.day p{margin:0;color:var(--mut);font-size:12.5px}
+.todo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.td{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card2);border-radius:12px;padding:10px;min-height:48px;text-align:left}
+.td .ic{width:28px;height:28px;border-radius:8px;background-size:cover;background-position:center;flex:none}
+.td b{font-size:13px;display:block}.td small{font-size:11px;color:var(--mut)}
+.td.ok{border-color:rgba(43,182,115,.6);background:rgba(43,182,115,.1)}.td.ok b::after{content:' ✓';color:var(--ok)}
+.td.wide{grid-column:1/-1}
+/* coffre */
+.chest{display:flex;align-items:center;gap:12px}
+.chest img{width:58px;height:58px;object-fit:contain;flex:none}
+.chest div{flex:1}.chest b{display:block}.chest small{color:var(--mut);font-size:12.5px}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:800;background:var(--gold);color:#1a1208;min-height:44px}
+.btn.ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+/* duel bandeau */
+.duelst{display:flex;align-items:center;gap:10px;width:100%;text-align:left}
+.vs{flex:1}.vs .rowb{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+.split{display:flex;height:10px;border-radius:99px;overflow:hidden;margin:6px 0 4px;gap:2px}.split i{display:block}
+.mini{width:40px;height:40px;image-rendering:pixelated;flex:none}
+/* onglets du bas */
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(13,12,16,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 6px);display:flex;justify-content:center;z-index:20}
+nav .in{display:grid;grid-template-columns:repeat(4,1fr);max-width:440px;width:100%}
+nav button{border:0;background:none;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--mut);min-height:52px}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--ink)}nav button.on svg{color:var(--acc)}
+.badge{position:relative;display:inline-flex;height:24px}.badge::after{content:'';position:absolute;top:2px;right:-6px;width:8px;height:8px;border-radius:50%;background:var(--opp)}
+/* écrans */
+.scr{display:none}.scr.on{display:block;animation:fade .2s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+.h1{font-size:26px;margin:4px 0 2px}.sub{color:var(--mut);margin:0 0 6px;font-size:13px}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin:10px 0 2px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:9px 0;font-weight:700;font-size:13px;color:var(--mut)}.seg button.on{background:var(--card2);color:var(--ink)}
+.sess{display:flex;align-items:center;gap:12px;width:100%;text-align:left}
+.sess .n{width:44px;height:44px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-family:'Dela Gothic One';font-size:15px;flex:none}
+.sess.next{border-color:var(--acc)}.sess.next .n{background:var(--acc);color:#fff}
+.sess.done .n{background:rgba(43,182,115,.2);color:var(--ok)}
+.sess div{flex:1}.sess b{display:block}.sess small{color:var(--mut);font-size:12.5px}
+.ex{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px}.ex:first-child{border-top:0}
+.ex small{color:var(--mut)}.ex .info{border:1px solid var(--line);background:var(--card2);border-radius:999px;width:32px;height:32px;font-weight:800;color:var(--acc2)}
+.vsh{display:flex;align-items:flex-end;justify-content:space-between;gap:6px}
+.vsh .p{text-align:center;flex:1}.vsh img{width:110px;height:110px;image-rendering:pixelated}.vsh b{display:block;font-family:'Dela Gothic One';font-size:30px}
+.vsh .x{font-family:'Dela Gothic One';color:var(--mut);padding-bottom:40px}
+.cat{display:grid;grid-template-columns:1fr 64px 1fr;align-items:center;gap:8px;font-size:12.5px;margin:8px 0}
+.cat .l{display:flex;justify-content:flex-end}.cat .r{display:flex}
+.cat i{display:block;height:8px;border-radius:99px}
+.cat span{text-align:center;color:var(--mut)}
+.feed{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.feed:first-of-type{border-top:0}
+.feed img{width:36px;height:36px;image-rendering:pixelated}.feed div{flex:1;font-size:13.5px}.feed small{color:var(--mut);display:block;font-size:12px}
+.react{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:6px 10px;font-size:15px}
+.kk{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px}
+.kkm{flex:none;width:74px;text-align:center}
+.kkm .s{height:104px;border-radius:4px;border:3px solid #1b1410;background:var(--c);position:relative;padding:8px 7px}
+.kkm .s::before{content:'';position:absolute;left:-6px;right:-6px;top:-6px;height:7px;background:#4a2c14;border-radius:4px;border:2px solid #1b1410}
+.kkm .p{height:100%;background:#f4ead5;border:2px solid #1b1410;display:grid;place-items:center;font-size:26px}
+.kkm small{display:block;font-size:11px;margin-top:6px;color:var(--mut);line-height:1.2}
+.kkm.lock .s{--c:#2c2833!important;filter:grayscale(1);opacity:.45}
+svg.sp{width:100%;height:auto;display:block}
+/* menu */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:none}.veil.on{display:block}
+.sheet{position:fixed;right:0;top:0;bottom:0;width:min(86vw,360px);background:var(--card);border-left:1px solid var(--line);z-index:41;transform:translateX(100%);transition:transform .25s;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px 20px;overflow-y:auto}
+.sheet.on{transform:none}
+.sheet h2{font-size:20px;margin:0 0 12px}
+.mi{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:13px 4px;border-top:1px solid var(--line);text-align:left;font-weight:600}
+.mi:first-of-type{border-top:0}.mi span{width:30px;text-align:center;font-size:18px}.mi small{display:block;color:var(--mut);font-weight:500;font-size:12px}
+.mi::after{content:'›';margin-left:auto;color:var(--mut);font-size:20px}
+.close{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);border:1px solid var(--line);background:var(--card2);border-radius:50%;width:36px;height:36px}
+/* pop-up coffre */
+.pop{position:fixed;inset:0;display:none;place-items:center;z-index:50;background:rgba(0,0,0,.6)}.pop.on{display:grid}
+.pop .in{background:linear-gradient(180deg,#221a12,#140f0a);border:2px solid #c9a24a;border-radius:18px;padding:20px;width:min(88vw,340px);text-align:center;animation:pp .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pp{from{transform:scale(.7);opacity:0}}
+.pop img{width:110px}.pop .rw{font-family:'Dela Gothic One';font-size:24px;color:var(--gold);margin:6px 0}
+.note{font-size:12px;color:var(--mut);margin:16px 4px 0;line-height:1.45}
+</style>
+</head>
+<body>
+<div class="app">
+<p class="proto">Prototype d'organisation · données fictives · rien n'est enregistré</p>
+
+<!-- ============ DOJO (accueil) ============ -->
+<section class="scr on" id="s-dojo">
+ <div class="top">
+  <div class="av" aria-hidden="true"></div>
+  <div class="who"><b>Oli</b><small>Louveteau · série de 3 semaines 🔥</small></div>
+  <span class="chip">✦ 340</span>
+  <button class="menub" aria-label="Ouvrir le menu" data-menu><i></i></button>
+ </div>
+ <div class="dojo">
+  <img class="bg" src="dojo-loup.jpg" alt="">
+  <div class="sh"></div>
+  <div class="lv"><span class="dg">LV</span><b>5</b></div>
+  <span class="wx">☁ 7 °C · Paris</span>
+  <div class="rug"></div>
+  <img class="spr" src="oli1.png" alt="Ta créature, Louveteau">
+  <div class="evo"><div class="t"><span>Prochaine évolution : Fenroli</span><span>1 séance</span></div><div class="bar"><i style="width:84%"></i></div></div>
+ </div>
+ <button class="cta" data-go="seance">
+  <small>TA SÉANCE DU JOUR</small><b>J2 · Haut du corps</b><span>7 exercices · environ 60 min</span><span class="go">▶</span>
+ </button>
+ <div class="card">
+  <div class="day">
+   <div class="ring"><svg width="76" height="76"><circle cx="38" cy="38" r="32" fill="none" stroke="#2c2833" stroke-width="8"/><circle id="ringc" cx="38" cy="38" r="32" fill="none" stroke="#5a8cff" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="134"/></svg><b><span id="ringn">2/6</span></b></div>
+   <div><h3>Ta journée</h3><p id="dayp">Encore 4 choses pour boucler la journée et gagner le bonus de +30 XP.</p></div>
+  </div>
+  <div class="todo" id="todo">
+   <button class="td wide" data-q><span class="ic" style="background:#1d2a4d;display:grid;place-items:center">🏋️</span><span><b>Séance J2</b><small>la grande action du jour · +100 XP</small></span></button>
+   <button class="td" data-q><span class="ic" style="background-image:url(q-eau.jpg)"></span><span><b>3 L d'eau</b><small>quête du jour</small></span></button>
+   <button class="td ok" data-q><span class="ic" style="background-image:url(q-pas.jpg)"></span><span><b>8 000 pas</b><small>quête du jour</small></span></button>
+   <button class="td ok" data-q><span class="ic" style="background-image:url(q-cig.jpg)"></span><span><b>Moins de cigarettes</b><small>quête du jour</small></span></button>
+   <button class="td" data-q><span class="ic" style="background-image:url(q-sommeil.jpg)"></span><span><b>Dormir 7 h</b><small>quête du jour</small></span></button>
+   <button class="td wide" data-q><span class="ic" style="background:#1d2a4d;display:grid;place-items:center">🏃</span><span><b>Challenge : course 3,2 / 5 km</b><small>challenge de la semaine · +30 pts de duel</small></span></button>
+  </div>
+ </div>
+ <div class="card chest">
+  <img src="nz-content.webp" alt="">
+  <div><b>Le coffre du jour</b><small>Maître Nezumi a quelque chose pour toi.</small></div>
+  <button class="btn" data-chest>Ouvrir</button>
+ </div>
+ <div class="card">
+  <button class="duelst" data-go="duel" style="border:0;background:none;padding:0">
+   <img class="mini" src="oli1.png" alt="">
+   <div class="vs"><div class="rowb"><span>Toi 340</span><span style="color:var(--opp)">290 Fré</span></div>
+    <div class="split"><i style="width:54%;background:var(--acc)"></i><i style="width:46%;background:var(--opp)"></i></div>
+    <small style="color:var(--mut);font-size:12px">Duel de la semaine · tu mènes de 50 pts · fin dimanche</small></div>
+   <img class="mini" src="fre4.png" alt="">
+  </button>
+ </div>
+ <p class="note">L'accueil ne montre que ce qui compte aujourd'hui : ta créature, une seule grande action (la séance), ta journée à boucler, une surprise, et où tu en es face à Fré. Tout le reste est à un onglet ou dans le menu.</p>
+</section>
+
+<!-- ============ SÉANCE ============ -->
+<section class="scr" id="s-seance">
+ <h1 class="h1">Séance</h1><p class="sub">Programme Force · semaine 2 sur 12</p>
+ <div class="seg"><button class="on" data-seg="prog">Programme</button><button data-seg="hist">Historique</button><button data-seg="exos">Exercices</button></div>
+ <div data-pane="prog">
+  <div class="card sess done"><span class="n">J1</span><div><b>Bas du corps · force</b><small>Fait lundi · 3 records</small></div></div>
+  <div class="card sess next"><span class="n">J2</span><div><b>Haut du corps</b><small>Prochaine · développé couché, rowing barre, dips…</small></div></div>
+  <div class="card sess"><span class="n">J3</span><div><b>Jambes · force + KB</b><small>Squat, soulevé de terre, swing</small></div></div>
+  <div class="card sess"><span class="n">J4</span><div><b>Optionnelle · pompe</b><small>Bras, épaules, cardio</small></div></div>
+  <div class="card">
+   <b>Aperçu de J2</b>
+   <div class="ex"><span>Développé couché<br><small>1 × 5 à 102,5 kg, puis 3 × 8 à 85 kg</small></span><button class="info" aria-label="Fiche de l'exercice">i</button></div>
+   <div class="ex"><span>Rowing barre<br><small>4 × 8 à 70 kg</small></span><button class="info" aria-label="Fiche de l'exercice">i</button></div>
+   <div class="ex"><span>Dips au poids du corps<br><small>3 × 10 à 15</small></span><button class="info" aria-label="Fiche de l'exercice">i</button></div>
+   <button class="btn" style="width:100%;margin-top:10px;background:var(--acc);color:#fff">Start</button>
+  </div>
+ </div>
+ <div data-pane="hist" hidden><div class="card"><b>J1 · Bas du corps</b><p class="sub" style="margin:4px 0 0">Lundi · squat 127,5 × 5 ★ · soulevé de terre 160 × 3 · vélo 10 min</p></div><div class="card"><b>J3 · Jambes</b><p class="sub" style="margin:4px 0 0">Jeudi dernier · 5 exercices · course 2,1 km</p></div></div>
+ <div data-pane="exos" hidden><div class="card"><b>Développé couché</b><small style="display:block;color:var(--mut)">Bench press · pectoraux, épaules, triceps</small><p style="margin:8px 0 0;font-size:13.5px">Omoplates serrées, pieds ancrés, la barre descend vers le bas des pectoraux. Erreur fréquente : décoller les fesses du banc.</p></div><p class="note">Chaque exercice a sa fiche : nom en français et en anglais, consignes, erreurs fréquentes, remplacements.</p></div>
+</section>
+
+<!-- ============ DUEL ============ -->
+<section class="scr" id="s-duel">
+ <h1 class="h1">Duel</h1><p class="sub">Semaine du 7 décembre · fin dimanche 23 h 59</p>
+ <div class="card">
+  <div class="vsh"><div class="p"><img src="oli1.png" alt=""><b style="color:var(--acc2)">340</b><small>Toi</small></div><span class="x">VS</span><div class="p"><img src="fre4.png" alt=""><b style="color:var(--opp)">290</b><small>Fré</small></div></div>
+  <div class="cat"><div class="l"><i style="width:80%;background:var(--acc)"></i></div><span>Séances</span><div class="r"><i style="width:60%;background:var(--opp)"></i></div></div>
+  <div class="cat"><div class="l"><i style="width:30%;background:var(--acc)"></i></div><span>Cardio</span><div class="r"><i style="width:70%;background:var(--opp)"></i></div></div>
+  <div class="cat"><div class="l"><i style="width:60%;background:var(--acc)"></i></div><span>Quêtes</span><div class="r"><i style="width:55%;background:var(--opp)"></i></div></div>
+  <div class="cat"><div class="l"><i style="width:50%;background:var(--acc)"></i></div><span>Challenges</span><div class="r"><i style="width:0%;background:var(--opp)"></i></div></div>
+ </div>
+ <div class="card">
+  <div class="feed"><img src="fre4.png" alt=""><div>Fré a fini sa séance J3<small>il y a 2 h · +100 pts</small></div><button class="react" data-react>💪</button></div>
+  <div class="feed"><img src="oli1.png" alt=""><div>Tu as battu un record au squat<small>lundi · Fré a réagi 🔥</small></div></div>
+ </div>
+ <div class="card" style="opacity:.6"><b>Ligue · bientôt</b><p class="sub" style="margin:4px 0 0">Classement des amis et des joueurs de ton niveau, saisons d'un mois.</p></div>
+</section>
+
+<!-- ============ PROGRÈS ============ -->
+<section class="scr" id="s-prog">
+ <h1 class="h1">Progrès</h1><p class="sub">Programme Force · Loup</p>
+ <div class="seg"><button class="on" data-seg="cour">Courbes</button><button data-seg="tro">Trophées</button><button data-seg="evo">Évolution</button></div>
+ <div data-pane="cour">
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Total des 3</b><b style="font-size:22px">460 kg</b></div><small style="color:var(--mut)">+26 kg depuis le 1er décembre · 2 records ★</small>
+   <svg class="sp" viewBox="0 0 340 120"><defs><linearGradient id="g1" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#5a8cff" stop-opacity=".3"/><stop offset="1" stop-color="#5a8cff" stop-opacity="0"/></linearGradient></defs><line x1="20" x2="320" y1="30" y2="30" stroke="#2c2833"/><line x1="20" x2="320" y1="65" y2="65" stroke="#2c2833"/><line x1="20" x2="320" y1="100" y2="100" stroke="#2c2833"/><path d="M20 92 C70 92 70 70 120 70 C170 70 170 55 220 55 C270 55 270 32 300 32 L300 100 L20 100Z" fill="url(#g1)"/><path d="M20 92 C70 92 70 70 120 70 C170 70 170 55 220 55 C270 55 270 32 300 32" fill="none" stroke="#5a8cff" stroke-width="2.5"/><circle cx="300" cy="32" r="5" fill="#5a8cff" stroke="#17151c" stroke-width="2"/></svg></div>
+  <div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>Course par semaine</b><b style="font-size:22px">3,2 km</b></div><small style="color:var(--mut)">objectif 5 km · cap semi puis marathon</small>
+   <svg class="sp" viewBox="0 0 340 110"><line x1="20" x2="320" y1="30" y2="30" stroke="#9a92a6" stroke-dasharray="6 4"/><rect x="40" y="80" width="22" height="20" rx="4" fill="#5a8cff" opacity=".55"/><rect x="110" y="66" width="22" height="34" rx="4" fill="#5a8cff" opacity=".55"/><rect x="180" y="72" width="22" height="28" rx="4" fill="#5a8cff" opacity=".55"/><rect x="250" y="52" width="22" height="48" rx="4" fill="#5a8cff"/><line x1="20" x2="320" y1="100" y2="100" stroke="#2c2833"/></svg></div>
+  <p class="note">Les courbes changent selon le programme de la créature : force pour le loup, fessiers pour le taureau, kilomètres pour l'aigle…</p>
+ </div>
+ <div data-pane="tro" hidden>
+  <div class="card"><b>Salle des trophées</b><div class="kk" style="margin-top:10px">
+   <div class="kkm"><div class="s" style="--c:#d9a627"><div class="p">🏋️</div></div><small>Gym rat · or</small></div>
+   <div class="kkm"><div class="s" style="--c:#9aa3ad"><div class="p">🔥</div></div><small>Série · argent</small></div>
+   <div class="kkm"><div class="s" style="--c:#a8662e"><div class="p">⚔️</div></div><small>Duelliste · bronze</small></div>
+   <div class="kkm lock"><div class="s"><div class="p">🏃</div></div><small>Big runner · à gagner</small></div>
+   <div class="kkm lock"><div class="s"><div class="p">💧</div></div><small>Grand buveur · à gagner</small></div>
+  </div></div>
+  <div class="card"><b>Bustes de records</b><p class="sub" style="margin:4px 0 0">Squat : bronze (2 records) · Développé couché : bronze (2) · Soulevé de terre : bronze (2)</p></div>
+ </div>
+ <div data-pane="evo" hidden><div class="card" style="display:flex;justify-content:space-around;align-items:flex-end">
+  <div style="text-align:center"><img src="oli0.png" style="width:64px;image-rendering:pixelated" alt=""><small style="display:block;color:var(--mut)">Louvi</small></div>
+  <div style="text-align:center"><img src="oli1.png" style="width:78px;image-rendering:pixelated" alt=""><small style="display:block">Louveteau ✓</small></div>
+  <div style="text-align:center;filter:brightness(0) opacity(.5)"><img src="oli2.png" style="width:86px;image-rendering:pixelated" alt=""><small style="display:block">?</small></div>
+ </div><p class="note">Plus qu'une séance avant la forme suivante.</p></div>
+</section>
+</div>
+
+<nav aria-label="Navigation principale"><div class="in">
+ <button class="on" data-tab="dojo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18M5 9V5M19 9V5M4 5h16M7 9v12M17 9v12M7 15h10"/></svg>Dojo</button>
+ <button data-tab="seance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>Séance</button>
+ <button data-tab="duel"><span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg></span>Duel</button>
+ <button data-tab="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg>Progrès</button>
+</div></nav>
+
+<div class="veil" data-close></div>
+<aside class="sheet" aria-label="Menu">
+ <button class="close" data-close aria-label="Fermer">✕</button>
+ <h2 class="dg">Menu</h2>
+ <button class="mi"><span>🧭</span><div>Coach<small>Programme, jours, charges, semaine de décharge</small></div></button>
+ <button class="mi"><span>🐺</span><div>Ma créature<small>Animal, couleur du dojo</small></div></button>
+ <button class="mi"><span>👥</span><div>Amis et duo<small>Pseudo#tag, inviter, QR code</small></div></button>
+ <button class="mi"><span>🔔</span><div>Notifications<small>Par type, heures calmes</small></div></button>
+ <button class="mi"><span>🎵</span><div>Musique<small>Ambiances lofi ou silence</small></div></button>
+ <button class="mi"><span>🐭</span><div>Leçons de Nezumi<small>Revoir la présentation</small></div></button>
+ <button class="mi"><span>ⓘ</span><div>Aide<small>Les stats, les points de duel, les trophées</small></div></button>
+ <button class="mi"><span>⭐</span><div>Abonnement<small>Gratuit · Pro · Duo</small></div></button>
+ <button class="mi"><span>👤</span><div>Compte<small>Mot de passe, déconnexion</small></div></button>
+ <p class="note">On y range ce qu'on règle une fois. Rien de ce qui sert tous les jours.</p>
+</aside>
+
+<div class="pop" id="pop"><div class="in"><img src="nz-surpris.webp" alt=""><div class="rw" id="rw">+25 XP</div><p class="sub" id="rwt">Pour bien commencer la journée.</p><button class="btn" data-popclose>Merci maître</button></div></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+function tab(t){$$('.scr').forEach(s=>s.classList.toggle('on',s.id==='s-'+t));$$('nav [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('button,[data-close]');if(!b)return;
+ if(b.dataset.tab)tab(b.dataset.tab);
+ if(b.dataset.go)tab(b.dataset.go);
+ if(b.hasAttribute('data-menu')){$('.sheet').classList.add('on');$('.veil').classList.add('on')}
+ if(b.hasAttribute('data-close')){$('.sheet').classList.remove('on');$('.veil').classList.remove('on')}
+ if(b.dataset.seg){const sc=b.closest('.scr');$$('[data-seg]',sc).forEach(x=>x.classList.toggle('on',x===b));$$('[data-pane]',sc).forEach(p=>p.hidden=p.dataset.pane!==b.dataset.seg)}
+ if(b.hasAttribute('data-q')){b.classList.toggle('ok');const n=$$('#todo .td.ok').length,t=$$('#todo .td').length;$('#ringn').textContent=n+'/'+t;$('#ringc').setAttribute('stroke-dashoffset',201*(1-n/t));
+  $('#dayp').textContent=n>=t?'Journée bouclée ! +30 XP de bonus.':`Encore ${t-n} chose${t-n>1?'s':''} pour boucler la journée et gagner le bonus de +30 XP.`;if(n>=t)$('#ringc').setAttribute('stroke','#2bb673');else $('#ringc').setAttribute('stroke','#5a8cff')}
+ if(b.hasAttribute('data-chest')){const R=[['+25 XP','Pour bien commencer la journée.'],['Tissu indigo','Un nouveau tissu rare pour ton dojo.'],['+1 gel de série','Une semaine ratée ne cassera pas ta série.'],['+40 XP','Nezumi est de bonne humeur.']];const r=R[Math.floor(Math.random()*R.length)];$('#rw').textContent=r[0];$('#rwt').textContent=r[1];$('#pop').classList.add('on');b.textContent='Ouvert';b.disabled=true;b.classList.add('ghost')}
+ if(b.hasAttribute('data-popclose'))$('#pop').classList.remove('on');
+ if(b.hasAttribute('data-react')){b.textContent='💪 envoyé';b.disabled=true}
+});
+</script>
+</body>
+</html>
