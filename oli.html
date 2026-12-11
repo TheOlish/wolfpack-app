@@ -782,6 +782,11 @@ function setOpp(d,live){const prev=OPP_REV;
  if(S.view!=='sess')rerender()}
 function bootPopup(){if(VIEW)return;if(!newsSeen())return showNews();if(duelUnseen())duelPop()}
 
+/* ---------- qui est qui (Fré, Oli, Darli) ---------- */
+const PAIR={fre:'oli',oli:'fre',dar:'oli'},NAMEOF={fre:'Fré',oli:'Oli',dar:'Darli'},DEOF={fre:'de Fré',oli:'d’Oli',dar:'de Darli'};
+const COLOF={fre:'#ff4fa3',oli:'#5a8cff',dar:'#22a866'},INKOF={fre:'#ff8cc6',oli:'#6b9dff',dar:'#4cd38a'};
+const ME_N=NAMEOF[APP],OP_N=NAMEOF[PAIR[APP]],ME_C=COLOF[APP],OP_C=COLOF[PAIR[APP]];
+
 /* ---------- arcade : pop-up XP + salle des trophées ---------- */
 const FEM=APP==='fre',TIER=['Bronze','Argent','Or'],TCOL=['#cd7f32','#c9ccd2','#f5c451'];
 const hrOf=l=>{try{return l.doneAt?new Date(l.doneAt).getHours():12}catch(e){return 12}};
@@ -796,7 +801,7 @@ const TRO=[
  {id:'sem',ic:'📅',n:FEM?'Régulière':'Régulier',d:'Semaines à 3 séances',t:[2,4,8],v:fullWeeks},
  {id:'rec',ic:'🏆',n:FEM?'Recordwoman':'Recordman',d:'Records battus',t:[3,10,25],v:()=>doneLogs().filter(l=>l.pr).length},
  {id:'plus',ic:'➕',n:'Insatiable',d:'Séances avec un exo ou un cardio en plus',t:[1,5,15],v:()=>doneLogs().filter(l=>bonusOf(l)>0).length},
- {id:'duo',ic:'🤝',n:'Duo de choc',d:'Séances le même jour que '+(FEM?'Oli':'Fré'),t:[1,5,15],v:()=>{const od=(OPP.logs||[]).map(x=>x.date);return new Set(doneLogs().filter(l=>od.includes(l.date)).map(l=>l.date)).size}},
+ {id:'duo',ic:'🤝',n:'Duo de choc',d:'Séances le même jour que '+OP_N,t:[1,5,15],v:()=>{const od=(OPP.logs||[]).map(x=>x.date);return new Set(doneLogs().filter(l=>od.includes(l.date)).map(l=>l.date)).size}},
  {id:'duel',ic:'⚔️',n:FEM?'Championne':'Champion',d:'Semaines de duel gagnées',t:[1,4,10],v:()=>{try{return duelHist().filter(([w,h])=>(h.m||h.f).t>h.o.t).length}catch(e){return 0}}},
  {id:'tot',ic:'🌅',n:'Lève-tôt',d:'Séance terminée avant 9 h',t:[1],sec:1,v:()=>doneLogs().filter(l=>hrOf(l)<9).length},
  {id:'nuit',ic:'🌙',n:'Oiseau de nuit',d:'Séance terminée après 22 h',t:[1],sec:1,v:()=>doneLogs().filter(l=>hrOf(l)>=22).length}];
@@ -903,7 +908,12 @@ function xGifts(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})">
  <path d="M-4 -150 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2z" fill="#fff6c4"/></g>`}
 
 /* ---------- dojo : décor de la créature + étagère à trophées ---------- */
-const DJ=APP==='fre'
+const DJAV=(()=>{try{return localStorage.getItem('drl_avatar')||'paresseux'}catch(e){return 'paresseux'}})();
+const DJ=APP==='dar'
+ ?{img:'dojo-'+DJAV+'.jpg',mask:'mask-none.png',def:'#22a866',feet:14,w:52,pos:'50% 66%',
+   rows:[[706,[662,690,718]],[760,[662,690,718]],[816,[664,692,720]],[868,[664,692,720]]],
+   tree:[112,1040,1.0],gift:[178,1112,.8],gar:[130,486,500,24],rugY:1040,kk:[[150,492,380],[548,492,380]],bust:[[88,11],[77,17],[90,22.5]]}
+ :APP==='fre'
  ?{img:'dojo-taureau.jpg',mask:'mask-taureau.png',def:'#ff3d9a',feet:13,w:50,pos:'50% 64%',
    rows:[[736,[550,582,614,646]],[780,[552,584,616,648]],[836,[556,588,620,652]]],
    tree:[112,1000,1.02],gift:[176,1078,.82],gar:[168,592,560,26],rugY:1160,kk:[[54,394,460],[618,394,460]],bust:[[86,10.5],[74,16.5]]}
@@ -1061,7 +1071,7 @@ function djKakes(won){if(new URLSearchParams(location.search).get('kkdemo'))won=
  ${top.map((t,j)=>{const [x,y,h]=S4[j];return djKake(x,y+40,w,h-40,t.r.lv,t.t.sec,t.t.ic,t.t.n,won.indexOf(t))}).join('')}</svg>`}
 
 /* ---------- bustes : un pilier par grand exercice, débloqué au premier record ---------- */
-const BUSTX=APP==='fre'?[['ht','HIP THRUST'],['press','PRESSE']]:[['sq','SQUAT'],['dc','DÉV. COUCHÉ'],['dl','SOULEVÉ']];
+const BUSTX=APP==='dar'?[['d_gsq','GOBLET SQUAT'],['d_fp','DÉV. AU SOL'],['d_rdl','SDT ROUMAIN']]:APP==='fre'?[['ht','HIP THRUST'],['press','PRESSE']]:[['sq','SQUAT'],['dc','DÉV. COUCHÉ'],['dl','SOULEVÉ']];
 const BMAT=[['Bronze','sepia(1) saturate(1.8) hue-rotate(-12deg) brightness(.72) contrast(1.15)','#b0703a'],['Argent','grayscale(1) brightness(1.25) contrast(1.15)','#c9ccd2'],['Or','sepia(1) saturate(3.5) hue-rotate(2deg) brightness(1.05) contrast(1.1)','#f5c451']];
 function djRecs(k){const ls=doneLogs().filter(l=>l.ex&&l.ex[k]&&!l.ex[k].alt).sort((a,b)=>lkey(a).localeCompare(lkey(b)));let best=0,n=0,top=null;
  for(const l of ls){const ss=doneSets(l.ex[k]).filter(s=>num(s.kg)>0&&num(s.reps)>0);if(!ss.length)continue;const s=ss.reduce((a,b)=>setE1(b)>setE1(a)?b:a);const e=setE1(s);if(best&&e>best+.5)n++;if(e>best){best=e;top=s}}
@@ -1086,7 +1096,7 @@ function dojoPaint(){if(S.view!=='home')return;const p=document.querySelector('#
  const sb=p.querySelector('.sprbox');if(sb){sb.dataset.dj='open';sb.insertAdjacentHTML('afterbegin',djRugMini(djCol()));requestAnimationFrame(()=>djRugFit(sb))}
  if(!VIEW){try{if(!localStorage.getItem(LK+'_djnews')){localStorage.setItem(LK+'_djnews','1');arcade(`<div style="display:flex;gap:12px;align-items:center"><span style="font-size:34px">⛩</span><div><div style="font-size:11px;letter-spacing:.12em;font-weight:900;color:var(--acc2)">NOUVEAU</div><b style="font-size:18px">Ta créature a son dojo</b><div style="font-size:12px;color:var(--mut)">Touche-la pour entrer : tes trophées sont sur l’étagère.</div></div></div>`,1)}}catch(e){}}}
 function dojoOpen(){let el=document.getElementById('dojo');if(!el){el=document.createElement('div');el.id='dojo';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Mon dojo');document.body.appendChild(el)}
- const c=djCol(),won=djWon(),L=lvlAt(xpCalc().all),who=VIEW?APP_WHO:(FEM?'Fré':'Oli');
+ const c=djCol(),won=djWon(),L=lvlAt(xpCalc().all),who=VIEW?APP_WHO:ME_N;
  const slots=[];DJ.rows.forEach(([y,xs])=>xs.forEach(x=>slots.push([x,y])));
  const tro=won.slice(0,slots.length).map((w,i)=>{const [x,y]=slots[i];return `<button class="djtro" data-dj="tro" data-i="${i}" style="left:${x/7.56}%;top:${y/13.44}%" aria-label="${esc(w.t.n)}">${w.t.ic}</button>`}).join('');
  const TV=new URLSearchParams(location.search).get('tro');
@@ -1134,7 +1144,7 @@ window.addEventListener('resize',()=>{const st=document.querySelector('#dojo.on 
 const NZI=k=>`nz-${k}.webp`;
 const nzNav=v=>{const b=document.querySelector(`#nav [data-act=nav][data-v=${v}]`);if(b&&!b.classList.contains('on'))b.click()};
 const nzTab=v=>{nzNav('home');const b=document.querySelector(`[data-act=tab][data-v=${v}]`);if(b&&!b.classList.contains('on'))b.click()};
-function nzLessons(){const who=FEM?'Fré':'Oli',opp=APP==='fre'?'Oli':'Fré',cr=CREA[S.st.lvl],e=FEM?'e':'';
+function nzLessons(){const who=ME_N,opp=OP_N,cr=CREA[S.st.lvl],e=FEM?'e':'';
  return {
  1:{t:'Bienvenue',s:[
   {go:()=>nzNav('home'),sel:'#app .panel',i:'content',x:`Bienvenue dans mon dojo, <b>${who}</b>. Je suis Maître Nezumi. Cette créature, c’est toi : <b>${cr}</b>. Chaque effort la fait grandir.`},
@@ -1185,7 +1195,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-nz]');if(!
  if(NZ.i<NZ.L.s.length-1){NZ.i++;nzStep()}else nzEnd()},true);
 (()=>{let d=+new URLSearchParams(location.search).get('nezumi');
  if(!d){let done=0;try{done=localStorage.getItem(LK+'_nztest')}catch(e){}if(done)return;d='all'}let n=0;
- const go=()=>{n++;if(NZ)return;if(d==='all'&&(VIEW||localStorage.getItem(LK+'_nztest')))return;if(document.getElementById('acc')){if(n<600)setTimeout(go,1000);return}
+ const go=()=>{n++;if(NZ)return;if(d==='all'&&(VIEW||localStorage.getItem(LK+'_nztest')))return;if(document.getElementById('acc')||document.getElementById('qz')||(APP==='dar'&&typeof qzAvatar==='function'&&!qzAvatar())){if(n<600)setTimeout(go,1000);return}
   if(S.view==='home'&&document.querySelector('#app .panel')&&!document.querySelector('#evo.on')&&!document.querySelector('#dojo.on'))nzStart(d);else if(n<600)setTimeout(go,1000)};setTimeout(go,2500)})();
 window.nzStart=nzStart;
 
@@ -1221,7 +1231,9 @@ function chRecords(){const a=chWk(),b=iso(new Date(new Date(a+'T12:00').getTime(
   const prev=hist(k).filter(x=>lkey(x)<lkey(l));if(!prev.length)continue;const pm=Math.max(...prev.map(x=>Math.max(0,...doneSets(x.ex[k]).filter(s=>num(s.kg)>0).map(setE1))));
   if(best>pm+0.5){n++;seen.push(VAR[k]?VAR[k].n:k)}}}return {n,seen}}
 const CHREC={k:'rec',t:'Battre un record',u:'record',tgt:()=>1,val:()=>chRecords().n,how:'Se remplit tout seul : fais mieux que ta meilleure série sur n’importe quel exercice (plus lourd, ou plus de reps au même poids).'};
-const CHDEF=APP==='fre'?[
+const CHDEF=APP==='dar'?[
+ {k:'ses',t:'3 séances dans la semaine',u:'séances',tgt:()=>3,val:()=>chWeekLogs().length,how:'Se remplit tout seul à chaque séance terminée. Même 30 minutes à la maison, ça compte.'},CHREC
+]:APP==='fre'?[
  {k:'veg',t:'Des légumes 5 jours sur 7',u:'jours',tgt:()=>5,val:d=>{const a=chWk();let n=0;for(let i=0;i<7;i++){const q=S.quests[iso(new Date(new Date(a+'T12:00').getTime()+i*864e5))];if(q&&q.vert)n++}return n},how:'Se remplit tout seul : coche ta quête « Manger du vert » chaque jour où il y a des légumes dans ton assiette.'},CHREC
 ]:[
  {k:'run',t:'Course de la semaine',u:'km',tgt:chRunTarget,val:d=>Math.round((chWeekLogs().reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m==='Tapis'||c.m==='Course').reduce((x,c)=>x+(num(c.q)||0)*(num(c.sp)||0)/60,0),0)+(num(d.runx)||0))*10)/10,runx:1,how:'Tapis et course en séance comptent tout seuls (durée × vitesse). Ajoute ici tes sorties hors séance.',goal:1},CHREC
@@ -1249,14 +1261,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ch]'
 document.addEventListener('change',async e=>{const el=e.target;if(el.dataset.ch!=='runx'||VIEW)return;await chSave({runx:num(el.value)||0});rerender()});
 
 function chWeeksDone(){const o={};for(const [dt,q] of Object.entries(S.quests||{})){const ch=(q&&q.ch)||{};const n=CHDEF.filter(c=>ch['ok_'+c.k]).length;if(n)o[dt]=n}return o}
-{const _dm=duelMine;duelMine=function(){const r=_dm();try{r.ch=chWeeksDone()}catch(e){}try{const w0=wkStart(today()),w1=iso(new Date(new Date(w0+'T12:00').getTime()-7*864e5));r.wk={};for(const ws of [w1,w0]){const w=duelWeek(ws);r.wk[ws]=(w.f||w.m).t}}catch(e){}try{r.pr=BUSTX.reduce((a,[k])=>a+djRecs(k).n,0)}catch(e){}return r}}
+{const _dm=duelMine;duelMine=function(){const r=_dm();try{r.ch=chWeeksDone()}catch(e){}try{const w0=wkStart(today()),w1=iso(new Date(new Date(w0+'T12:00').getTime()-7*864e5));r.wk={};for(const ws of [w1,w0]){const w=duelWeek(ws);r.wk[ws]=(w.f||w.m).t}}catch(e){window.__wkErr=String(e&&e.stack||e)}try{r.pr=BUSTX.reduce((a,[k])=>a+djRecs(k).n,0)}catch(e){}return r}}
 {const _so=setOpp;setOpp=function(d,live){OPP.ch=(d&&d.ch)||{};return _so(d,live)}}
 {const _dw=duelWeek;duelWeek=function(ws){const w=_dw(ws);try{const me=w.f||w.m,add=(r,n)=>{r.ch=30*Math.min(2,(+n)||0);r.t+=r.ch};add(me,chWeeksDone()[ws]);add(w.o,(OPP.ch||{})[ws])}catch(e){}return w}}
 
 /* ---------- courbes de progression (selon le programme de la créature) ---------- */
-const VZC=APP==='fre'?'#ff4fa3':'#5a8cff',VZO=APP==='fre'?'#5a8cff':'#ff4fa3';
-const VZME=APP==='fre'?'Fré':'Oli',VZOP=APP==='fre'?'Oli':'Fré';
-const VZPROG=APP==='fre'?{n:'Programme Fessiers · Taureau',c:[{t:'Hip thrust',k:'ht'},{t:'Presse',k:'press'},{t:'Soulevé de terre roumain',k:'rdl'},{t:'Cardio par semaine',ty:'cardio'},{t:'Séances par semaine',ty:'sess'},{t:'Duel',ty:'duel'}]}
+const VZC=ME_C,VZO=OP_C;
+const VZME=ME_N,VZOP=OP_N;
+const VZPROG=APP==='dar'?{n:'Programme Maison · Haltères',c:[{t:'Goblet squat',k:'d_gsq'},{t:'Développé au sol',k:'d_fp'},{t:'Soulevé de terre roumain',k:'d_rdl'},{t:'Séances par semaine',ty:'sess'},{t:'Duel',ty:'duel'}]}
+ :APP==='fre'?{n:'Programme Fessiers · Taureau',c:[{t:'Hip thrust',k:'ht'},{t:'Presse',k:'press'},{t:'Soulevé de terre roumain',k:'rdl'},{t:'Cardio par semaine',ty:'cardio'},{t:'Séances par semaine',ty:'sess'},{t:'Duel',ty:'duel'}]}
  :{n:'Programme Force · Loup',c:[{t:'Squat',k:'sq'},{t:'Développé couché',k:'dc'},{t:'Soulevé de terre',k:'dl'},{t:'Total des 3',ty:'total'},{t:'Palier kettlebell',ty:'kb'},{t:'Course par semaine',ty:'run'},{t:'Séances par semaine',ty:'sess'},{t:'Duel',ty:'duel'}]};
 const VZD={};let VZN=0;
 const vzDay=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.','');
@@ -1373,7 +1386,7 @@ function rgCTA(){const n=rgNext(),td=doneLogs().some(l=>l.date===today());
 function rgDay(c,q,qd,nq){const o=201*(1-nq/4),full=nq>=4;
  return `<div class="card rgday"><div class="rgdh"><div class="rgring"><svg width="70" height="70" viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="38" cy="38" r="32" fill="none" stroke="${full?'#2bb673':'var(--acc)'}" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="${o}" transform="rotate(-90 38 38)"/></svg><b>${nq}/4</b></div>
  <div><h3>Ta journée</h3><p class="sm mut" style="margin:2px 0 0">${full?'Journée bouclée ! +30 XP de bonus.':`Boucle tes 4 quêtes du jour : +30 XP de bonus.`}</p></div></div></div>${vQuests(c,q,qd)}`}
-function rgDuel(){try{const w=duelWeek(wkStart(today())),me=w.f||w.m,o=w.o,tt=Math.max(1,me.t+o.t),meN=APP==='fre'?'Toi':'Toi',opN=APP==='fre'?'Oli':'Fré',mc=APP==='fre'?'#ff4fa3':'#5a8cff',oc=APP==='fre'?'#5a8cff':'#ff4fa3',d=me.t-o.t;
+function rgDuel(){try{const w=duelWeek(wkStart(today())),me=w.f||w.m,o=w.o,tt=Math.max(1,me.t+o.t),meN=APP==='fre'?'Toi':'Toi',opN=OP_N,mc=ME_C,oc=OP_C,d=me.t-o.t;
  return `<button class="card rgduel" data-act="nav" data-v="duel"><div class="rgdr"><b>${meN} ${me.t}</b><b style="color:${oc}">${o.t} ${opN}</b></div><div class="rgsp"><i style="width:${me.t/tt*100}%;background:${mc}"></i><i style="width:${o.t/tt*100}%;background:${oc}"></i></div><small>Duel de la semaine · ${d>0?`tu mènes de ${d} pts`:d<0?`${opN} mène de ${-d} pts`:'égalité'} · fin dimanche</small></button>`}catch(e){return ''}}
 /* coffre du jour */
 const RGCH=[[15,'Un petit cadeau pour bien commencer.',40],[25,'Nezumi est de bonne humeur.',30],[40,'Belle pioche, jeune disciple !',20],[75,'Le jackpot du dojo !',10]];
@@ -1459,7 +1472,7 @@ function rgPost(){const top=document.querySelector('#app .top');if(top&&!top.que
 (function(){const ACCK='accueil_'+APP,force=new URLSearchParams(location.search).get('accueil')==='1';
  let seen=0;try{seen=localStorage.getItem(ACCK)}catch(e){}
  if((seen||new URLSearchParams(location.search).get('nezumi'))&&!force)return;
- const st=document.createElement('style');st.textContent="#acc #sc{position:fixed;inset:0;width:100%;height:100%;display:block}\n#acc #ui{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + 22px) 18px calc(env(safe-area-inset-bottom,0px) + 34px)}\n#acc .brand{text-align:center;opacity:0;animation:accup .9s .2s ease-out forwards}\n#acc .brand small{display:block;font:800 11px/1 Inter;letter-spacing:.32em;color:rgba(246,239,226,.72);text-transform:uppercase}\n#acc .brand h1{font:400 clamp(30px,9vw,44px)/1.05 'Dela Gothic One',sans-serif;margin-top:8px;letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.35),0 8px 28px rgba(0,0,0,.45)}\n#acc .brand h1 b{font-weight:400;color:var(--acc)}\n#acc .sp{flex:1}\n#acc .dlg{pointer-events:auto;position:relative;width:min(100%,440px);margin:0 auto;background:linear-gradient(180deg,rgba(34,26,18,.94),rgba(20,15,10,.96));border:2px solid var(--gold);border-radius:16px;padding:20px 18px 16px;box-shadow:0 14px 40px rgba(0,0,0,.55);opacity:0;animation:accup .8s 1s ease-out forwards}\n#acc .dlg .nm{position:absolute;top:-12px;left:18px;background:var(--gold);color:#1a1208;font:900 10px/1 Inter;letter-spacing:.14em;padding:5px 8px;border-radius:6px}\n#acc .dlg p{font:500 16px/1.45 Inter;color:#f6efe2}\n#acc .dlg p b{color:var(--gold2);font-weight:700}\n#acc .goals{display:flex;gap:8px;margin:14px 0 14px}\n#acc .goals div{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(201,162,74,.35);border-radius:10px;padding:8px 6px;text-align:center;font:700 11px/1.25 Inter;color:#e9dcc3;opacity:0;transform:translateY(6px);transition:.5s}\n#acc .goals div i{display:block;font-style:normal;font-size:18px;margin-bottom:3px}\n#acc .goals.on div{opacity:1;transform:none}\n#acc .goals.on div:nth-child(2){transition-delay:.12s}\n#acc .goals.on div:nth-child(3){transition-delay:.24s}\n#acc .enter{display:block;width:100%;border:0;border-radius:12px;background:var(--gold2);color:#1a1208;font:900 17px/1 Inter;letter-spacing:.14em;padding:16px;cursor:pointer;box-shadow:0 4px 0 #9b7424,0 10px 24px rgba(245,196,81,.25);transition:transform .12s,box-shadow .12s;opacity:.35}\n#acc .enter.on{opacity:1;animation:accpulse 2.4s 1s ease-in-out infinite}\n#acc .enter:active{transform:translateY(3px);box-shadow:0 1px 0 #9b7424}\n#acc .skip{display:block;margin:10px auto 0;background:none;border:0;color:#b9a888;font:600 12px Inter;cursor:pointer}\n@keyframes accup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}\n@keyframes accpulse{0%,100%{box-shadow:0 4px 0 #9b7424,0 10px 24px rgba(245,196,81,.22)}50%{box-shadow:0 4px 0 #9b7424,0 10px 34px rgba(245,196,81,.5)}}\n#acc{position:fixed;inset:0;z-index:99990;background:#0d0b14;color:#f6efe2;font-family:Inter,system-ui,sans-serif;transition:opacity .6s;--acc:#2f7bff;--gold:#c9a24a;--gold2:#f5c451}#acc.off{opacity:0;pointer-events:none}#acc *{box-sizing:border-box;margin:0;padding:0}";document.head.appendChild(st);
+ const st=document.createElement('style');st.textContent="#acc #sc{position:fixed;inset:0;width:100%;height:100%;display:block}\n#acc #ui{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + 22px) 18px calc(env(safe-area-inset-bottom,0px) + 34px)}\n#acc .brand{text-align:center;opacity:0;animation:accup .9s .2s ease-out forwards}\n#acc .brand small{display:block;font:800 11px/1 Inter;letter-spacing:.32em;color:rgba(246,239,226,.72);text-transform:uppercase}\n#acc .brand h1{text-transform:none;font:400 clamp(30px,9vw,44px)/1.05 'Dela Gothic One',sans-serif;margin-top:8px;letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.35),0 8px 28px rgba(0,0,0,.45)}\n#acc .brand h1 b{font-weight:400;color:var(--acc)}\n#acc .sp{flex:1}\n#acc .dlg{pointer-events:auto;position:relative;width:min(100%,440px);margin:0 auto;background:linear-gradient(180deg,rgba(34,26,18,.94),rgba(20,15,10,.96));border:2px solid var(--gold);border-radius:16px;padding:20px 18px 16px;box-shadow:0 14px 40px rgba(0,0,0,.55);opacity:0;animation:accup .8s 1s ease-out forwards}\n#acc .dlg .nm{position:absolute;top:-12px;left:18px;background:var(--gold);color:#1a1208;font:900 10px/1 Inter;letter-spacing:.14em;padding:5px 8px;border-radius:6px}\n#acc .dlg p{font:500 16px/1.45 Inter;color:#f6efe2}\n#acc .dlg p b{color:var(--gold2);font-weight:700}\n#acc .goals{display:flex;gap:8px;margin:14px 0 14px}\n#acc .goals div{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(201,162,74,.35);border-radius:10px;padding:8px 6px;text-align:center;font:700 11px/1.25 Inter;color:#e9dcc3;opacity:0;transform:translateY(6px);transition:.5s}\n#acc .goals div i{display:block;font-style:normal;font-size:18px;margin-bottom:3px}\n#acc .goals.on div{opacity:1;transform:none}\n#acc .goals.on div:nth-child(2){transition-delay:.12s}\n#acc .goals.on div:nth-child(3){transition-delay:.24s}\n#acc .enter{display:block;width:100%;border:0;border-radius:12px;background:var(--gold2);color:#1a1208;font:900 17px/1 Inter;letter-spacing:.14em;padding:16px;cursor:pointer;box-shadow:0 4px 0 #9b7424,0 10px 24px rgba(245,196,81,.25);transition:transform .12s,box-shadow .12s;opacity:.35}\n#acc .enter.on{opacity:1;animation:accpulse 2.4s 1s ease-in-out infinite}\n#acc .enter:active{transform:translateY(3px);box-shadow:0 1px 0 #9b7424}\n#acc .skip{display:block;margin:10px auto 0;background:none;border:0;color:#b9a888;font:600 12px Inter;cursor:pointer}\n@keyframes accup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}\n@keyframes accpulse{0%,100%{box-shadow:0 4px 0 #9b7424,0 10px 24px rgba(245,196,81,.22)}50%{box-shadow:0 4px 0 #9b7424,0 10px 34px rgba(245,196,81,.5)}}\n#acc{position:fixed;inset:0;z-index:99990;background:#0d0b14;color:#f6efe2;font-family:Inter,system-ui,sans-serif;transition:opacity .6s;--acc:#2f7bff;--gold:#c9a24a;--gold2:#f5c451}#acc.off{opacity:0;pointer-events:none}#acc *{box-sizing:border-box;margin:0;padding:0}";document.head.appendChild(st);
  const ROOT=document.createElement('div');ROOT.id='acc';ROOT.setAttribute('role','dialog');ROOT.setAttribute('aria-label','Accueil');ROOT.innerHTML='<canvas id="sc"></canvas>\n<div id="ui">\n  <div class="brand"><small id="sub">Oli · Wolfpack</small><h1 id="ttl">Le dojo<br>t\'attend</h1></div>\n  <div class="sp"></div>\n  <div class="dlg">\n    <span class="nm">MAÎTRE NEZUMI</span>\n    <p id="txt"></p>\n    <div class="goals" id="goals"><div><i>🏋️</i>Séances</div><div><i>🎯</i>Quêtes du jour</div><div><i>⚔️</i>Duel de la semaine</div></div>\n    <button class="enter" id="enter">ENTRER</button>\n  </div>\n</div>\n';
  (document.body||document.documentElement).appendChild(ROOT);let STOP=0;
 
@@ -1467,6 +1480,7 @@ function rgPost(){const top=document.querySelector('#app .top');if(top&&!top.que
 const CFG=({
  oli:{acc:'#2f7bff',sub:'Oli · Wolfpack',name:'Oli',opp:'Fré',to:'./oli.html',petal:'#e9eef8'},
  fre:{acc:'#ff3d9a',sub:'Fré · Glute Club',name:'Fré',opp:'Oli',to:'./',petal:'#ffc3dc'},
+ dar:{acc:'#22a866',sub:'Darli · Gymonsters',name:'Darli',opp:'Oli',to:'./darli.html',petal:'#d6f2c2'},
  gym:{acc:'#f5c451',sub:'Gymonsters',name:'',opp:'',to:'./',petal:'#ffd6e6'}})[APP]||{};
 ROOT.style.setProperty('--acc',CFG.acc);
 ROOT.querySelector('#'+'sub').textContent=CFG.sub;
@@ -1496,7 +1510,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a
 function wind(t){const g=Math.max(0,Math.sin(t*.45))**6;return .45+.25*Math.sin(t*.9)+.15*Math.sin(t*2.3+1)+.9*g}
 
 function buildBg(){bg=document.createElement('canvas');bg.width=W*DPR;bg.height=H*DPR;const g=bg.getContext('2d');g.scale(DPR,DPR);
- const G0=FY/H,sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#141a3a');sk.addColorStop(Math.max(.05,G0-.42),'#2c2a55');sk.addColorStop(G0-.24,'#6a4466');sk.addColorStop(G0-.13,'#d07a54');sk.addColorStop(G0-.04,'#f2aa62');sk.addColorStop(1,'#f6c27a');
+ const G0=Math.min(.95,Math.max(.5,FY/H)),sk=g.createLinearGradient(0,0,0,H),cs=(x)=>Math.min(.99,Math.max(.01,x));sk.addColorStop(0,'#141a3a');sk.addColorStop(cs(G0-.42),'#2c2a55');sk.addColorStop(cs(G0-.24),'#6a4466');sk.addColorStop(cs(G0-.13),'#d07a54');sk.addColorStop(cs(G0-.04),'#f2aa62');sk.addColorStop(1,'#f6c27a');
  g.fillStyle=sk;g.fillRect(0,0,W,H);
  // étoiles qui s'effacent vers l'horizon
  for(let i=0;i<70;i++){const y=rnd(0,FY*.45);g.globalAlpha=(1-y/(FY*.45))*rnd(.25,.8);g.fillStyle='#fff';g.fillRect(rnd(0,W),y,1.2,1.2)}g.globalAlpha=1;
@@ -1575,6 +1589,44 @@ function loop(now){const t=(now-t0)/1000,dt=Math.min(.05,(now-last)/1000);last=n
 requestAnimationFrame(loop);
 
 })();
+
+/* ---------- ligue (Fré, Oli, Darli) + 2e duel d'Oli contre Darli ---------- */
+const LG={rows:null,at:0,busy:0};
+async function lgLoad(force){if(typeof SB==='undefined'||!SB||!ME||LG.busy)return;if(!force&&Date.now()-LG.at<60e3)return;LG.busy=1;
+ try{const {data,error}=await SB.rpc('league');if(!error&&Array.isArray(data)){LG.rows=data;LG.at=Date.now();if(S.view==='duel')rerender()}}catch(e){}LG.busy=0}
+function lgMine(ws){try{const w=duelWeek(ws);return (w.f||w.m).t}catch(e){return 0}}
+function lgHTML(){
+ if(!LG.rows){setTimeout(()=>lgLoad(),30);return ''}if(LG.rows.length<3)return '';
+ const ws=wkStart(today()),lw=addD(ws,-7),me=VIEW?'':APP;
+ const R=LG.rows.map(r=>({...r,pts:r.app===me?lgMine(ws):+((r.wk||{})[ws]||0),last:(r.wk||{})[lw]})).sort((a,b)=>b.pts-a.pts||a.name.localeCompare(b.name));
+ const md=['🥇','🥈','🥉'];
+ const lastOk=R.every(r=>typeof r.last==='number'),lastW=lastOk?R.slice().sort((a,b)=>b.last-a.last)[0]:null;
+ return `<div class="card lgcard"><h2>Ligue · semaine du ${fmtD(ws)}</h2>${R.map((r,i)=>`<div class="lgrow${r.app===me?' me':''}"><span class="lgm">${md[i]||i+1}</span><span class="lgi">${oppImg(r.app,r.lvl)}</span><span class="lgn"><b>${esc(r.name)}${r.app===me?' <small>(toi)</small>':''}</b><small>${esc(r.crea||'')}${r.status?' · '+esc(r.status):''}</small></span><b class="lgp">${r.pts}</b></div>`).join('')}
+ ${lastW&&lastW.last>0?`<p class="xs mut" style="margin:10px 0 0">Semaine dernière : ${esc(lastW.name)} en tête avec ${lastW.last} pts.</p>`:''}
+ <p class="xs mut" style="margin:6px 0 0">Mêmes points que le duel. Les scores des autres se mettent à jour quand ils ouvrent leur appli.</p></div>`}
+/* 2e duel d'Oli */
+const OPP2={name:'Darli',lvl:0,crea:'',status:'',logs:[],chk:[],quests:{},ch:{}};let OPP2_ID=null,OPP2_ON=false;
+function withOpp(O,fn){const keep={...OPP};Object.assign(OPP,O);try{return fn()}finally{Object.assign(OPP,keep)}}
+function setOpp2(d){if(!d)return;Object.assign(OPP2,{lvl:d.lvl|0,name:d.name||'Darli',crea:d.crea||'',status:d.status||'',logs:d.logs||[],chk:d.chk||[],quests:d.quests||{},ch:d.ch||{}});OPP2_ON=true;if(S.view==='duel')rerender()}
+async function loadOpp2(){if(APP!=='oli'||VIEW||!SB||!ME)return;const m=(window.MEMBERS||[]).find(x=>x.app==='dar');if(!m)return;
+ if(OPP2_ID!==m.user_id){OPP2_ID=m.user_id;try{SB.channel('duel2-'+m.user_id).on('postgres_changes',{event:'*',schema:'public',table:'state',filter:'owner=eq.'+m.user_id},p=>{const r=p.new;if(r&&r.key==='duel')setOpp2(r.data)}).subscribe()}catch(e){}}
+ try{const {data}=await SB.from('state').select('data').eq('owner',m.user_id).eq('key','duel').maybeSingle();if(data)setOpp2(data.data)}catch(e){}}
+function duel2HTML(){if(APP!=='oli'||VIEW||!OPP2_ON)return '';
+ const ws=wkStart(today());let w;try{w=withOpp(OPP2,()=>duelWeek(ws))}catch(e){return ''}
+ const a=w.m.t,b=w.o.t,T=Math.max(1,a+b),p=Math.round(a/T*100),d=a-b,n=OPP2.name;
+ const line=!a&&!b?`Nouvelle semaine contre ${n}. Le premier qui s’entraîne prend la tête.`:d>0?`Tu mènes de ${d} points contre ${n}.`:d<0?`${n} mène de ${-d} points. À toi de jouer.`:`Égalité parfaite avec ${n}.`;
+ const rows=[['Séances','s'],['Cardio','c'],['Quêtes','q'],['Séance duo','duo'],['Challenges','ch']];
+ return `<div class="card d2card"><h2>2e duel · contre ${esc(n)}</h2><div class="d2"><div><span class="vs">${sprite(S.st.lvl,'','')}</span><b style="color:#6b9dff">${a}</b><small>Toi</small></div><span class="it" style="font-size:22px;color:var(--gold)">VS</span><div><span class="vs">${oppImg('dar',OPP2.lvl)}</span><b style="color:#4cd38a">${b}</b><small>${esc(n)}</small></div></div>
+ <div class="d2bar"><i style="width:${p}%"></i></div><p class="sm" style="margin:8px 0 6px">${esc(line)}</p>
+ ${rows.map(([t,k])=>`<div class="bar"><div><span>${t}</span><b><span style="color:#6b9dff">${w.m[k]||0}</span> · <span style="color:#4cd38a">${w.o[k]||0}</span></b></div></div>`).join('')}</div>`}
+(()=>{const st=document.createElement('style');st.textContent=`
+.lgrow{display:grid;grid-template-columns:28px 44px 1fr auto;align-items:center;gap:8px;padding:8px 6px;border-radius:10px}.lgrow+.lgrow{border-top:1px solid var(--line)}
+.lgrow.me{background:rgba(255,255,255,.05)}.lgm{font-size:20px;text-align:center}.lgi{width:44px;height:44px;display:block}.lgn b{display:block;font-size:15px}.lgn small{display:block;font-size:11.5px;color:var(--mut)}.lgn b small{display:inline;color:var(--mut);font-weight:500}.lgp{font-size:22px;font-weight:900}
+.d2{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:6px}.d2 .vs{display:block;width:72px;height:72px;margin:0 auto}.d2 .vs canvas{width:100%;height:100%}.d2 b{display:block;font-size:30px;font-weight:900}.d2 small{color:var(--mut);font-size:12px}
+.d2bar{height:10px;border-radius:3px;overflow:hidden;background:#1f9d55;transform:skew(-15deg);margin:10px 4px 0}.d2bar i{display:block;height:100%;background:linear-gradient(90deg,#2563ff,#6b9dff)}`;document.head.appendChild(st)})();
+{const _vd=vDuel;vDuel=function(){let h=_vd();try{lgLoad();if(APP==='oli')loadOpp2Soon();const add=duel2HTML()+lgHTML();if(add){const k=h.search(/<div class="card"><h2>Les séances/);h=k>0?h.slice(0,k)+add+h.slice(k):h.replace(/<\/div>\s*$/,add+'</div>')}}catch(e){}return h}}
+let O2T=0;function loadOpp2Soon(){if(Date.now()-O2T<60e3)return;O2T=Date.now();setTimeout(loadOpp2,20)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){LG.at=0;O2T=0}});
 
 /* bonus d'effort : exo en plus +15 (max 2), cardio en plus +25 (max 1) */
 function bonusOf(l){const ex=(l.extra||[]).filter(e=>doneSets(e).length).length,cd=Math.max(0,(l.cardio||[]).filter(c=>num(c.q)>0).length-1);return Math.min(30,ex*15)+Math.min(25,cd*25)}
@@ -1661,12 +1713,12 @@ async function doLogin(up){const e=$('#lg_e').value.trim(),p=$('#lg_p').value,m=
 async function afterLogin(sess){ME=sess.user.id;
  let {data:m}=await SB.from('members').select('*');m=m||[];
  if(!m.some(x=>x.user_id===ME)){await SB.from('members').insert({user_id:ME,name:APP_WHO,app:APP});({data:m}=await SB.from('members').select('*'));m=m||[]}
- if(!m.some(x=>x.user_id===ME)){await SB.auth.signOut();loginView('Ce compte n’est pas relié au duo. Chacun crée son compte sur SA propre app.');return}
+ if(!m.some(x=>x.user_id===ME)){await SB.auth.signOut();loginView('Ce compte n’est pas relié à la ligue. Chacun crée son compte sur SA propre app.');return}
  const tg=m.find(x=>x.app===APP),mine=m.find(x=>x.user_id===ME);
  if(!tg&&mine.app!==APP){/* connecté avec le compte de l'autre : on ne mélange jamais les données */
   try{await SB.auth.signOut({scope:'local'})}catch(e){}ME=null;
-  loginView('Ce navigateur était connecté avec le compte '+(mine.app==='fre'?'de Fré':'d’Oli')+'. Crée ou connecte ici le compte '+APP_FOR+'.');return}
- TGT=tg?tg.user_id:ME;OTHER=m.find(x=>x.app!==APP)||null;VIEW=TGT!==ME;
+  loginView('Ce navigateur était connecté avec le compte '+(DEOF[mine.app]||'d’un autre joueur')+'. Crée ou connecte ici le compte '+APP_FOR+'.');return}
+ TGT=tg?tg.user_id:ME;OTHER=m.find(x=>x.app===PAIR[APP])||null;window.MEMBERS=m;VIEW=TGT!==ME;
  if(VIEW){LK=LK+'_view';S.ro=true;S.unlock=true;S.owner=false;S.view='coach'}else{S.owner=APP_OWNER}
  S.mode='cloud';await sync();await loadOpp();listen();qflush();pubSoon();if(!VIEW&&typeof Notification!=='undefined'&&Notification.permission==='granted')enablePush(true);
  if(S.view!=='sess')render();try{arcadeReady()}catch(e){}setTimeout(bootPopup,700);
@@ -1690,7 +1742,7 @@ async function enablePush(silent){try{
  if(!sub){const r=await fetch(SB_URL+'/functions/v1/duel-push?vapid=1');const V=(await r.text()).trim();if(!r.ok||V.length<40)throw new Error('vapid');sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(V)})}
  const {error}=await SB.from('state').upsert({owner:ME,key:'push',data:{subs:[sub.toJSON()],app:APP,at:Date.now()}},{onConflict:'owner,key'});if(error)throw error;
  if(!silent){toast('Notifications activées 🔔');rerender()}}catch(e){if(!silent)toast('Impossible d’activer les notifications ici.')}}
-function notifCard(){if(VIEW||!ME)return '';const s=pushSt(),who=APP==='fre'?'Oli':'Fré';
+function notifCard(){if(VIEW||!ME)return '';const s=pushSt(),who=OP_N;
  if(s==='default')return `<div class="card"><h2>🔔 Notifications</h2><p class="sm mut" style="margin:0 0 10px">Sois prévenu${APP==='fre'?'e':''} dès que ${who} termine une séance.</p><button class="btn full" data-act="push">Activer les notifications</button></div>`;
  if(s==='install')return `<div class="card"><h2>📲 Installe l’app</h2><p class="sm" style="margin:0">Pour l’avoir en icône et recevoir les notifications : dans Safari, touche <b>Partager</b> (le carré avec la flèche) → <b>Sur l’écran d’accueil</b> → <b>Ajouter</b>. Ensuite, ouvre l’app depuis l’icône et reconnecte-toi une fois.</p></div>`;
  if(s==='denied')return `<div class="card"><p class="sm mut" style="margin:0">Notifications bloquées. Pour les réactiver : Réglages de l’iPhone → Notifications → ${esc(APP_TITLE)}.</p></div>`;
@@ -1698,7 +1750,7 @@ function notifCard(){if(VIEW||!ME)return '';const s=pushSt(),who=APP==='fre'?'Ol
 window.addNotif=function(){try{troRoom();arcadeWatch()}catch(e){}try{dojoPaint()}catch(e){}try{rgPost()}catch(e){}addNotif0()};
 function addNotif0(){if(S.view!=='home'&&S.view!=='duel')return;const w=document.querySelector('#app .wrap');if(!w)return;const h=notifCard();if(!h)return;const t=w.querySelector('.top');if(t)t.insertAdjacentHTML('afterend',h);else w.insertAdjacentHTML('afterbegin',h)}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act=push]');if(!b)return;ev.stopPropagation();enablePush(false)},true);
-const oppImg=(app,lvl)=>`<img src="${app}${Math.max(0,Math.min(app==='oli'?4:5,lvl|0))}.png" alt="" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated">`;
+const oppImg=(app,lvl)=>`<img src="${app}${Math.max(0,Math.min(app==='fre'?5:4,lvl|0))}.png" alt="" style="width:100%;height:100%;object-fit:contain;image-rendering:pixelated">`;
 (async()=>{
  S.mode='pending';S.owner=APP_OWNER;lapply();render();
  if(!window.supabase){S.mode='local';render();toast('Mode hors ligne.');return}

@@ -87,7 +87,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a),ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a
 function wind(t){const g=Math.max(0,Math.sin(t*.45))**6;return .45+.25*Math.sin(t*.9)+.15*Math.sin(t*2.3+1)+.9*g}
 
 function buildBg(){bg=document.createElement('canvas');bg.width=W*DPR;bg.height=H*DPR;const g=bg.getContext('2d');g.scale(DPR,DPR);
- const G0=FY/H,sk=g.createLinearGradient(0,0,0,H);sk.addColorStop(0,'#141a3a');sk.addColorStop(Math.max(.05,G0-.42),'#2c2a55');sk.addColorStop(G0-.24,'#6a4466');sk.addColorStop(G0-.13,'#d07a54');sk.addColorStop(G0-.04,'#f2aa62');sk.addColorStop(1,'#f6c27a');
+ const G0=Math.min(.95,Math.max(.5,FY/H)),sk=g.createLinearGradient(0,0,0,H),cs=(x)=>Math.min(.99,Math.max(.01,x));sk.addColorStop(0,'#141a3a');sk.addColorStop(cs(G0-.42),'#2c2a55');sk.addColorStop(cs(G0-.24),'#6a4466');sk.addColorStop(cs(G0-.13),'#d07a54');sk.addColorStop(cs(G0-.04),'#f2aa62');sk.addColorStop(1,'#f6c27a');
  g.fillStyle=sk;g.fillRect(0,0,W,H);
  // étoiles qui s'effacent vers l'horizon
  for(let i=0;i<70;i++){const y=rnd(0,FY*.45);g.globalAlpha=(1-y/(FY*.45))*rnd(.25,.8);g.fillStyle='#fff';g.fillRect(rnd(0,W),y,1.2,1.2)}g.globalAlpha=1;
