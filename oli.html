@@ -129,7 +129,7 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const VERSION='4.0';
+const VERSION='4.1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=(x,inc)=>Math.round(x/inc)*inc;
@@ -906,10 +906,10 @@ function xGifts(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})">
 const DJ=APP==='fre'
  ?{img:'dojo-taureau.jpg',mask:'mask-taureau.png',def:'#ff3d9a',feet:13,w:50,pos:'50% 64%',
    rows:[[736,[550,582,614,646]],[780,[552,584,616,648]],[836,[556,588,620,652]]],
-   tree:[112,1000,1.02],gift:[176,1078,.82],gar:[168,592,560,26],rugY:1160,kk:[[54,394,460],[618,394,460]]}
+   tree:[112,1000,1.02],gift:[176,1078,.82],gar:[168,592,560,26],rugY:1160,kk:[[54,394,460],[618,394,460]],bust:[[86,10.5],[74,16.5]]}
  :{img:'dojo-loup.jpg',mask:'mask-loup.png',def:'#2f7bff',feet:14,w:52,pos:'50% 66%',
    rows:[[748,[672,702,732]],[784,[672,702,732]],[818,[670,700,730]],[862,[664,696,728]]],
-   tree:[116,1070,1.02],gift:[180,1146,.82],gar:[150,606,606,26],rugY:1148,night:1,kk:[[84,528,440],[592,528,440]]};
+   tree:[116,1070,1.02],gift:[180,1146,.82],gar:[150,606,606,26],rugY:1148,night:1,kk:[[84,528,440],[592,528,440]],bust:[[88,11],[77,17],[90,22.5]]};
 const DJC=[['#ff3d9a','Rose'],['#e53935','Rouge'],['#ff8a00','Orange'],['#f5c451','Or'],['#2bb673','Vert'],['#2f7bff','Bleu'],['#8e5cff','Violet'],['#2a2a2a','Noir'],['','Blanc']];
 const DJK=()=>LK+'_dojo';
 const djCol=()=>{try{const v=localStorage.getItem(DJK());return v===null?DJ.def:v}catch(e){return DJ.def}};
@@ -1059,6 +1059,25 @@ function djKakes(won){if(new URLSearchParams(location.search).get('kkdemo'))won=
  <pattern id="kkPaper" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#b9a27a"/></pattern>
  <linearGradient id="kkShine" x1="0" x2="1" y1="0" y2="1"><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
  ${top.map((t,j)=>{const [x,y,h]=S4[j];return djKake(x,y+40,w,h-40,t.r.lv,t.t.sec,t.t.ic,t.t.n,won.indexOf(t))}).join('')}</svg>`}
+
+/* ---------- bustes : un pilier par grand exercice, débloqué au premier record ---------- */
+const BUSTX=APP==='fre'?[['ht','HIP THRUST'],['press','PRESSE']]:[['sq','SQUAT'],['dc','DÉV. COUCHÉ'],['dl','SOULEVÉ']];
+const BMAT=[['Bronze','sepia(1) saturate(1.8) hue-rotate(-12deg) brightness(.72) contrast(1.15)','#b0703a'],['Argent','grayscale(1) brightness(1.25) contrast(1.15)','#c9ccd2'],['Or','sepia(1) saturate(3.5) hue-rotate(2deg) brightness(1.05) contrast(1.1)','#f5c451']];
+function djRecs(k){const ls=doneLogs().filter(l=>l.ex&&l.ex[k]&&!l.ex[k].alt).sort((a,b)=>lkey(a).localeCompare(lkey(b)));let best=0,n=0,top=null;
+ for(const l of ls){const ss=doneSets(l.ex[k]).filter(s=>num(s.kg)>0&&num(s.reps)>0);if(!ss.length)continue;const s=ss.reduce((a,b)=>setE1(b)>setE1(a)?b:a);const e=setE1(s);if(best&&e>best+.5)n++;if(e>best){best=e;top=s}}
+ return {n,top}}
+function djBusts(){const out=[];BUSTX.forEach(([k,lab],i)=>{const r=djRecs(k);if(!r.n||!DJ.bust[i])return;const m=r.n>=6?2:r.n>=3?1:0;const [x,b]=DJ.bust[i];
+ out.push(`<button class="djbust" data-dj="bust" data-k="${k}" style="left:${x}%;bottom:${b}%;--bf:${BMAT[m][1]};--bc:${BMAT[m][2]}" aria-label="Buste ${BMAT[m][0]} ${lab}">
+ <span class="bh">${sprite(S.st.lvl,'','djbs')}</span>
+ <svg viewBox="0 0 80 150" class="bp"><path d="M10 6 h60 v12 h-60z" fill="#d9d2c3" stroke="#1b1410" stroke-width="3"/><path d="M16 18 h48 v104 h-48z" fill="#e8e1d2" stroke="#1b1410" stroke-width="3"/><path d="M26 22 v96 M40 22 v96 M54 22 v96" stroke="#b9ae98" stroke-width="3"/><path d="M8 122 h64 v14 h-64z" fill="#d9d2c3" stroke="#1b1410" stroke-width="3"/><path d="M4 136 h72 v10 h-72z" fill="#bfb6a3" stroke="#1b1410" stroke-width="3"/>
+ <rect x="18" y="56" width="44" height="28" rx="3" fill="var(--bc)" stroke="#1b1410" stroke-width="2.5"/><text x="40" y="75" text-anchor="middle" font-family="Inter,sans-serif" font-weight="900" font-size="13" fill="#1b1410">${r.n}</text></svg>
+ <em>${lab}</em></button>`)});return out.join('')}
+(()=>{const st=document.createElement('style');st.textContent=`
+.djbust{position:absolute;width:17%;transform:translateX(-50%);background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 6px 5px rgba(0,0,0,.45))}
+.djbust .bh{display:block;width:118%;aspect-ratio:1/0.78;overflow:hidden;margin-bottom:-8%;position:relative;z-index:1}
+.djbust .bh canvas{width:100%!important;height:auto!important;margin-top:-6%;filter:var(--bf);image-rendering:pixelated}
+.djbust .bp{width:100%;display:block}
+.djbust em{font:900 8px Inter,sans-serif;font-style:normal;letter-spacing:.06em;color:#fff;background:rgba(0,0,0,.55);padding:2px 5px;border-radius:4px;margin-top:2px;white-space:nowrap}`;document.head.appendChild(st)})();
 function djWon(){return TRO.map(t=>({t,r:troLv(t)})).filter(x=>x.r.lv>0)}
 function dojoPaint(){if(S.view!=='home')return;const p=document.querySelector('#app .panel');if(!p||p.classList.contains('dj'))return;
  p.classList.add('dj');djWxFetch();const hh=s=>{const n=p.querySelector(s);return n?n.offsetHeight:0};p.style.setProperty('--djh',(hh('.pin')+hh('.stats')+hh('.infob'))+'px');
@@ -1077,7 +1096,7 @@ function dojoOpen(){let el=document.getElementById('dojo');if(!el){el=document.c
  const shelfB=`<div class="djshelfB"><b>TROPHÉES</b>${won.length?won.slice(0,5).map(med).join('')+(won.length>5?`<button class="djmed more" data-dj="close"><span>+${won.length-5}</span></button>`:''):'<p>À gagner</p>'}</div>`;
  const troHTML='',kkHTML=djKakes(won);
  el.innerHTML=`<div class="djblur" style="background-image:url(${DJ.img})"></div><div class="djst"><img src="${DJ.img}" alt="Dojo">${djTint(c)}${djWxTint()}
- ${kkHTML}${djDeco(c,'stage')}${sprite(S.st.lvl,'','djspr')}${djWxFx()}${troHTML}</div>
+ ${kkHTML}${djDeco(c,'stage')}${djBusts()}${sprite(S.st.lvl,'','djspr')}${djWxFx()}${troHTML}</div>
  <div class="djtop"><div><h2>Dojo de ${esc(who)}</h2><small>${esc(CREA[S.st.lvl])} · LV ${L} · ${won.length}/${TRO.length} trophées${djWxLabel()?`<span class="djwl">${esc(djWxLabel())}</span>`:''}</small></div><button class="djx" data-dj="close" aria-label="Fermer">✕</button></div>${TV==='a'?`<div class="djtopA">${shelfA}</div>`:''}
  <div class="djbot"><p>${VIEW?'Couleur du dojo':'Choisis la couleur de ton dojo'}</p><div class="djsw">${DJC.map(([h,n])=>`<button class="${h===c?'on':''}${h?'':' wh'}" style="${h?'background:'+h:''}" data-dj="col" data-c="${h}" aria-label="${n}"></button>`).join('')}</div></div>`;
  const sp=el.querySelector('.djspr');sp.style.width=DJ.w+'%';sp.style.bottom=DJ.feet+'%';
@@ -1088,6 +1107,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dj]');if(!
  if(a==='open'){e.preventDefault();e.stopPropagation();dojoOpen()}
  else if(a==='close')dojoClose();
  else if(a==='col'){if(VIEW){toast('Lecture seule.');return}try{localStorage.setItem(DJK(),b.dataset.c)}catch(x){}dojoOpen();const p=document.querySelector('#app .panel.dj');if(p){p.classList.remove('dj');p.querySelectorAll('.djbg,.djt,.djsh,.djgo,.djdeco,.djrugp,.djwx,.djfx').forEach(n=>n.remove());dojoPaint()}}
+ else if(a==='bust'){const k=b.dataset.k,r=djRecs(k),m=r.n>=6?2:r.n>=3?1:0,lab=(BUSTX.find(x=>x[0]===k)||[])[1]||k;toast(`Buste ${BMAT[m][0].toLowerCase()} · ${lab} : ${r.n} record${r.n>1?'s':''}${r.top?` · meilleure série ${fr(num(r.top.kg))} kg × ${num(r.top.reps)}`:''}${m<2?` · ${m?6:3} records pour le buste ${m?'en or':'en argent'}`:''}`,4200)}
  else if(a==='tro'){const w=(document.getElementById('dojo')._won||[])[+b.dataset.i];if(w)toast(`${w.t.ic} ${w.t.n} · ${w.t.sec?'secret':TIER[w.r.lv-1]} : ${w.t.d.toLowerCase()} (${w.r.v})`,3200)}
 },true);
 window.addEventListener('resize',()=>{const st=document.querySelector('#dojo.on .djst');if(st)st.style.setProperty('--s',(st.clientWidth/100)+'px')});
