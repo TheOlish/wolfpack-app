@@ -724,7 +724,7 @@ function vPrev(){
  let h=`<div class="wrap"><div class="top"><span class="pill">${d}</span><span class="pill">~${day.min} min</span><span class="pill">Aperçu</span></div>
  <h1 style="font-size:34px;margin:6px 0 4px">${esc(day.n)}</h1><p class="sm mut" style="margin:0 0 12px">Voilà ce qui t’attend. Rien n’est lancé tant que tu n’appuies pas sur Start.</p>
  <button class="btn full" data-act="go" style="min-height:58px;font-size:20px">START</button>`;
- day.ex.forEach(sl=>{const key=keyIn(tmp,sl);const ent=tmp.ex[key];if(!ent)return;const pr=presc(sl,c);const kg=x=>/poids de corps/.test(ent.n)?'poids de corps':x!==''&&x!=null?fr(x)+' kg':'charge à trouver';
+ day.ex.forEach(sl=>{const key=keyIn(tmp,sl);const ent=tmp.ex[key];if(!ent)return;const pr=presc(sl,c);const kg=x=>/poids de corps|poids du corps|0 kg|secondes/.test(ent.n)||(VAR[key]&&VAR[key].f===0&&VAR[key].inc===0)?'poids du corps':x!==''&&x!=null?fr(x)+' kg':'charge à trouver';
   let line;
   if(sl.t==='top'){const t=ent.sets[0],bo=ent.sets[1];line=`1 série lourde : ${pr.r} reps à ${kg(t&&t.tkg)}<br>puis ${pr.n} × ${pr.br} reps à ${kg(bo&&bo.tkg)}`}
   else line=`${pr.sets} × ${pr.rr[0]}-${pr.rr[1]} reps à ${kg(ent.sets[0]&&ent.sets[0].tkg)}`;
@@ -813,6 +813,7 @@ const QZQ=[
  {q:'Ce qui te freine le plus ?',o:[['Je repousse toujours à demain',{paresseux:4}],['Le manque de temps',{lapin:1,panthere:1}],['La fatigue',{paresseux:1,requin:1}],['Je ne sais pas quoi faire',{lapin:2,gorille:1}]]},
  {q:'Ton style ?',o:[['Calme et régulier',{paresseux:2,requin:1}],['Explosif',{panthere:3}],['Compétiteur',{loup:2,gorille:1,taureau:1}],['À mon rythme',{lapin:2,paresseux:1}]]}];
 const QZ={i:0,sc:{}};
+const qzWait=()=>!qzAvatar();
 function qzAvatar(){try{const a=localStorage.getItem('drl_avatar');if(a)return a}catch(e){}try{const L=lload();const a=L.state&&L.state.avatar&&L.state.avatar.a;if(a){localStorage.setItem('drl_avatar',a);location.reload();return a}}catch(e){}return ''}
 function qzShow(){if(document.getElementById('qz'))return;const el=document.createElement('div');el.id='qz';el.setAttribute('role','dialog');el.setAttribute('aria-label','Choisis ta créature');document.body.appendChild(el);QZ.i=0;QZ.sc={};qzStep()}
 function qzStep(){const el=document.getElementById('qz');if(!el)return;
@@ -844,8 +845,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-qz],[data-
 {const _bp=bootPopup;bootPopup=function(){if(!qzAvatar())return;return _bp()}}
 
 /* ---------- qui est qui (Fré, Oli, Darli) ---------- */
-const PAIR={fre:'oli',oli:'fre',dar:'oli'},NAMEOF={fre:'Fré',oli:'Oli',dar:'Darli'},DEOF={fre:'de Fré',oli:'d’Oli',dar:'de Darli'};
-const COLOF={fre:'#ff4fa3',oli:'#5a8cff',dar:'#22a866'},INKOF={fre:'#ff8cc6',oli:'#6b9dff',dar:'#4cd38a'};
+const PAIR={fre:'oli',oli:'fre',dar:'oli',gym:'ombre'},NAMEOF={fre:'Fré',oli:'Oli',dar:'Darli',gym:(typeof GN0!=='undefined'?GN0:'Toi'),ombre:'L’Ombre'},DEOF={fre:'de Fré',oli:'d’Oli',dar:'de Darli',gym:'Gymonsters'};
+const COLOF={fre:'#ff4fa3',oli:'#5a8cff',dar:'#22a866',gym:'#7c5cff',ombre:'#8c8c99'},INKOF={fre:'#ff8cc6',oli:'#6b9dff',dar:'#4cd38a',gym:'#a68bff',ombre:'#b0b0bd'};
 const ME_N=NAMEOF[APP],OP_N=NAMEOF[PAIR[APP]],ME_C=COLOF[APP],OP_C=COLOF[PAIR[APP]];
 
 /* ---------- arcade : pop-up XP + salle des trophées ---------- */
@@ -970,7 +971,11 @@ function xGifts(x,y,s){return `<g transform="translate(${x} ${y}) scale(${s})">
 
 /* ---------- dojo : décor de la créature + étagère à trophées ---------- */
 const DJAV=(()=>{try{return localStorage.getItem('drl_avatar')||'paresseux'}catch(e){return 'paresseux'}})();
-const DJ=APP==='dar'
+const DJ=APP==='gym'
+ ?{img:'dojo-'+(GCFG.crea||'lapin')+'.jpg',mask:'mask-none.png',def:'#7c5cff',feet:14,w:52,pos:'50% 66%',
+   rows:[[706,[662,690,718]],[760,[662,690,718]],[816,[664,692,720]],[868,[664,692,720]]],
+   tree:[112,1040,1.0],gift:[178,1112,.8],gar:[130,486,500,24],rugY:1040,kk:[[150,492,380],[548,492,380]],bust:[[88,11],[77,17],[90,22.5]]}
+ :APP==='dar'
  ?{img:'dojo-'+DJAV+'.jpg',mask:'mask-none.png',def:'#22a866',feet:14,w:52,pos:'50% 66%',
    rows:[[706,[662,690,718]],[760,[662,690,718]],[816,[664,692,720]],[868,[664,692,720]]],
    tree:[112,1040,1.0],gift:[178,1112,.8],gar:[130,486,500,24],rugY:1040,kk:[[150,492,380],[548,492,380]],bust:[[88,11],[77,17],[90,22.5]]}
@@ -1132,7 +1137,7 @@ function djKakes(won){if(new URLSearchParams(location.search).get('kkdemo'))won=
  ${top.map((t,j)=>{const [x,y,h]=S4[j];return djKake(x,y+40,w,h-40,t.r.lv,t.t.sec,t.t.ic,t.t.n,won.indexOf(t))}).join('')}</svg>`}
 
 /* ---------- bustes : un pilier par grand exercice, débloqué au premier record ---------- */
-const BUSTX=APP==='dar'?[['d_gsq','GOBLET SQUAT'],['d_fp','DÉV. AU SOL'],['d_rdl','SDT ROUMAIN']]:APP==='fre'?[['ht','HIP THRUST'],['press','PRESSE']]:[['sq','SQUAT'],['dc','DÉV. COUCHÉ'],['dl','SOULEVÉ']];
+const BUSTX=APP==='gym'?Object.values(P).filter(d=>d.ex.length&&!/^(CO|MO)/.test(d.ex[0].id)).slice(0,3).map(d=>[d.ex[0].id,(VAR[d.ex[0].v[0]]||{n:''}).n.toUpperCase().slice(0,16)]):APP==='dar'?[['d_gsq','GOBLET SQUAT'],['d_fp','DÉV. AU SOL'],['d_rdl','SDT ROUMAIN']]:APP==='fre'?[['ht','HIP THRUST'],['press','PRESSE']]:[['sq','SQUAT'],['dc','DÉV. COUCHÉ'],['dl','SOULEVÉ']];
 const BMAT=[['Bronze','sepia(1) saturate(1.8) hue-rotate(-12deg) brightness(.72) contrast(1.15)','#b0703a'],['Argent','grayscale(1) brightness(1.25) contrast(1.15)','#c9ccd2'],['Or','sepia(1) saturate(3.5) hue-rotate(2deg) brightness(1.05) contrast(1.1)','#f5c451']];
 function djRecs(k){const ls=doneLogs().filter(l=>l.ex&&l.ex[k]&&!l.ex[k].alt).sort((a,b)=>lkey(a).localeCompare(lkey(b)));let best=0,n=0,top=null;
  for(const l of ls){const ss=doneSets(l.ex[k]).filter(s=>num(s.kg)>0&&num(s.reps)>0);if(!ss.length)continue;const s=ss.reduce((a,b)=>setE1(b)>setE1(a)?b:a);const e=setE1(s);if(best&&e>best+.5)n++;if(e>best){best=e;top=s}}
@@ -1256,7 +1261,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-nz]');if(!
  if(NZ.i<NZ.L.s.length-1){NZ.i++;nzStep()}else nzEnd()},true);
 (()=>{let d=+new URLSearchParams(location.search).get('nezumi');
  if(!d){let done=0;try{done=localStorage.getItem(LK+'_nztest')}catch(e){}if(done)return;d='all'}let n=0;
- const go=()=>{n++;if(NZ)return;if(d==='all'&&(VIEW||localStorage.getItem(LK+'_nztest')))return;if(document.getElementById('acc')||document.getElementById('qz')||(APP==='dar'&&typeof qzAvatar==='function'&&!qzAvatar())){if(n<600)setTimeout(go,1000);return}
+ const go=()=>{n++;if(NZ)return;if(d==='all'&&(VIEW||localStorage.getItem(LK+'_nztest')))return;if(document.getElementById('acc')||document.getElementById('qz')||(typeof qzWait==='function'&&qzWait())){if(n<600)setTimeout(go,1000);return}
   if(S.view==='home'&&document.querySelector('#app .panel')&&!document.querySelector('#evo.on')&&!document.querySelector('#dojo.on'))nzStart(d);else if(n<600)setTimeout(go,1000)};setTimeout(go,2500)})();
 window.nzStart=nzStart;
 
@@ -1292,7 +1297,9 @@ function chRecords(){const a=chWk(),b=iso(new Date(new Date(a+'T12:00').getTime(
   const prev=hist(k).filter(x=>lkey(x)<lkey(l));if(!prev.length)continue;const pm=Math.max(...prev.map(x=>Math.max(0,...doneSets(x.ex[k]).filter(s=>num(s.kg)>0).map(setE1))));
   if(best>pm+0.5){n++;seen.push(VAR[k]?VAR[k].n:k)}}}return {n,seen}}
 const CHREC={k:'rec',t:'Battre un record',u:'record',tgt:()=>1,val:()=>chRecords().n,how:'Se remplit tout seul : fais mieux que ta meilleure série sur n’importe quel exercice (plus lourd, ou plus de reps au même poids).'};
-const CHDEF=APP==='dar'?[
+const CHDEF=APP==='gym'?[
+ {k:'ses',t:GCFG.days+' séances dans la semaine',u:'séances',tgt:()=>GCFG.days,val:()=>chWeekLogs().length,how:'Se remplit tout seul à chaque séance terminée.'},CHREC
+]:APP==='dar'?[
  {k:'ses',t:'3 séances dans la semaine',u:'séances',tgt:()=>3,val:()=>chWeekLogs().length,how:'Se remplit tout seul à chaque séance terminée. Même 30 minutes à la maison, ça compte.'},CHREC
 ]:APP==='fre'?[
  {k:'veg',t:'Des légumes 5 jours sur 7',u:'jours',tgt:()=>5,val:d=>{const a=chWk();let n=0;for(let i=0;i<7;i++){const q=S.quests[iso(new Date(new Date(a+'T12:00').getTime()+i*864e5))];if(q&&q.vert)n++}return n},how:'Se remplit tout seul : coche ta quête « Manger du vert » chaque jour où il y a des légumes dans ton assiette.'},CHREC
@@ -1329,7 +1336,8 @@ function chWeeksDone(){const o={};for(const [dt,q] of Object.entries(S.quests||{
 /* ---------- courbes de progression (selon le programme de la créature) ---------- */
 const VZC=ME_C,VZO=OP_C;
 const VZME=ME_N,VZOP=OP_N;
-const VZPROG=APP==='dar'?{n:'Programme Maison · Haltères',c:[{t:'Goblet squat',k:'d_gsq'},{t:'Développé au sol',k:'d_fp'},{t:'Soulevé de terre roumain',k:'d_rdl'},{t:'Séances par semaine',ty:'sess'},{t:'Duel',ty:'duel'}]}
+const VZPROG=APP==='gym'?{n:'Programme '+GPR.G.n,c:[...Object.values(P).filter(d=>d.ex.length&&!/^(CO|MO)/.test(d.ex[0].id)).slice(0,3).map(d=>({t:(VAR[d.ex[0].v[0]]||{n:d.ex[0].id}).n,k:d.ex[0].id})),{t:'Séances par semaine',ty:'sess'},{t:'Duel contre l’Ombre',ty:'duel'}]}
+ :APP==='dar'?{n:'Programme Maison · Haltères',c:[{t:'Goblet squat',k:'d_gsq'},{t:'Développé au sol',k:'d_fp'},{t:'Soulevé de terre roumain',k:'d_rdl'},{t:'Séances par semaine',ty:'sess'},{t:'Duel',ty:'duel'}]}
  :APP==='fre'?{n:'Programme Fessiers · Taureau',c:[{t:'Hip thrust',k:'ht'},{t:'Presse',k:'press'},{t:'Soulevé de terre roumain',k:'rdl'},{t:'Cardio par semaine',ty:'cardio'},{t:'Séances par semaine',ty:'sess'},{t:'Duel',ty:'duel'}]}
  :{n:'Programme Force · Loup',c:[{t:'Squat',k:'sq'},{t:'Développé couché',k:'dc'},{t:'Soulevé de terre',k:'dl'},{t:'Total des 3',ty:'total'},{t:'Palier kettlebell',ty:'kb'},{t:'Course par semaine',ty:'run'},{t:'Séances par semaine',ty:'sess'},{t:'Duel',ty:'duel'}]};
 const VZD={};let VZN=0;
@@ -1435,11 +1443,11 @@ const RGI={home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
  plan:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>',
  duel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/></svg>',
  suivi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></svg>'};
-function rgNext(){const c=ctx(),wk=S.logs.filter(l=>l.week===c.W);for(const d of ['J1','J2','J3']){const lg=wk.filter(l=>l.day===d);if(lg.find(l=>l.status==='draft'))return {d,dr:1};if(!lg.find(l=>l.status==='done'))return {d}}const j4=wk.filter(l=>l.day==='J4');return j4.find(l=>l.status==='done')?null:{d:'J4',opt:1}}
+function rgNext(){const c=ctx(),wk=S.logs.filter(l=>l.week===c.W);for(const d of (APP==='gym'?Object.keys(P):['J1','J2','J3'])){const lg=wk.filter(l=>l.day===d);if(lg.find(l=>l.status==='draft'))return {d,dr:1};if(!lg.find(l=>l.status==='done'))return {d}}if(APP==='gym')return null;const j4=wk.filter(l=>l.day==='J4');return j4.find(l=>l.status==='done')?null:{d:'J4',opt:1}}
 navH=function(){const sv=S.cur?'sess':'plan';return [['home','Dojo'],[sv,'Séance'],['duel','Duel'],['suivi','Progrès']].map(([v,l])=>{const on=S.view===v||(v===sv&&['plan','sess','prev'].includes(S.view))||(v==='home'&&S.view==='coach'&&false);
  return `<button class="${on?'on':''}" data-act="nav" data-v="${v}">${RGI[v==='sess'?'plan':v]}<span>${l}</span></button>`}).join('')};
-function vPlan(){const c=ctx(),wk=S.logs.filter(l=>l.week===c.W);const done=wk.filter(l=>l.status==='done'&&l.day!=='J4').length;
- return `<div class="wrap"><div class="top"><span class="pill">Séance</span><span class="pill">Semaine ${c.W} · ${done}/3</span></div><h2 class="rgh">Ton programme</h2><p class="sm mut" style="margin:0 0 4px">${esc(VZPROG.n)} · touche une séance pour voir le détail, puis Start.</p>${vDays(c,wk)}</div>`}
+function vPlan(){const c=ctx(),wk=S.logs.filter(l=>l.week===c.W);const done=wk.filter(l=>l.status==='done'&&(APP==='gym'||l.day!=='J4')).length;
+ return `<div class="wrap"><div class="top"><span class="pill">Séance</span><span class="pill">Semaine ${c.W} · ${done}/${APP==='gym'?GCFG.days:3}</span></div><h2 class="rgh">Ton programme</h2><p class="sm mut" style="margin:0 0 4px">${esc(VZPROG.n)} · touche une séance pour voir le détail, puis Start.</p>${vDays(c,wk)}</div>`}
 {const _r=render;render=function(){if(S.mode!=='loading'&&S.view==='plan'){$('#app').innerHTML=vPlan();$('#nav').innerHTML=navH();paintAll();if(window.addNotif)addNotif();return}return _r()}}
 function rgCTA(){const n=rgNext(),td=doneLogs().some(l=>l.date===today());
  if(!n)return `<div class="card rgcta done"><small>SEMAINE BOUCLÉE</small><b>Toutes tes séances sont faites</b><span>Récupère, et garde tes quêtes du jour.</span></div>`;
@@ -1535,7 +1543,7 @@ const OB_STAND=matchMedia('(display-mode: standalone)').matches||navigator.stand
 const OB_CONFIRM=/type=(signup|email|magiclink)|access_token=|[?&]code=/.test(location.hash+location.search);
 const OB_INAPP=/FBAN|FBAV|Instagram|Snapchat|Line\/|CriOS|FxiOS|EdgiOS|GSA\/|WhatsApp/.test(navigator.userAgent);
 const OB_FORCE=new URLSearchParams(location.search).get('ob');
-const OB_GUIDE=(OB_FORCE==='install'||OB_FORCE==='confirm')||(OB_IOS&&!OB_STAND&&(APP==='dar'||OB_CONFIRM));
+const OB_GUIDE=(OB_FORCE==='install'||OB_FORCE==='confirm')||(OB_IOS&&!OB_STAND&&(APP==='dar'||APP==='gym'||OB_CONFIRM));
 window.OB_HOLD=OB_GUIDE; /* l'écran d'accueil attend l'appli installée */
 const OB_SHARE='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-5px"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
 const OB_ADD='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f6efe2" stroke-width="2" stroke-linecap="round" style="vertical-align:-5px"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg>';
@@ -1558,11 +1566,11 @@ function obCss(){if(document.getElementById('obcss'))return;const st=document.cr
 #obp .obb .nm{position:absolute;top:-11px;left:12px;background:#c9a24a;color:#1a1208;font:900 10px/1 Inter,sans-serif;letter-spacing:.14em;padding:5px 8px;border-radius:6px}#obp p{margin:0 0 12px;font:500 15px/1.45 Inter,sans-serif}`;document.head.appendChild(st)}
 function obBubble(img,html){return `<div class="obhd"><img src="${img}" alt=""><div class="obb"><span class="nm">MAÎTRE NEZUMI</span><p>${html}</p></div></div>`}
 function obGuide(){obCss();const el=document.createElement('div');el.id='ob';el.setAttribute('role','dialog');el.setAttribute('aria-label','Installer l’appli');
- const who=APP==='dar'?'Darli':'';
+ const who=APP==='dar'?'Darli':'';const appN=APP==='dar'||APP==='gym'?'Gymonsters':'ton appli';
  if(OB_CONFIRM||OB_FORCE==='confirm'){
   el.innerHTML=`<div class="obw">${obBubble('nz-content.webp',`Email confirmé ✅ Bravo${who?' '+who:''} ! Le compte est prêt. On termine dans ton appli, pas dans Safari.`)}
   <div class="st"><b class="n">1</b><p>Ferme Safari.</p></div>
-  <div class="st"><b class="n">2</b><p>Ouvre ${APP==='dar'?'<b>Gymonsters</b>':'ton appli'} depuis ton écran d’accueil${APP==='dar'?' (l’icône du bébé paresseux)':' (son icône)'}.</p></div>
+  <div class="st"><b class="n">2</b><p>Ouvre ${appN==='ton appli'?appN:'<b>'+appN+'</b>'} depuis ton écran d’accueil${APP==='dar'?' (l’icône du bébé paresseux)':' (son icône)'}.</p></div>
   <div class="st"><b class="n">3</b><p>Entre ton email et ton mot de passe, puis appuie sur <b>Me connecter</b>.</p></div>
   <p class="sm" style="opacity:.75;margin:12px 4px 0">Tu n’as pas encore l’icône sur ton écran d’accueil ? Appuie sur ${OB_SHARE} <b>Partager</b> en bas de Safari (ou ⋯ puis Partager), puis ${OB_ADD} <b>Sur l’écran d’accueil</b> → <b>Ajouter</b>.</p></div>`;
  }else{
@@ -1587,7 +1595,7 @@ if(OB_GUIDE){const go=()=>{if(document.body)obGuide();else setTimeout(go,50)};go
  if(VIEW||!ME||!('Notification' in window)||!('PushManager' in window)||Notification.permission!=='default'||(OB_IOS&&!OB_STAND)||localStorage.getItem(LK+'_obpush')){if(!ME||!localStorage.getItem(LK+'_obpush'))setTimeout(tick,5000);return}
  const busy=document.getElementById('acc')||document.getElementById('qz')||document.getElementById('nz')||document.getElementById('ob')||document.querySelector('#evo.on')||!localStorage.getItem(LK+'_nztest');
  ok=busy?0:ok+1;
- if(ok>=3){obCss();const el=document.createElement('div');el.id='obp';el.setAttribute('role','dialog');el.innerHTML=`<div class="obw"><div class="obhd"><img src="nz-montre.webp" alt=""><div class="obb"><span class="nm">MAÎTRE NEZUMI</span><p>Dernière chose : active les notifications. Je te préviendrai quand ${esc(OP_N)} boucle une séance, quand le duel est serré, et si ta séance traîne. Deux par jour maximum, jamais la nuit.</p><button class="btn full" data-ob="push">Activer les notifications</button><button class="btn ghost full" style="margin-top:8px" data-ob="later">Plus tard</button></div></div></div>`;document.body.appendChild(el);return}
+ if(ok>=3){obCss();const el=document.createElement('div');el.id='obp';el.setAttribute('role','dialog');el.innerHTML=`<div class="obw"><div class="obhd"><img src="nz-montre.webp" alt=""><div class="obb"><span class="nm">MAÎTRE NEZUMI</span><p>Dernière chose : active les notifications. Je te préviendrai ${APP==='gym'?'':'quand '+esc(OP_N)+' boucle une séance, '}quand le duel est serré, et si ta séance traîne. Deux par jour maximum, jamais la nuit.</p><button class="btn full" data-ob="push">Activer les notifications</button><button class="btn ghost full" style="margin-top:8px" data-ob="later">Plus tard</button></div></div></div>`;document.body.appendChild(el);return}
  }catch(e){}setTimeout(tick,1500)};setTimeout(tick,4000)})();
 
 /* ---------- écran d'accueil (première ouverture seulement) ---------- */
@@ -1603,7 +1611,7 @@ const CFG=({
  oli:{acc:'#2f7bff',sub:'Oli · Wolfpack',name:'Oli',opp:'Fré',to:'./oli.html',petal:'#e9eef8'},
  fre:{acc:'#ff3d9a',sub:'Fré · Glute Club',name:'Fré',opp:'Oli',to:'./',petal:'#ffc3dc'},
  dar:{acc:'#22a866',sub:'Darli · Gymonsters',name:'Darli',opp:'Oli',to:'./darli.html',petal:'#d6f2c2'},
- gym:{acc:'#f5c451',sub:'Gymonsters',name:'',opp:'',to:'./',petal:'#ffd6e6'}})[APP]||{};
+ gym:{acc:'#a68bff',sub:'Gymonsters',name:'',opp:'',to:'./gym.html',petal:'#ffd6e6'}})[APP]||{};
 ROOT.style.setProperty('--acc',CFG.acc);
 ROOT.querySelector('#'+'sub').textContent=CFG.sub;
 const MSG=APP==='gym'
@@ -1718,12 +1726,12 @@ async function lgLoad(force){if(typeof SB==='undefined'||!SB||!ME||LG.busy)retur
  try{const {data,error}=await SB.rpc('league');if(!error&&Array.isArray(data)){LG.rows=data;LG.at=Date.now();if(S.view==='duel')rerender()}}catch(e){}LG.busy=0}
 function lgMine(ws){try{const w=duelWeek(ws);return (w.f||w.m).t}catch(e){return 0}}
 function lgHTML(){
- if(!LG.rows){setTimeout(()=>lgLoad(),30);return ''}if(LG.rows.length<3)return '';
- const ws=wkStart(today()),lw=addD(ws,-7),me=VIEW?'':APP;
- const R=LG.rows.map(r=>({...r,pts:r.app===me?lgMine(ws):+((r.wk||{})[ws]||0),last:(r.wk||{})[lw]})).sort((a,b)=>b.pts-a.pts||a.name.localeCompare(b.name));
+ if(!LG.rows){setTimeout(()=>lgLoad(),30);return ''}const GRP=APP==='gym'?['gym']:['fre','oli','dar'];const rows0=LG.rows.filter(r=>GRP.includes(r.app));if(rows0.length<(APP==='gym'?2:3))return APP==='gym'?`<div class="card lgcard"><h2>Ligue Gymonsters</h2><p class="sm" style="margin:0">La ligue se remplit : dès qu’un autre testeur arrive, vous êtes classés ensemble chaque semaine.</p></div>`:'';
+ const ws=wkStart(today()),lw=addD(ws,-7),me=VIEW?'':APP;const isMe=r=>APP==='gym'?r.name===GN0:r.app===me;
+ const R=rows0.map(r=>({...r,pts:isMe(r)?lgMine(ws):+((r.wk||{})[ws]||0),last:(r.wk||{})[lw]})).sort((a,b)=>b.pts-a.pts||a.name.localeCompare(b.name));
  const md=['🥇','🥈','🥉'];
  const lastOk=R.every(r=>typeof r.last==='number'),lastW=lastOk?R.slice().sort((a,b)=>b.last-a.last)[0]:null;
- return `<div class="card lgcard"><h2>Ligue · semaine du ${fmtD(ws)}</h2>${R.map((r,i)=>`<div class="lgrow${r.app===me?' me':''}"><span class="lgm">${md[i]||i+1}</span><span class="lgi">${oppImg(r.app,r.lvl)}</span><span class="lgn"><b>${esc(r.name)}${r.app===me?' <small>(toi)</small>':''}</b><small>${esc(r.crea||'')}${r.status?' · '+esc(r.status):''}</small></span><b class="lgp">${r.pts}</b></div>`).join('')}
+ return `<div class="card lgcard"><h2>${APP==='gym'?'Ligue Gymonsters':'Ligue'} · semaine du ${fmtD(ws)}</h2>${R.map((r,i)=>`<div class="lgrow${isMe(r)?' me':''}"><span class="lgm">${md[i]||i+1}</span><span class="lgi">${r.app==='gym'&&typeof gRowImg==='function'?`<img src="${gRowImg(r.crea,r.lvl)}" alt="" style="width:100%;height:100%;object-fit:contain">`:oppImg(r.app,r.lvl)}</span><span class="lgn"><b>${esc(r.name)}${isMe(r)?' <small>(toi)</small>':''}</b><small>${esc(r.crea||'')}${r.status?' · '+esc(r.status):''}</small></span><b class="lgp">${r.pts}</b></div>`).join('')}
  ${lastW&&lastW.last>0?`<p class="xs mut" style="margin:10px 0 0">Semaine dernière : ${esc(lastW.name)} en tête avec ${lastW.last} pts.</p>`:''}
  <p class="xs mut" style="margin:6px 0 0">Mêmes points que le duel. Les scores des autres se mettent à jour quand ils ouvrent leur appli.</p></div>`}
 /* 2e duel d'Oli */
@@ -1836,7 +1844,7 @@ async function afterLogin(sess){ME=sess.user.id;
  let {data:m}=await SB.from('members').select('*');m=m||[];
  if(!m.some(x=>x.user_id===ME)){await SB.from('members').insert({user_id:ME,name:APP_WHO,app:APP});({data:m}=await SB.from('members').select('*'));m=m||[]}
  if(!m.some(x=>x.user_id===ME)){await SB.auth.signOut();loginView('Ce compte n’est pas relié à la ligue. Chacun crée son compte sur SA propre app.');return}
- const tg=m.find(x=>x.app===APP),mine=m.find(x=>x.user_id===ME);
+ const tg=m.find(x=>x.app===APP&&(APP!=='gym'||x.user_id===ME)),mine=m.find(x=>x.user_id===ME);
  if(!tg&&mine.app!==APP){/* connecté avec le compte de l'autre : on ne mélange jamais les données */
   try{await SB.auth.signOut({scope:'local'})}catch(e){}ME=null;
   loginView('Ce navigateur était connecté avec le compte '+(DEOF[mine.app]||'d’un autre joueur')+'. Crée ou connecte ici le compte '+APP_FOR+'.');return}
@@ -1865,7 +1873,7 @@ async function enablePush(silent){try{
  const {error}=await SB.from('state').upsert({owner:ME,key:'push',data:{subs:[sub.toJSON()],app:APP,at:Date.now()}},{onConflict:'owner,key'});if(error)throw error;
  if(!silent){toast('Notifications activées 🔔');rerender()}}catch(e){if(!silent)toast('Impossible d’activer les notifications ici.')}}
 function notifCard(){if(VIEW||!ME)return '';const s=pushSt(),who=OP_N;
- if(s==='default')return `<div class="card"><h2>🔔 Notifications</h2><p class="sm mut" style="margin:0 0 10px">Sois prévenu${APP==='fre'?'e':''} dès que ${who} termine une séance.</p><button class="btn full" data-act="push">Activer les notifications</button></div>`;
+ if(s==='default')return `<div class="card"><h2>🔔 Notifications</h2><p class="sm mut" style="margin:0 0 10px">${APP==='gym'?'Sois prévenu quand ta séance traîne, quand le duel est serré et pour tes quêtes du soir.':`Sois prévenu${APP==='fre'?'e':''} dès que ${who} termine une séance.`}</p><button class="btn full" data-act="push">Activer les notifications</button></div>`;
  if(s==='install')return `<div class="card"><h2>📲 Installe l’app</h2><p class="sm" style="margin:0">Pour l’avoir en icône et recevoir les notifications : dans Safari, touche <b>Partager</b> (le carré avec la flèche) → <b>Sur l’écran d’accueil</b> → <b>Ajouter</b>. Ensuite, ouvre l’app depuis l’icône et reconnecte-toi une fois.</p></div>`;
  if(s==='denied')return `<div class="card"><p class="sm mut" style="margin:0">Notifications bloquées. Pour les réactiver : Réglages de l’iPhone → Notifications → ${esc(APP_TITLE)}.</p></div>`;
  return ''}
