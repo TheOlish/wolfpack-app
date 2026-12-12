@@ -939,6 +939,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
   if(c&&!localStorage.getItem('gym_cfg')){localStorage.setItem('gym_cfg',JSON.stringify(c));location.reload();return}
   if(localStorage.getItem('gym_cfg')&&(!c||c.at!==GCFG.at)){put('state','gymcfg',GCFG);return}
   if(c)return}}catch(e){}if(n<200)setTimeout(go,1500)};setTimeout(go,2000)})();
+/* le pseudo du quiz devient le nom affiché dans la ligue */
+(()=>{let n=0;const go=async()=>{n++;try{if(ME&&SB&&!VIEW&&GCFG.name){const m=(window.MEMBERS||[]).find(x=>x.user_id===ME);if(m&&m.name!==GN0){await SB.from('members').update({name:GN0}).eq('user_id',ME);m.name=GN0}return}}catch(e){}if(n<200)setTimeout(go,1500)};setTimeout(go,2500)})();
 
 /* ---------- Gymonsters : quiz d'arrivée (avant la création du compte) ---------- */
 const GQZ=[
