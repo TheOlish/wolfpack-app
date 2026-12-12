@@ -1696,6 +1696,91 @@ function duel2HTML(){if(APP!=='oli'||VIEW||!OPP2_ON)return '';
 let O2T=0;function loadOpp2Soon(){if(Date.now()-O2T<60e3)return;O2T=Date.now();setTimeout(loadOpp2,20)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){LG.at=0;O2T=0}});
 
+/* ---------- activités en plus : séance libre, course, autre sport ----------
+   XP : 7 séances max par semaine (programme + activités) ; les séances du programme comptent toujours.
+   Duel : une activité de 30 min et plus compte comme une séance, sauf dans le duel Fré <-> Oli. */
+let ACTX=0;
+const ACT={t:'run',del:''};
+const ASP={boxe:['Boxe','🥊'],combat:['MMA / lutte','🤼'],foot:['Foot','⚽'],basket:['Basket','🏀'],natation:['Natation','🏊'],velo:['Vélo','🚴'],raquette:['Tennis / padel','🎾'],yoga:['Yoga / mobilité','🧘'],rando:['Randonnée','🥾'],danse:['Danse','💃'],escalade:['Escalade','🧗'],autre:['Autre sport','⭐']};
+{const _la=lapply;lapply=function(){_la();try{S.acts=(((lload().state||{}).acts||{}).list)||[]}catch(e){S.acts=[]}}}
+try{S.acts=(((lload().state||{}).acts||{}).list)||[]}catch(e){S.acts=[]}
+const ACTS=()=>Array.isArray(S.acts)?S.acts:[];
+const actName=x=>x.t==='run'?`Course${x.km?' '+fr(x.km)+' km':''}`:x.t==='muscu'?'Séance libre':(x.sp==='autre'&&x.spx?x.spx:(ASP[x.sp]||ASP.autre)[0]);
+const actIc=x=>x.t==='run'?'🏃':x.t==='muscu'?'🏋️':(ASP[x.sp]||ASP.autre)[1];
+const actCardio=x=>x.t==='run'||(x.t==='sport'&&(x.rpe|0)>=7);
+const actXP=x=>Math.round(40+Math.min(120,Math.max(0,x.min|0))+(x.t==='run'?80:0)+(x.t==='sport'&&(x.rpe|0)>=7?40:0)+(x.t==='muscu'&&(x.rpe|0)>=7?20:0));
+const actOrd=(a,b)=>(a.date+String(a.at||0).padStart(15,'0')).localeCompare(b.date+String(b.at||0).padStart(15,'0'));
+/* ids des activités qui rapportent de l'XP : on remplit jusqu'à 7 séances par semaine */
+function actCounted(){const n={};for(const l of doneLogs()){const w=wkStart(l.date);n[w]=(n[w]||0)+1}
+ const ok=new Set();for(const x of ACTS().slice().sort(actOrd)){const w=wkStart(x.date);if((n[w]||0)<7){n[w]=(n[w]||0)+1;ok.add(x.id)}}return ok}
+{const _xp=xpCalc;xpCalc=function(){const r=_xp();try{const ok=actCounted(),t=today();for(const x of ACTS())if(ok.has(x.id)){const v=actXP(x);r.all+=v;if(x.date===t)r.day+=v}}catch(e){}return r}}
+/* activités au format « séance » du duel (30 min et plus) */
+const actSess=()=>ACTS().filter(x=>(x.min|0)>=30).sort(actOrd).map(x=>({date:x.date,n:actName(x),cardio:actCardio(x),b:0,a:1}));
+const actMerge=(logs,act)=>(logs||[]).concat(act||[]).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+function mySessAll(){return APP==='oli'?actMerge(mySess(),actSess()):mySess()}
+if(APP==='oli'){
+ /* duel Fré : rien ne change. Les activités sont publiées à part (champ act), lues par Darli et les amis */
+ {const _ms=mySess;mySess=function(){const r=_ms();return ACTX?actMerge(r,actSess()):r}}
+ {const _dm=duelMine;duelMine=function(){const r=_dm();try{r.act=actSess()}catch(e){}return r}}
+ {const _d2=duel2HTML;duel2HTML=function(){ACTX=1;try{return _d2()}finally{ACTX=0}}}
+}else{
+ /* Gymonsters et Darli : les activités comptent comme des séances partout */
+ {const _ms=mySess;mySess=function(){return actMerge(_ms(),actSess())}}
+ {const _dm=duelMine;duelMine=function(){const r=_dm();try{r.rev=(r.rev||'')+'|a'+actSess().length}catch(e){}return r}}
+ {const _so=setOpp;setOpp=function(d,live){if(d&&Array.isArray(d.act))d={...d,logs:actMerge(d.logs,d.act)};return _so(d,live)}}
+}
+/* carte dans l'onglet Séance */
+function actCard(){const ws=wkStart(today()),we=addD(ws,6),A=ACTS().filter(x=>x.date>=ws&&x.date<=we).sort(actOrd).reverse(),ok=actCounted();
+ const run=d0=>ACTS().filter(x=>x.t==='run'&&x.date>=d0&&x.date<=we).reduce((a,x)=>a+(+x.km||0),0);const kw=run(ws),k4=run(addD(ws,-21));
+ const row=x=>{const pace=x.t==='run'&&x.km>0?(()=>{const s=Math.round(x.min*60/x.km);return ` · ${Math.floor(s/60)}’${String(s%60).padStart(2,'0')}/km`})():'';
+  return `<div class="actrow"><span class="ai">${actIc(x)}</span><span class="an"><b>${esc(actName(x))}</b><small>${fmtD(x.date)} · ${x.min} min${pace}${x.note?' · '+esc(x.note):''}${(x.min|0)<30?' · hors duel (moins de 30 min)':''}</small></span><span class="ax">${ok.has(x.id)?'+'+actXP(x)+' XP':'<span title="7 séances déjà comptées cette semaine">0 XP</span>'}</span><button class="adel" data-act="actdel" data-id="${x.id}" aria-label="Supprimer">${ACT.del===x.id?'Sûr ?':'✕'}</button></div>`};
+ return `<div class="card actcard"><h2>Activités en plus</h2><p class="sm mut" style="margin:0 0 10px">Course, sport, séance hors programme : tout rapporte de l’XP, jusqu’à 7 séances par semaine${APP==='oli'?'. Pas compté dans le duel avec Fré':''}.</p>
+ ${A.length?A.map(row).join(''):''}${kw||k4?`<p class="xs mut" style="margin:8px 0 0">🏃 Course : ${fr(Math.round(kw*10)/10)} km cette semaine · ${fr(Math.round(k4*10)/10)} km sur 4 semaines</p>`:''}
+ <button class="btn full" data-act="actnew" style="margin-top:12px">+ Ajouter une activité</button></div>`}
+{const _vp=vPlan;vPlan=function(){const h=_vp();try{if(VIEW)return h;return h.replace(/<\/div>\s*$/,actCard()+'</div>')}catch(e){return h}}}
+/* formulaire */
+function actForm(){const t=ACT.t,days=[0,1,2,3,4,5,6].map(i=>addD(today(),-i));
+ const seg=[['run','🏃 Course'],['sport','⚽ Sport'],['muscu','🏋️ Séance libre']].map(([k,l])=>`<button data-at="${k}" class="${t===k?'on':''}">${l}</button>`).join('');
+ return `<div class="actbox" role="dialog" aria-label="Ajouter une activité"><h2>Ajouter une activité</h2><div class="actseg">${seg}</div>
+ ${t==='sport'?`<label>Sport</label><select id="acsp">${Object.entries(ASP).map(([k,[n,i]])=>`<option value="${k}">${i} ${n}</option>`).join('')}</select><input id="acspx" maxlength="30" placeholder="Lequel ?" style="display:none">`:''}
+ <label>Quand</label><select id="acday">${days.map((d,i)=>`<option value="${d}">${i===0?'Aujourd’hui':i===1?'Hier':fmtD(d)}</option>`).join('')}</select>
+ <div class="acgrid"><div><label>Durée (min)</label><input id="acmin" inputmode="numeric" placeholder="${t==='run'?'45':'60'}"></div>${t==='run'?`<div><label>Distance (km)</label><input id="ackm" inputmode="decimal" placeholder="8"></div>`:''}</div>
+ ${t!=='run'?`<label>Intensité ressentie : <b id="acrv">6</b>/10</label><input type="range" id="acrpe" min="1" max="10" value="6">`:''}
+ <label>Note (facultatif)</label><input id="acnote" maxlength="80" placeholder="${t==='run'?'Ex : footing tranquille':t==='sport'?'Ex : sparring 5 rounds':'Ex : bras + abdos'}">
+ <p id="acerr" class="sm" style="color:var(--red2);margin:8px 0 0;min-height:1em"></p>
+ <div class="actbtns"><button class="btn ghost" data-act="actx">Annuler</button><button class="btn" data-act="actsave">Enregistrer</button></div></div>`}
+function actOpen(){let m=$('#actm');if(!m){m=document.createElement('div');m.id='actm';document.body.appendChild(m)}m.innerHTML=actForm();m.classList.add('on')}
+const actClose=()=>{const m=$('#actm');if(m)m.remove()};
+async function actSave(){const v=id=>{const e=$('#'+id);return e?e.value.trim():''},err=t=>{const e=$('#acerr');if(e)e.textContent=t};
+ const min=Math.round(num(v('acmin').replace(',','.')));if(!(min>=5&&min<=300))return err('Indique une durée entre 5 et 300 minutes.');
+ const x={id:'a'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36),t:ACT.t,date:v('acday')||today(),min,at:Date.now()};
+ if(x.t==='run'){const km=num(v('ackm').replace(',','.'));if(!(km>=0.5&&km<=100))return err('Indique la distance en km.');x.km=Math.round(km*100)/100}
+ else x.rpe=Math.max(1,Math.min(10,+v('acrpe')||6));
+ if(x.t==='sport'){x.sp=v('acsp')||'autre';if(x.sp==='autre'&&v('acspx'))x.spx=v('acspx').slice(0,30)}
+ if(v('acnote'))x.note=v('acnote').slice(0,80);
+ const list=ACTS().concat([x]).sort(actOrd).slice(-400);S.acts=list;await put('state','acts',{list});
+ actClose();const ok=actCounted().has(x.id);toast(ok?`${actName(x)} ajoutée : +${actXP(x)} XP`:`${actName(x)} ajoutée. 7 séances déjà comptées cette semaine : pas d’XP en plus.`,4000);rerender()}
+document.addEventListener('click',async e=>{if(VIEW)return;const at=e.target.closest('#actm [data-at]');if(at){e.preventDefault();ACT.t=at.dataset.at;actOpen();return}
+ const b=e.target.closest('[data-act^=act]');if(!b)return;const a=b.dataset.act;if(!['actnew','actx','actsave','actdel'].includes(a))return;e.preventDefault();e.stopPropagation();
+ if(a==='actnew')actOpen();else if(a==='actx')actClose();else if(a==='actsave')await actSave();
+ else if(a==='actdel'){const id=b.dataset.id;if(ACT.del!==id){ACT.del=id;rerender();setTimeout(()=>{if(ACT.del===id){ACT.del='';if(S.view==='plan')rerender()}},4000);return}
+  ACT.del='';const list=ACTS().filter(x=>x.id!==id);S.acts=list;await put('state','acts',{list});toast('Activité supprimée');rerender()}},true);
+document.addEventListener('input',e=>{if(e.target.id==='acrpe'){const o=$('#acrv');if(o)o.textContent=e.target.value}});
+document.addEventListener('change',e=>{if(e.target.id==='acsp'){const x=$('#acspx');if(x)x.style.display=e.target.value==='autre'?'block':'none'}});
+document.addEventListener('click',e=>{const m=$('#actm');if(m&&e.target===m)actClose()});
+(()=>{const st=document.createElement('style');st.textContent=`
+.actrow{display:grid;grid-template-columns:34px 1fr auto 30px;align-items:center;gap:8px;padding:9px 0}.actrow+.actrow{border-top:1px solid var(--line)}
+.actrow .ai{font-size:24px;text-align:center}.actrow .an b{display:block;font-size:15px}.actrow .an small{display:block;font-size:12px;color:var(--mut)}.actrow .ax{font-weight:800;font-size:13px;color:var(--gold2,#f5c451);white-space:nowrap}
+.adel{appearance:none;border:0;background:transparent;color:var(--mut);font:700 13px Inter;padding:6px 0;white-space:nowrap}
+#actm{position:fixed;inset:0;z-index:98000;background:rgba(0,0,0,.72);display:flex;align-items:flex-end;justify-content:center}
+.actbox{width:100%;max-width:520px;max-height:92vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.actbox h2{margin:0 0 12px}.actbox label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+.actbox input,.actbox select{width:100%;box-sizing:border-box;min-height:48px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:600 16px Inter;padding:0 12px}
+.actbox input[type=range]{padding:0;min-height:32px;accent-color:var(--acc)}.actbox #acspx{margin-top:8px}
+.actseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.actseg button{appearance:none;min-height:46px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:700 14px Inter}
+.actseg button.on{background:var(--acc);border-color:var(--acc);color:#fff}.acgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.acgrid>div:only-child{grid-column:1/-1}
+.actbtns{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:16px}`;document.head.appendChild(st)})();
+
 /* ---------- duels entre amis : code d'invitation (Gymonsters + Oli). Ne touche pas au duel principal. ---------- */
 {
 const FR={code:null,list:null,data:{},at:0,busy:0,subs:{},msg:'',inv:'',quit:'',auto:0};
@@ -1718,8 +1803,8 @@ async function frLoad(force){if(VIEW||typeof SB==='undefined'||!SB||!ME||FR.busy
 function frPts(sess,chk,quests,ws,other,tgt,ch){const r=duelPts(sess||[],chk||[],quests||{},ws,other||[]);const k=Math.max(1,Math.min(4,(tgt|0)||4));
  if(k<4){const we=addD(ws,6),ss=(sess||[]).filter(x=>x.date>=ws&&x.date<=we).slice(0,k);r.t-=r.s+r.c;r.s=Math.round(ss.length*400/k);r.c=Math.round(Math.min(k,ss.filter(x=>x.cardio).length)*200/k);r.t+=r.s+r.c}
  r.ch=30*Math.min(2,(+((ch||{})[ws]))||0);r.t+=r.ch;return r}
-function frWeek(f,ws){const d=FR.data[f.uid]||{},ms=mySess();let mc={};try{mc=chWeeksDone()}catch(e){}
- return {m:frPts(ms,S.checkins,myQ(),ws,(d.logs||[]).map(x=>x.date),FTGT(),mc),o:frPts(d.logs,d.chk,d.quests,ws,ms.map(x=>x.date),d.tgt||4,d.ch)}}
+function frWeek(f,ws){const d=FR.data[f.uid]||{},ms=typeof mySessAll==='function'?mySessAll():mySess(),ol=typeof actMerge==='function'?actMerge(d.logs,d.act):d.logs;let mc={};try{mc=chWeeksDone()}catch(e){}
+ return {m:frPts(ms,S.checkins,myQ(),ws,(ol||[]).map(x=>x.date),FTGT(),mc),o:frPts(ol,d.chk,d.quests,ws,ms.map(x=>x.date),d.tgt||4,d.ch)}}
 const frImg=(f,d)=>{const l=Math.max(0,Math.min(4,(d&&d.lvl)|0)),a=f.app==='gym'?(d&&d.anim):FANIM[f.app];return `<img src="${a?'creatures/'+a+l+'.png':'oeuf.png'}" onerror="this.onerror=null;this.src='oeuf.png'" alt="" style="width:100%;height:100%;object-fit:contain">`};
 function frCard(f){const n=f.name||'Ton ami',d=FR.data[f.uid];
  const quit=`<button class="btn ghost frq" data-act="frquit" data-u="${f.uid}">${FR.quit===f.uid?'Sûr ? Touche encore pour quitter':'Quitter ce duel'}</button>`;
