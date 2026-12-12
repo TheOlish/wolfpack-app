@@ -256,7 +256,7 @@ function gymProg(cfg){
   P[key]={n:`Séance ${String.fromCharCode(65+d)} — ${G.n}`,s:names.join(', ')+(ex.some(e=>/^CO/.test(e.id))?' + gainage':''),min:cfg.dur,fin:'f'+key,ex}}
  return {P,FIN,G}}
 
-const GLINE={paresseux:['Flemmi','Lambinou','Griffelent','Kaïzen','Mékazen'],gorille:['Bananou','Poingo','Mékagor','Titanback','Kongros'],panthere:['Nuitine','Félyx','Néonyx','Lamenoire','Nyxaros'],lapin:['Pompon','Sprinty','Lapitek','Cyblapin','Lapocalypse']};
+const GLINE={paresseux:['Flemmi','Lambinou','Griffelent','Kaïzen','Mékazen'],gorille:['Bananou','Poingo','Mékagor','Titanback','Kongros'],panthere:['Nuitine','Félyx','Néonyx','Lamenoire','Nyxaros'],lapin:['Pompon','Sprinty','Lapitek','Cyblapin','Lapocalypse'],taureau:['Taurette','Mécataure','Cybotaure','Minotaure','Super Minotaure'],loup:['Louvi','Ombrelou','Voltacroc','Spectrocroc','Fenrir']};
 const GANIN={paresseux:'paresseux',gorille:'gorille',panthere:'panthère',loup:'loup',taureau:'taureau',aigle:'aigle',requin:'requin',lapin:'lapin'};
 const GCFG=gymCfg(),GN0=(GCFG.name||'').trim()||'Toi',GPR=gymProg(GCFG);
 const gLine=a=>GLINE[a]||['Bébé '+GANIN[a],'Jeune '+GANIN[a],GANIN[a][0].toUpperCase()+GANIN[a].slice(1)+' cyber',GANIN[a][0].toUpperCase()+GANIN[a].slice(1)+' cyborg','Titan '+GANIN[a]];
