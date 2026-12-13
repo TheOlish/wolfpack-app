@@ -63,7 +63,7 @@ async def main():
     print('   cadeau encore en attente ?',await q.evaluate("!!document.querySelector('.szgift')"),'| duel identique:',d0==await duel(q))
     await home(q);await q.click('[data-dj=open]');await q.wait_for_timeout(900)
     print('   bouton collection:',await q.evaluate("(n=>n&&n.innerText)(document.querySelector('.szcb'))"))
-    await q.click('.szcb');await q.wait_for_timeout(500);await q.click('[data-sz=eq][data-i=a_or]');await q.wait_for_timeout(500)
+    await q.click('.szcb');await q.wait_for_timeout(500)
     await q.screenshot(path='sz_coll.png')
     await q.click('#szc .rgx');await q.click('#dojo [data-dj=close]');await q.wait_for_timeout(300);await home(q);await q.wait_for_timeout(500)
     print('   halo:',await q.evaluate("[...document.querySelectorAll('.szhalo')].map(n=>{const r=n.getBoundingClientRect(),c=getComputedStyle(n);return [Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height),c.opacity,c.zIndex,getComputedStyle(n.parentNode).position].join(' ')}).join(' / ')"));print('   aura sur la créature:',await q.evaluate("[...document.querySelectorAll('.szau')].map(n=>n.className+' '+n.style.getPropertyValue('--au')).join(',')"),'| err',e[:2])
