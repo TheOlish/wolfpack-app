@@ -80,7 +80,7 @@ function szIco(id,sz){const it=SZI[id]||{},s=sz||46,u='sz'+id;
  if(id==='b_joker')return `<svg class="szi" width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="6" width="24" height="36" rx="4" fill="#fff" stroke="#1b1410" stroke-width="2.5" transform="rotate(-8 24 24)"/><path d="M24 16l2.6 5.4 5.9.8-4.3 4.1 1 5.9L24 29.4l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="#8e5cff"/></svg>`;
  return `<svg class="szi" width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#e53935" stroke="#1b1410" stroke-width="2.5"/><circle cx="24" cy="24" r="12" fill="#fff"/><circle cx="24" cy="24" r="5" fill="#e53935"/></svg>`}
 /* aura portée par la créature */
-const SZAK=()=>LK+'_aura';
+const SZAK=()=>LK+'_aura2';
 const szAura=()=>{try{const a=localStorage.getItem(SZAK());if(a===null){const g=szGot().filter(x=>SZI[x.id].k==='aura');return g.length?g[g.length-1].id:''}return a&&SZI[a]&&szOwned().has(a)?a:''}catch(e){return ''}};
 const szWear=id=>{try{if(id&&SZI[id]&&SZI[id].k==='aura')localStorage.setItem(SZAK(),id)}catch(e){}};
 function szPaintAura(){const a=szAura();document.querySelectorAll('.szhalo').forEach(n=>n.remove());
@@ -90,6 +90,16 @@ function szPaintAura(){const a=szAura();document.querySelectorAll('.szhalo').for
  if(n.classList.contains('djspr')){Object.assign(h.style,{left:n.offsetLeft+'px',top:n.offsetTop+'px',width:n.offsetWidth+'px',height:n.offsetHeight+'px'})}
  n.parentNode.insertBefore(h,n)})}
 const szSyncCols=()=>{const own=szOwned();for(const id of SZK('col'))if(own.has(id)&&!DJC.some(x=>x[0]===SZI[id].c))DJC.splice(DJC.length-1,0,[SZI[id].c,SZI[id].n.replace('Dojo ','')])};
+/* l'aura dans le duel : publiée dans la ligne duel (sans toucher à rev), affichée des deux côtés */
+const SZ_OA={};
+{const _d=duelMine;duelMine=function(){const r=_d.apply(this,arguments);try{const a=szAura();if(a)r.aura=a}catch(e){}return r}}
+{const _s=setOpp;setOpp=function(d){try{SZ_OA[(OTHER&&OTHER.app)||'main']=d&&d.aura||''}catch(e){}return _s.apply(this,arguments)}}
+if(typeof setOpp2==='function'){const _s2=setOpp2;setOpp2=function(d){try{SZ_OA.dar=d&&d.aura||''}catch(e){}return _s2.apply(this,arguments)}}
+function szPaintVs(){document.querySelectorAll('.vs canvas,.vs img').forEach(n=>{let a='';
+ if(n.hasAttribute('data-sza'))a=n.getAttribute('data-sza');
+ else{const m=n.tagName==='IMG'&&(n.getAttribute('src')||'').match(/(?:^|\/)(fre|oli|dar)\d\.png$/);a=m&&m[1]!==APP?SZ_OA[m[1]]||'':szAura()}
+ n.classList.toggle('szau',!!(a&&SZI[a]&&SZI[a].k==='aura'));if(a&&SZI[a])n.style.setProperty('--au',SZI[a].c)})}
+{const _pa=paintAll;paintAll=function(){const r=_pa.apply(this,arguments);try{szPaintVs()}catch(e){}return r}}
 {const _p=dojoPaint;dojoPaint=function(){const r=_p.apply(this,arguments);try{szPaintAura()}catch(e){}return r}}
 {const _o=dojoOpen;dojoOpen=function(){try{szSyncCols()}catch(e){}const r=_o.apply(this,arguments);try{szPaintAura();const b=document.querySelector('#dojo .djbot');if(b&&!VIEW&&!b.querySelector('.szcb')){const n=szOwned(),k=SZ_COLL.filter(i=>n.has(i)).length;b.insertAdjacentHTML('beforeend',`<button class="szcb" data-sz="coll">🎒 Ma collection · ${k}/${SZ_COLL.length}</button>`)}}catch(e){}return r}}
 /* ouverture du coffre (remplace le tirage au hasard simple) */
@@ -158,7 +168,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!
  if(a==='gift')szOpenGift(b);
  else if(a==='coll'){const m=document.getElementById('rgm');if(m)m.remove();szColl()}
  else if(a==='cclose'){const el=document.getElementById('szc');if(el)el.remove()}
- else if(a==='eq'){try{localStorage.setItem(SZAK(),szAura()===i?'':i)}catch(x){}szColl();szPaintAura();szSay(szAura()?`${SZI[i].n} équipée.`:'Aura retirée.')}
+ else if(a==='eq'){try{localStorage.setItem(SZAK(),szAura()===i?'':i)}catch(x){}szColl();szPaintAura();try{szPaintVs();if(typeof pubDuel==='function')pubDuel()}catch(x){}szSay(szAura()?`${SZI[i].n} équipée.`:'Aura retirée.')}
  else if(a==='dc'){try{localStorage.setItem(DJK(),SZI[i].c)}catch(x){}szColl();djRepaint();szSay(`${SZI[i].n} appliqué.`)}
  else if(a==='info'||a==='lock')szSay(a==='lock'?'À découvrir dans le coffre du jour.':`${SZI[i].n} : ${SZI[i].d}`,3200);
  else if(a==='send'){const m=document.getElementById('rgm');if(m)m.remove();szSend()}
@@ -187,6 +197,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!
 .szcl.lock span{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.06);color:var(--mut);font-weight:900;font-size:18px}.szcl.lock em{color:var(--mut)}
 .szhow{margin-top:6px!important;font-size:12px!important;color:#f5c451!important;font-weight:700}.btn.szsee{width:auto;padding:8px 14px;flex:none}
 .szinfo{min-height:18px;margin:8px 0 0;font-size:13px;font-weight:700;color:#f5c451}.szinfo.flash{animation:szin .35s both}
+.vs .szau{filter:drop-shadow(0 0 5px var(--au)) drop-shadow(0 0 12px var(--au));animation:szvs 2.6s ease-in-out infinite}@keyframes szvs{50%{filter:drop-shadow(0 0 8px var(--au)) drop-shadow(0 0 18px var(--au))}}
 .szhalo{position:absolute;pointer-events:none;z-index:0;left:50%;bottom:-6%;width:min(120%,240px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--au) 85%,#fff) 0%,var(--au) 35%,transparent 100%);opacity:.6;animation:szhalo 2.6s ease-in-out infinite}
 #dojo .szhalo{transform:none;bottom:auto;aspect-ratio:auto}.szhalo.leg{opacity:.75}
 @keyframes szhalo{50%{opacity:1;transform:translateX(-50%) scale(1.06)}}#dojo .szhalo{animation-name:szhalo2}@keyframes szhalo2{50%{opacity:1}}
