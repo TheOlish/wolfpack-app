@@ -1,6 +1,7 @@
 import asyncio,json,copy
 # Écran de fin de duel, bilan V/D et trophée de duel dans le dojo.
 src=open('tsz.py').read();exec(src[:src.index('\nasync def main():\n  async with')])
+CLEAN=CLEAN.replace(',#vr','')  # ici on veut voir l'écran de victoire
 def mk(owner,date,i):
   l=copy.deepcopy([r for r in BASE['logs'] if r['owner']==FRE][-1]);l['owner']=owner;l['id']=l['data']['id']=f'v{owner[-3:]}{i}';l['data']['date']=date;l['data']['doneAt']=date+'T18:00:00Z';return l
 async def seed(b):
