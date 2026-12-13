@@ -1798,6 +1798,32 @@ if(APP==='oli'||APP==='fre'){try{const ACT_RUN_FROM='2026-12-14',c=(typeof CHDEF
   c.val=d=>{if(!on())return old(d);const ws=wkStart(today()),we=addD(ws,6),km=ACTS().filter(x=>x.t==='run'&&x.date>=ws&&x.date<=we).reduce((a,x)=>a+(+x.km||0),0);return Math.round((old({...(d||{}),runx:0})+km)*10)/10};
   Object.defineProperty(c,'runx',{configurable:true,get:()=>on()?0:1});
   Object.defineProperty(c,'how',{configurable:true,get:()=>on()?'Tapis et course en séance comptent tout seuls, et tes sorties ajoutées en activité (onglet Séance) aussi.':how});}}catch(e){}}
+/* Progrès : minutes d'activité par semaine (séances du programme + activités) */
+const actLogMin=l=>{const st=l.tf||l.t0;let m=l.doneAt&&st?Math.round((new Date(l.doneAt)-st)/6e4):0;if(!(m>=10&&m<=240))m=(P[l.day]&&P[l.day].min)||60;return m};
+{const _vw=vzWeekly;vzWeekly=function(ty){if(ty!=='mins')return _vw(ty);
+ return vzWeeks().map(ws=>({d:ws,v:doneLogs().filter(l=>vzInW(l.date,ws)).reduce((a,l)=>a+actLogMin(l),0)+ACTS().filter(x=>vzInW(x.date,ws)).reduce((a,x)=>a+(x.min|0),0)}))}}
+{const _vc=vzCard;vzCard=function(c){if(c.ty!=='mins')return _vc(c);let h=_vc(c);try{const id=VZN;if(VZD[id])VZD[id].tip=x=>`<b>Semaine du ${vzDay(x.d)}</b><br>${vzF(x.v)} min`}catch(e){}
+ return h.replace(/(\d)\s+séances?/g,'$1 min').replace(/(moyenne [\d,]+) sur/,'$1 min sur')}}
+try{if(!VZPROG.c.some(c=>c.ty==='mins')){const i=VZPROG.c.findIndex(c=>c.ty==='sess');VZPROG.c.splice(i<0?VZPROG.c.length:i+1,0,{t:'Minutes d’activité par semaine',ty:'mins'})}}catch(e){}
+/* records de course (activités « Course ») */
+const actPace=s=>`${Math.floor(s/60)}’${String(Math.round(s%60)).padStart(2,'0')}/km`;
+function actRecs(list){const R=(list||ACTS()).filter(x=>x.t==='run'&&+x.km>0&&(x.min|0)>0);if(!R.length)return null;
+ const best=d=>{const c=R.filter(x=>+x.km>=d);if(!c.length)return null;return c.reduce((a,x)=>x.min*60/x.km<a.min*60/a.km?x:a)};
+ const wk={};for(const x of R){const w=wkStart(x.date);wk[w]=(wk[w]||0)+(+x.km)}const bw=Object.entries(wk).sort((a,b)=>b[1]-a[1])[0];
+ return {long:R.reduce((a,x)=>+x.km>+a.km?x:a),p5:best(5),p10:best(10),p21:best(21.1),week:bw?{w:bw[0],km:Math.round(bw[1]*10)/10}:null,tot:Math.round(R.reduce((a,x)=>a+(+x.km),0)*10)/10,n:R.length}}
+function actRecCard(){const r=actRecs();if(!r)return '';const row=(ic,t,v,s)=>`<div class="arec"><span>${ic}</span><div><small>${t}</small><b>${v}</b>${s?`<em>${s}</em>`:''}</div></div>`;
+ const pr=(x,d)=>x?row('⚡',`Meilleure allure sur ${d}`,actPace(x.min*60/x.km),`${fr(x.km)} km en ${x.min} min · ${fmtD(x.date)}`):row('⚡',`Meilleure allure sur ${d}`,'—',`Cours au moins ${d} pour l’établir`);
+ return `<div class="card arecs"><h2>🏃 Tes records de course</h2>
+ ${row('📏','Plus longue sortie',fr(r.long.km)+' km',`${r.long.min} min · ${fmtD(r.long.date)}`)}${pr(r.p5,'5 km')}${pr(r.p10,'10 km')}${r.p21?pr(r.p21,'semi-marathon'):''}
+ ${r.week?row('📅','Plus grosse semaine',fr(r.week.km)+' km','semaine du '+fmtD(r.week.w)):''}
+ <p class="xs mut" style="margin:10px 0 0">${r.n} sortie${r.n>1?'s':''} enregistrée${r.n>1?'s':''} · ${fr(r.tot)} km au total</p></div>`}
+{const _vh2=vzHTML;vzHTML=function(){let h=_vh2();try{const rc=actRecCard();if(rc){const k=h.indexOf('<div class="card accard">');h=k>0?h.slice(0,k)+rc+h.slice(k):h+rc}}catch(e){}return h}}
+/* nouveau record : message à l'enregistrement d'une course */
+{const _sv=actSave;actSave=async function(){const before=actRecs();const ids0=new Set(ACTS().map(y=>y.id));await _sv();try{const x=ACTS().find(y=>!ids0.has(y.id));if(!x)return;const a=actRecs();if(!a||!x||x.t!=='run')return;
+ const msgs=[];if(!before||+a.long.km>+before.long.km)msgs.push(`plus longue sortie (${fr(a.long.km)} km)`);
+ for(const [k,d] of [['p5','5 km'],['p10','10 km'],['p21','semi']])if(a[k]&&(!before||!before[k]||a[k].id!==before[k].id)&&a[k].id===x.id)msgs.push(`meilleure allure sur ${d} (${actPace(a[k].min*60/a[k].km)})`);
+ if(before&&msgs.length)setTimeout(()=>toast('🏆 Nouveau record : '+msgs.join(', ')+' !',5000),900)}catch(e){}}}
+(()=>{const st=document.createElement('style');st.textContent=`.arec{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:center;padding:8px 0}.arec+.arec{border-top:1px solid var(--line)}.arec>span{font-size:20px;text-align:center}.arec small{display:block;font-size:12px;color:var(--mut)}.arec b{display:block;font-size:19px}.arec em{display:block;font-style:normal;font-size:12px;color:var(--mut)}`;document.head.appendChild(st)})();
 
 /* ---------- duels entre amis : code d'invitation (Gymonsters + Oli). Ne touche pas au duel principal. ---------- */
 {
@@ -1984,7 +2010,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fiche],[da
 /* ---------- compte : mot de passe oublié (toutes les applis) + mon compte / suppression (Gymonsters) ---------- */
 const AC_RECOV=/type=recovery/.test(location.hash+location.search);
 let AC_EMAIL='';
-{const _lv=loginView;loginView=function(msg){_lv(msg);try{const b=document.querySelector('#evo [data-act=lgup]');if(b&&!document.querySelector('#evo [data-act=lgforgot]'))b.insertAdjacentHTML('afterend','<button class="btn ghost full" style="margin-top:8px;min-height:40px;font-size:14px;opacity:.85" data-act="lgforgot">Mot de passe oublié ?</button>')}catch(e){}}}
+{const _lv=loginView;loginView=function(msg){_lv(msg);try{const b=document.querySelector('#evo [data-act=lgup]');if(b&&!document.querySelector('#evo [data-act=lgforgot]'))b.insertAdjacentHTML('afterend','<button class="btn ghost full" style="margin-top:8px;min-height:40px;font-size:14px;opacity:.85" data-act="lgforgot">Mot de passe oublié ?</button><p class="xs mut" style="margin:10px 0 0;text-align:center">En créant un compte, tu acceptes la <a href="legal.html#confidentialite" style="color:inherit">politique de confidentialité</a>.</p>')}catch(e){}}}
 async function acForgot(){const ei=$('#lg_e'),m=$('#lg_m'),e=ei?ei.value.trim():'';
  if(!e){m.textContent='Écris d’abord ton email au-dessus, puis touche « Mot de passe oublié ? ».';if(ei)ei.focus();return}
  m.textContent='Un instant…';
@@ -2010,6 +2036,7 @@ const AC={del:0,msg:''};
 function acCard(){if(VIEW||!ME)return '';
  return `<div class="card accard"><h2>Mon compte</h2>${AC_EMAIL?`<p class="sm mut" style="margin:0 0 10px">Connecté avec ${esc(AC_EMAIL)}</p>`:''}
  <button class="btn ghost full" data-act="logout">Me déconnecter</button>
+ <p class="xs mut" style="margin:10px 0 0;text-align:center"><a href="legal.html" style="color:inherit">Mentions légales et confidentialité</a></p>
  ${AC.del?`<div style="margin-top:12px;padding:12px;border:1px solid var(--red2);border-radius:12px"><p class="sm" style="margin:0 0 8px"><b>Tout sera effacé</b> : séances, activités, créature, duels et place dans la ligue. C’est définitif.</p><p class="sm" style="margin:0 0 8px">Écris <b>SUPPRIMER</b> pour confirmer.</p><input id="acdel" autocomplete="off" autocapitalize="characters" style="width:100%;margin-bottom:8px"><button class="btn full" data-act="acdelok" style="background:var(--red2)">Supprimer définitivement</button><button class="btn ghost full" data-act="acdelno" style="margin-top:8px">Annuler</button>${AC.msg?`<p class="sm" style="margin:8px 0 0">${esc(AC.msg)}</p>`:''}</div>`:`<button class="btn ghost full" data-act="acdel" style="margin-top:8px;color:var(--red2)">Supprimer mon compte</button>`}</div>`}
 if(APP==='gym'){const _vz=vzHTML;vzHTML=function(){return _vz()+acCard()}}
 async function acDelete(){const v=($('#acdel')||{}).value||'';if(v.trim().toUpperCase()!=='SUPPRIMER'){AC.msg='Écris SUPPRIMER en majuscules pour confirmer.';rerender();return}
