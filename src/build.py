@@ -1,0 +1,68 @@
+import re,sys
+from gym_build import gym_src as GSRC,gym_extra as GEX
+from darli_build import darli_src as DSRC,dar_extra as DEX
+from build_extra import duel_ch as DCH,oli_course as OCR,fre_ladder as FLD,no_timer as NTM,cardio_speed as CSP,fre_uni as FUN,oli_stats as STX,fre_j2 as J2X,fre as FX,oli as OX,xp as XX,quests_fre as QF,quests_oli as QO
+SUPA='<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>\n'
+shim=open('shim.js').read()
+LOGOUT=' · <button data-act="logout" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;padding:0;cursor:pointer">Se déconnecter</button>'
+def common(s,extra,ver,app):
+    t={'fre':'Glute Club','oli':'Wolfpack','dar':'Gymonsters','gym':'Gymonsters'}[app]
+    head=f'<link rel="manifest" href="manifest-{app}.json">\n<link rel="apple-touch-icon" href="{app}-180.png">\n<link rel="icon" href="{app}-192.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="{t}">\n'
+    s=s.replace('<meta name="viewport"',head+'<meta name="viewport"',1)
+    a="$('#nav').innerHTML=navH();paintAll();"
+    assert a in s
+    s=s.replace(a,a+"if(window.addNotif)addNotif();",1)
+    s=s.replace("const LK=","let LK=",1)
+    # put/del
+    a=s.index("async function put(col,id,data){");b=s.index("const putSt=")
+    s=s[:a]+s[b:]
+    # boot
+    a=s.index("/* ---------- démarrage ---------- */");b=s.index("})();",a)+5
+    s=s[:a]+extra+"\n"+open('names.js').read()+"\n"+open('arcade.js').read()+"\n"+open('xmas.js').read()+"\n"+open('dojo.js').read()+"\n"+open('nezumi.js').read()+"\n"+open('remind.js').read()+"\n"+open('chal.js').read()+"\n"+open('charts.js').read()+"\n"+open('reorg.js').read()+"\n"+open('onboard.js').read()+"\n"+open('accueil.js').read()+"\n"+open('league.js').read()+"\n"+(open('acts.js').read()+"\n" if app in ('oli','gym','dar','fre') else '')+(open('friends.js').read()+"\n" if app in ('oli','gym') else '')+open('fiches.js').read()+"\n"+open('account.js').read()+"\n"+shim+s[b:]
+    s=re.sub(r"const VERSION='[^']*'","const VERSION='%s'"%ver,s,1)
+    s=s.replace('Version ${VERSION}</p>','Version ${VERSION}'+LOGOUT+'</p>')
+    i=s.index('<script>');s=s[:i]+SUPA+s[i:]
+    s=XX(s)
+    return s
+# ---- Fré
+f=open('glute/index.html').read()
+f=re.sub(r"const BASE_LOGS=\[.*?\];\n","const BASE_LOGS=[];\n",f,1,flags=re.S)
+f=re.sub(r"const BASE_CHK=\[.*?\];\n","const BASE_CHK=[];\n",f,1,flags=re.S)
+f=f.replace("const OPP_REV='2026-12-06a';","let OPP_REV='';")
+f=f.replace("logs:[{date:'2026-12-06',n:'Push — Force',cardio:false}],chk:[]","logs:[],chk:[]")
+f=f.replace("function patchLocal(){}\n","")
+f=f.replace('<div class="vs" style="margin:0 auto">${WOLF}</div>','<div class="vs" style="margin:0 auto">${oppImg(\'oli\',OPP.lvl)}</div>')
+assert 'WOLF}' not in f
+f=f.replace('<li><b>Cardio</b> mieux noté','<li><b>Duel en direct</b> contre Oli : quand l’un finit sa séance, l’autre le voit tout de suite. Active les notifications pour être prévenue.</li>\n <li><b>Cardio</b> mieux noté',1)
+f=(NTM(FLD(FUN(CSP(J2X(QF(FX(f))))))))
+f=common(f,open('fre_extra.js').read(),'6.2','fre')
+assert 'BASE_LOGS=[];' in f and "let OPP_REV=''" in f
+open('site/index.html','w').write(f)
+# ---- Oli
+o=open('oli_src.html').read()
+o=o.replace("t.push(['suivi','Ma semaine']);","t.push(['duel','Duel']);t.push(['suivi','Ma semaine']);",1)
+o=o.replace("$('#app').innerHTML=S.view==='sess'?","$('#app').innerHTML=S.view==='duel'?vDuel():S.view==='sess'?",1)
+o=o.replace("#evo.on{display:flex}","#evo.on{display:flex}.vs{width:96px;height:96px;margin:0 auto}.vs svg{width:100%;height:100%}",1)
+o=o.replace("$('#app').innerHTML=S.view==='duel'?vDuel():","$('#app').innerHTML=S.view==='duel'?vDuel():S.view==='prev'?vPrev():",1)
+a=" else if(a==='start'){S.flash=null;S.stNo=0;if(S.cur&&S.cur.day===b.dataset.d){S.view='sess';render();return}if(S.cur)await flush();startDay(b.dataset.d)}"
+assert a in o
+o=o.replace(a," else if(a==='start'){S.flash=null;S.stNo=0;const d=b.dataset.d;if(S.cur&&S.cur.day===d){S.view='sess';render();return}const c=ctx();if(S.logs.find(l=>l.status==='draft'&&l.day===d&&l.week===c.W)){if(S.cur)await flush();startDay(d);return}S.prevDay=d;S.view='prev';render();scrollTo(0,0)}\n else if(a==='go'){if(S.cur)await flush();startDay(S.prevDay)}\n else if(a==='back'){S.view='home';render();scrollTo(0,0)}",1)
+o=(OCR(NTM(CSP(STX(QO(OX(o)))))))
+o_base=o
+o=common(o,open('oli_prev.js').read()+open('oli_extra.js').read(),'5.2','oli')
+o=o.replace('<div class="vs" style="margin:0 auto">${FREI}</div>','<div class="vs" style="margin:0 auto">${oppImg(\'fre\',OPP.lvl)}</div>')
+assert 'FREI}' not in o
+open('site/oli.html','w').write(o)
+# ---- Darli (Gymonsters, maison)
+d=DSRC(o_base)
+d=common(d,DEX(open('oli_prev.js').read()+open('oli_extra.js').read())+"\n"+open('quiz.js').read(),'1.0','dar')
+d=d.replace('<div class="vs" style="margin:0 auto">${FREI}</div>','<div class="vs" style="margin:0 auto">${oppImg(\'oli\',OPP.lvl)}</div>')
+assert 'FREI}' not in d
+open('site/darli.html','w').write(d)
+# ---- Gymonsters (version test, multi-joueurs)
+g=GSRC(o_base,open('gym_prog.js').read())
+g=common(g,GEX(open('oli_prev.js').read()+open('oli_extra.js').read())+"\n"+open('gym_extra.js').read()+"\n"+open('gym_quiz.js').read(),'0.1','gym')
+g=g.replace('<div class="vs" style="margin:0 auto">${FREI}</div>','<div class="vs" style="margin:0 auto">${ombreImg(OPP.lvl)}</div>')
+assert 'FREI}' not in g
+open('site/gym.html','w').write(g)
+print(len(f),len(o),len(d))

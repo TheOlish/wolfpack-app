@@ -1,0 +1,68 @@
+/* ---------- Gymonsters : quiz d'arrivée (avant la création du compte) ---------- */
+const GQZ=[
+ {k:'name',q:'Comment je dois t’appeler ?',type:'text',ph:'Ton prénom ou ton pseudo'},
+ {k:'prog',q:'Ton objectif n°1 ?',o:[['Prendre du muscle','masse'],['Gagner en force','force'],['Perdre du gras','perte'],['Fessiers et jambes','fessiers'],['Être en forme','forme'],['Explosivité, sports de combat','explo'],['Courir plus loin','running'],['Nager','natation'],['Un peu de tout','hybride']]},
+ {k:'lvl',q:'Ton niveau en musculation ?',o:[['Débutant (jamais ou moins de 6 mois)',1],['Intermédiaire (6 mois à 2 ans)',2],['Confirmé (plus de 2 ans)',3]]},
+ {k:'lieu',q:'Où tu t’entraînes surtout ?',o:[['En salle','S'],['À la maison, avec des haltères','H'],['Sans matériel (maison, parc)','P']]},
+ {k:'days',q:'Combien de séances par semaine ?',o:[['2',2],['3',3],['4',4],['5',5],['6 ou plus',6]]},
+ {k:'dur',q:'Combien de temps par séance ?',o:[['30 min',30],['45 min',45],['1 h',60],['Plus d’1 h',75]]},
+ {k:'pains',q:'Une douleur à ménager ?',multi:1,o:[['Aucune',''],['Genou','genou'],['Dos','dos'],['Épaule','epaule']]},
+ {k:'cardio',q:'Ton cardio préféré ?',o:[['Tapis','Tapis'],['Vélo','Vélo'],['Rameur','Rameur'],['Elliptique','Elliptique'],['Marche rapide','Marche rapide'],['Course dehors','Course dehors'],['Corde à sauter','Corde à sauter']]},
+ {k:'quests',q:'Choisis 2 habitudes à travailler',multi:2,o:[['Mieux dormir','sommeil'],['Moins fumer','cig'],['Plus de légumes','vert'],['Moins de sucre','sucre'],['Moins d’alcool','alcool'],['Moins d’écrans le soir','ecran'],['Lire','lecture'],['Méditer','medit']]},
+ {k:'suivi',q:'Ton suivi idéal ?',o:[['Complet : charges, séries, progression','complet'],['Simple : l’essentiel, sans prise de tête','simple']]},
+ {k:'style',q:'Ton style ?',o:[['Calme et régulier','calme'],['Explosif','explo'],['Compétiteur','compet'],['À mon rythme','rythme'],['Je repousse souvent à demain','repousse']]}];
+const GANI={paresseux:{n:'Le Paresseux',t:'Lent mais inarrêtable.'},gorille:{n:'Le Gorille',t:'La masse et la puissance.'},loup:{n:'Le Loup',t:'La force brute.'},lapin:{n:'Le Lapin',t:'Remise en forme et régularité.'},panthere:{n:'La Panthère',t:'Explosive et agile.'},aigle:{n:'L’Aigle',t:'L’endurance, voir loin.'},requin:{n:'Le Requin',t:'Infatigable, toujours en mouvement.'},taureau:{n:'Le Taureau',t:'Des jambes et des fessiers en acier.'}};
+const GSTY={calme:{paresseux:2,requin:2},explo:{panthere:3},compet:{loup:2,gorille:2,taureau:1},rythme:{lapin:3,paresseux:1},repousse:{paresseux:4}};
+const GZ={i:0,a:{}};
+const qzWait=()=>{try{return !localStorage.getItem('gym_cfg')}catch(e){return false}};
+function gzShow(){if(document.getElementById('qz'))return;const el=document.createElement('div');el.id='qz';el.setAttribute('role','dialog');el.setAttribute('aria-label','Bienvenue dans Gymonsters');document.body.appendChild(el);gzStep()}
+function gzHead(img,txt){return `<div class="qzhd"><img src="${img}" alt=""><div><span class="nzname">MAÎTRE NEZUMI</span><p>${txt}</p></div></div>`}
+function gzStep(){const el=document.getElementById('qz');if(!el)return;const Q=GQZ[GZ.i];
+ if(Q){const intro=GZ.i===0?'Bienvenue au dojo ! Quelques questions pour construire TON programme et trouver ta créature. ':'';
+  const cur=GZ.a[Q.k];
+  el.innerHTML=`<div class="qzbox">${gzHead(GZ.i?'nz-pense.webp':'nz-montre.webp',`${intro}Question ${GZ.i+1} sur ${GQZ.length}.`)}<h2>${esc(Q.q)}</h2>
+  ${Q.type==='text'?`<input id="gzname" maxlength="18" placeholder="${esc(Q.ph)}" value="${esc(cur||'')}" style="width:100%;font-size:17px;padding:14px;border-radius:12px"><button class="btn full" style="margin-top:12px" data-gz="next">Continuer</button>`
+  :Q.o.map(([t,v],j)=>`<button class="qzo${Q.multi&&(cur||[]).includes(v)?' on':''}" data-gz="opt" data-j="${j}">${esc(t)}</button>`).join('')+(Q.multi?`<button class="btn full" style="margin-top:10px" data-gz="next">Continuer</button>`:'')}
+  ${GZ.i?`<button class="mini" data-gz="back">← Retour</button>`:''}</div>`;
+  if(Q.type==='text')setTimeout(()=>{const i=document.getElementById('gzname');i&&i.focus()},50);return}
+ if(!GZ.crea){const sc={};const add=(k,v)=>sc[k]=(sc[k]||0)+v;
+  const pc=(GPROG[GZ.a.prog]||{}).cr;if(pc)add(pc,4);for(const [k,v] of Object.entries(GSTY[GZ.a.style]||{}))add(k,v);
+  if(GZ.a.lieu!=='S')add('paresseux',1),add('lapin',1);if(GZ.a.lvl===1)add('lapin',1);if(GZ.a.lvl===3)add('loup',1),add('gorille',1);
+  const top=Object.keys(GANI).sort((a,b)=>(sc[b]||0)-(sc[a]||0)).slice(0,3);
+  el.innerHTML=`<div class="qzbox">${gzHead('nz-content.webp','Voilà les 3 créatures qui te ressemblent le plus. Elle grandira avec chacune de tes séances.')}
+  ${top.map((k,i)=>`<button class="qzc" data-gz="crea" data-k="${k}"><img src="dojo-${k}.jpg" alt=""><span><b>${i?'':'<em>LE PLUS PROCHE</em>'}${esc(GANI[k].n)}</b><small>${esc(GANI[k].t)}</small></span></button>`).join('')}
+  <button class="mini" data-gz="back">← Retour</button></div>`;return}
+ const G=GPROG[GZ.a.prog]||GPROG.forme,L=['','Débutant','Intermédiaire','Confirmé'][GZ.a.lvl],lieu={S:'en salle',H:'à la maison avec haltères',P:'sans matériel'}[GZ.a.lieu];
+ el.innerHTML=`<div class="qzbox">${gzHead('nz-montre.webp',`Parfait${GZ.a.name?' '+esc(GZ.a.name):''}. Voici ton programme. Tu pourras le changer plus tard depuis le menu.`)}
+ <div class="qzrec"><img src="dojo-${GZ.crea}.jpg" alt=""><div><b>${esc(GANI[GZ.crea].n)}</b><span>Programme <b>${esc(G.n)}</b> · ${L}</span><span>${GZ.a.days} séances par semaine · ${GZ.a.dur>60?'plus d’1 h':GZ.a.dur+' min'} · ${lieu}</span>${(GZ.a.pains||[]).length?`<span>Exercices adaptés : ${GZ.a.pains.map(p=>({genou:'genou',dos:'dos',epaule:'épaule'})[p]).join(', ')}</span>`:''}</div></div>
+ <label class="xs" style="display:block;margin:14px 2px 6px;opacity:.8">Changer d’objectif</label><select id="gzprog" style="width:100%;padding:12px;border-radius:12px;font-size:15px">${Object.entries(GPROG).map(([k,g])=>`<option value="${k}"${k===GZ.a.prog?' selected':''}>${esc(g.n)}</option>`).join('')}</select>
+ <button class="btn full" style="margin-top:14px" data-gz="go">C’est parti !</button><button class="mini" data-gz="back">← Retour</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!b)return;e.preventDefault();e.stopPropagation();const act=b.dataset.gz,Q=GQZ[GZ.i];
+ if(act==='back'){if(GZ.crea&&GZ.i>=GQZ.length)GZ.crea=null;else GZ.i=Math.max(0,GZ.i-1);return gzStep()}
+ if(act==='opt'){const v=Q.o[+b.dataset.j][1];
+  if(Q.multi){let cur=GZ.a[Q.k]||[];if(v===''){cur=[]}else{cur=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v];if(Q.multi>1&&cur.length>Q.multi)cur=cur.slice(-Q.multi)}GZ.a[Q.k]=cur;return gzStep()}
+  GZ.a[Q.k]=v;GZ.i++;return gzStep()}
+ if(act==='next'){if(Q&&Q.type==='text'){const v=(document.getElementById('gzname').value||'').trim();if(!v){toast('Écris ton prénom ou ton pseudo.');return}GZ.a.name=v}
+  if(Q&&Q.k==='quests'&&(GZ.a.quests||[]).length<2){toast('Choisis 2 habitudes.');return}
+  if(Q&&Q.k==='pains')GZ.a.pains=GZ.a.pains||[];GZ.i++;return gzStep()}
+ if(act==='crea'){GZ.crea=b.dataset.k;return gzStep()}
+ if(act==='go'){const prog=(document.getElementById('gzprog')||{}).value||GZ.a.prog;
+  const cfg={...GDEF,...GZ.a,prog,crea:GZ.crea,start:today(),at:Date.now()};delete cfg.style;
+  try{localStorage.setItem('gym_cfg',JSON.stringify(cfg))}catch(_){}
+  document.getElementById('qz').innerHTML=`<div class="qzbox" style="text-align:center"><img src="dojo-${GZ.crea}.jpg" alt="" style="width:100%;border-radius:12px;max-height:46vh;object-fit:cover"><h2 style="margin:14px 0 4px">Ton dojo est prêt !</h2><p class="sm">Dernière étape : créer ton compte, pour garder ta progression.</p></div>`;
+  setTimeout(()=>location.reload(),1600)}},true);
+(()=>{const st=document.createElement('style');st.textContent=`#qz{position:fixed;inset:0;z-index:99000;background:radial-gradient(circle at 50% 0%,#2a2140,#0b0a10 70%);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);color:#f6efe2}
+#qz .qzbox{max-width:440px;margin:0 auto}#qz .qzhd{display:flex;gap:10px;align-items:flex-end;margin-bottom:14px}#qz .qzhd img{width:84px;height:84px;object-fit:contain;flex:none}
+#qz .qzhd>div{flex:1;background:linear-gradient(180deg,#221a12,#140f0a);border:2px solid #c9a24a;border-radius:14px;padding:14px 12px 10px;position:relative}
+#qz .nzname{position:absolute;top:-11px;left:12px;background:#c9a24a;color:#1a1208;font:900 10px/1 Inter,sans-serif;letter-spacing:.14em;padding:5px 8px;border-radius:6px}#qz .qzhd p{margin:0;font:500 14px/1.4 Inter,sans-serif}
+#qz h2{font-size:22px;margin:6px 2px 12px;color:#f6efe2;text-transform:none}
+#qz .qzo{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;border-radius:12px;border:1.5px solid rgba(201,162,74,.55);background:rgba(255,255,255,.04);color:#f6efe2;font:700 16px Inter,sans-serif;cursor:pointer}
+#qz .qzo.on{background:rgba(245,196,81,.2);border-color:#f5c451}#qz .qzo.on::after{content:' ✓';color:#f5c451}
+#qz .qzc{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;width:100%;text-align:left;margin:10px 0;padding:8px;border-radius:14px;border:1.5px solid rgba(201,162,74,.55);background:rgba(255,255,255,.04);color:#f6efe2;cursor:pointer}
+#qz .qzc img{width:96px;height:120px;object-fit:cover;border-radius:10px}#qz .qzc b{display:block;font-size:18px}#qz .qzc em{display:block;font-style:normal;font-size:10px;letter-spacing:.14em;color:#f5c451;margin-bottom:2px}#qz .qzc small{display:block;font-size:13px;line-height:1.35;opacity:.8;margin-top:3px}
+#qz .qzrec{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;background:rgba(255,255,255,.05);border:1.5px solid rgba(201,162,74,.55);border-radius:14px;padding:8px}#qz .qzrec img{width:96px;height:120px;object-fit:cover;border-radius:10px}
+#qz .qzrec b{font-size:18px}#qz .qzrec span{display:block;font-size:13.5px;line-height:1.4;margin-top:4px;opacity:.9}#qz .qzrec span b{font-size:inherit}
+#qz .mini{display:block;margin:14px auto 0;background:none;border:0;color:#b9a888;font:600 13px Inter,sans-serif;cursor:pointer}`;document.head.appendChild(st)})();
+/* le quiz passe avant la création du compte ; la visite de Nezumi et le popup du duel attendent */
+(()=>{let n=0;const go=()=>{n++;if(!qzWait())return;if(!document.getElementById('acc')&&!document.getElementById('ob'))gzShow();else if(n<900)setTimeout(go,700)};setTimeout(go,900)})();
+{const _bp=bootPopup;bootPopup=function(){if(qzWait())return;return _bp()}}

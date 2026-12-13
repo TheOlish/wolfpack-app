@@ -1,0 +1,45 @@
+import asyncio,json,sys
+src=open('tdar.py').read();exec(src[:src.index('async def main():\n  async with')])
+ANS=json.loads(sys.argv[1]) if len(sys.argv)>1 else None
+async def main():
+  async with async_playwright() as pw:
+    b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome')
+    ctx=await b.new_context(viewport={'width':390,'height':800})
+    await ctx.add_init_script("window.__DB=%s;window.__USERS={};window.__SESS={user:{id:'u-ray'}};window.__LOG=[];"%json.dumps(db))
+    await ctx.route("https://cdn.jsdelivr.net/**",lambda r:r.fulfill(body=MOCK,content_type='application/javascript'))
+    p=await ctx.new_page();errs=[];p.on('pageerror',lambda e:errs.append(str(e)))
+    await p.goto('http://localhost:8765/gym.html?meteo=clear');await p.wait_for_timeout(2500)
+    if await p.query_selector('#acc .enter'): await p.click('#acc .enter')
+    await p.wait_for_timeout(2000)
+    print('qz',await p.evaluate("!!document.getElementById('qz')"))
+    await p.fill('#gzname','Rayan');await p.click('[data-gz=next]');await p.wait_for_timeout(200)
+    seq=[('opt',0),('opt',1),('opt',0),('opt',4),('opt',3),('opt',0),('next',None),('opt',0),('opt',0),('opt',5),('next',None),('opt',0),('opt',2)]
+    for a,j in seq:
+      if a=='opt': await p.click(f'#qz [data-gz=opt][data-j="{j}"]')
+      else: await p.click('#qz [data-gz=next]')
+      await p.wait_for_timeout(150)
+    await p.screenshot(path='g_crea.png')
+    print('creas',await p.evaluate("[...document.querySelectorAll('[data-gz=crea]')].map(b=>b.dataset.k).join(',')"))
+    await p.click('#qz [data-gz=crea]');await p.wait_for_timeout(300);await p.screenshot(path='g_recap.png')
+    await p.click('#qz [data-gz=go]');await p.wait_for_timeout(4500)
+    print('cfg',await p.evaluate("localStorage.getItem('gym_cfg')"))
+    await p.evaluate("document.querySelectorAll('#nz,#nzr').forEach(n=>n.remove());const e=document.querySelector('#evo');e&&e.classList.remove('on')")
+    await p.screenshot(path='g_home.png',full_page=True)
+    print('home',(await p.inner_text('#app'))[:700].replace('\n',' | '))
+    print('members',await p.evaluate("JSON.stringify(__DB.members)"))
+    for v in ['plan','duel','suivi']:
+      await p.click(f'#nav [data-v={v}]');await p.wait_for_timeout(1200);await p.screenshot(path=f'g_{v}.png',full_page=True)
+      print(v,(await p.inner_text('#app'))[:900].replace('\n',' | '))
+    await p.click('#nav [data-v=plan]');await p.wait_for_timeout(300)
+    await p.click('[data-act=start][data-d=J1]');await p.wait_for_timeout(500);await p.click('[data-act=go]');await p.wait_for_timeout(800)
+    await p.evaluate("""document.querySelectorAll('input[data-f=kg]').forEach(el=>{el.value='40';el.dispatchEvent(new Event('input',{bubbles:true}))});document.querySelectorAll('input[data-f=reps]').forEach(el=>{el.value='8';el.dispatchEvent(new Event('input',{bubbles:true}))})""")
+    await p.screenshot(path='g_sess.png',full_page=True)
+    f=await p.query_selector('[data-act=finish]')
+    if f:
+      await f.click();await p.wait_for_timeout(1200);f=await p.query_selector('[data-act=finish]')
+      if f: await f.click();await p.wait_for_timeout(1500)
+    print('logs',await p.evaluate("JSON.stringify(__DB.logs.filter(l=>l.owner==='u-ray').map(l=>[l.data.day,l.data.status]))"))
+    print('duel state',await p.evaluate("JSON.stringify(((__DB.state.find(s=>s.owner==='u-ray'&&s.key==='duel')||{}).data||{}).name)"),await p.evaluate("JSON.stringify(__DB.state.filter(s=>s.owner==='u-ray').map(s=>s.key))"))
+    print('ERR',errs)
+    await b.close()
+asyncio.run(main())

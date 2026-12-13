@@ -1,0 +1,25 @@
+# Supabase — Gymonsters
+
+Projet `gaiclzklhbkxpjgduoxw`, région Irlande (UE). Aucune clé ni aucun secret dans ce dossier.
+
+## Fichiers
+
+| Fichier | Contenu |
+| --- | --- |
+| `sql/00_tables.sql` | les 9 tables, relevées sur la base en ligne |
+| `sql/10_league.sql` | `can_read` (version ligue), `league()`, déclencheur `notify_duel`, règles « lecture duo » et « membre se declare » |
+| `sql/20_friends.sql` | tables `invites` et `links`, `my_invite`, `join_invite`, `friends`, `can_read` (version actuelle, avec les amis) |
+| `functions/remind-push/index.ts` | fonction Edge des rappels et notifications de séance |
+
+Ordre d'application : 00, 10, 20. La version de `can_read` dans `20_friends.sql` est celle en production.
+
+## Pas encore exporté (à compléter depuis la base en ligne)
+
+- Clés primaires, contraintes (`members_app_check` : fre, oli, dar, gym), index (`members_app_solo` : une ligne par appli sauf gym).
+- Règles d'accès de base : chaque table, lecture et écriture de ses propres lignes (`owner = auth.uid()`), lecture croisée via `can_read`. Gym limité à 1000 joueurs dans « membre se declare ».
+- Fonctions `is_member`, `app_count`, `delete_me` (efface toutes les données d'un compte gym puis le compte).
+- Fonction Edge `duel-push` et la tâche `pg_cron` qui appelle `remind-push` toutes les 5 minutes.
+
+## Secrets (jamais dans le dépôt)
+
+Clé `service_role`, mot de passe de la base, clé VAPID privée et secret du déclencheur : dans les secrets des fonctions Edge et dans `app_secrets`.

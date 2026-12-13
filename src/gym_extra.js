@@ -1,0 +1,51 @@
+/* ---------- Gymonsters (version test) : joueur, l'Ombre, quêtes au choix ---------- */
+const GN=(GCFG.name||'').trim()||'Toi';
+/* le nom du joueur remplace le jeton ⟦J⟧ partout dans l'interface */
+(()=>{const T='⟦J⟧',fix=n=>{if(n.nodeType===3){if(n.nodeValue.includes(T))n.nodeValue=n.nodeValue.split(T).join(GN)}else if(n.nodeType===1){if(n.tagName==='SCRIPT'||n.tagName==='STYLE')return;for(const a of ['title','aria-label','placeholder'])if(n.getAttribute&&n.getAttribute(a)&&n.getAttribute(a).includes(T))n.setAttribute(a,n.getAttribute(a).split(T).join(GN));n.childNodes.forEach(fix)}};
+ const go=()=>{fix(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')fix(m.target);else m.addedNodes.forEach(fix)}}).observe(document.body,{subtree:true,childList:true,characterData:true});document.title=document.title.split(T).join(GN)};
+ if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
+/* l'Ombre : un adversaire calé sur ta propre régularité, qui s'entraîne pendant la semaine */
+const ghSeed=s=>{let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return ((h>>>0)%10000)/10000};
+let GHK='';
+function ombreSync(){
+ const td=today(),hr=new Date().getHours(),done=doneLogs();const key=td+hr+'|'+done.length+'|'+JSON.stringify(S.quests).length+'|'+S.st.lvl;if(key===GHK)return;GHK=key;
+ const per={};done.forEach(l=>{const w=wkStart(l.date);per[w]=(per[w]||0)+1});
+ const qd=myQ(),days=Math.max(2,GCFG.days|0),logs=[],quests={};
+ let ws=wkStart(S.cfg.start||td);const cur=wkStart(td);let i=0;
+ while(ws<=cur&&i<60){
+  const prev=[addD(ws,-7),addD(ws,-14)].filter(w=>w>=wkStart(S.cfg.start||td)).map(w=>per[w]||0);
+  const st=S.cfg.start||td,from=st>ws?st:ws,span=Math.max(1,Math.round((new Date(addD(ws,6)+'T12:00')-new Date(from+'T12:00'))/864e5)+1);
+  let n=prev.length?prev.reduce((a,b)=>a+b,0)/prev.length:Math.ceil(days*.6);
+  n=Math.max(1,Math.min(days,Math.round(n*(.85+.3*ghSeed(ws))*span/7)));
+  for(let k=0;k<n;k++){const dt=addD(from,Math.min(span-1,Math.floor((k+.5)*span/n)));if(dt<td||(dt===td&&hr>=19))logs.push({date:dt,n:'Séance de l’Ombre',cardio:ghSeed(dt+'c')<.65,b:0})}
+  for(let k=0;k<7;k++){const dt=addD(ws,k);if(dt<st||dt>td||(dt===td&&hr<21))continue;
+   let s=0,c=0;for(let j=1;j<=7;j++){const d2=addD(dt,-j);if(qd[d2]!=null){s+=qd[d2];c++}}const avg=c?s/c:2;
+   quests[dt]=Math.max(1,Math.min(4,Math.round(avg+ghSeed(dt+'q')-.5)))}
+  ws=addD(ws,7);i++}
+ Object.assign(OPP,{name:'L’Ombre',lvl:S.st.lvl,crea:'Ombre de '+CREA[S.st.lvl],status:'Ton reflet',logs:logs.sort((a,b)=>a.date.localeCompare(b.date)),chk:[],quests,ch:{}})}
+function duelWeek(ws){ombreSync();const ms=mySess();return {m:duelPts(ms,S.checkins,myQ(),ws,[]),o:duelPts(OPP.logs,[],OPP.quests,ws,[])}}
+const ombreImg=lvl=>`<img src="${SPR_IMG[Math.max(0,Math.min(4,lvl|0))]}" alt="L’Ombre" style="width:100%;height:100%;object-fit:contain;filter:brightness(0) drop-shadow(0 0 8px rgba(155,92,255,.85))">`;
+{const _dm=duelMine;duelMine=function(){const r=_dm();r.name=GN;r.anim=GCFG.crea;return r}}
+/* quêtes : eau + pas, plus les 2 habitudes choisies */
+const GQ={sommeil:{t:'7 h de sommeil'},cig:{t:'Moins de cigarettes qu’hier',m:'même une de moins, c’est gagné',b:1},vert:{t:'Des légumes à 2 repas',m:'midi et soir',b:1},lecture:{t:'10 minutes de lecture',m:'un livre, pas un écran',b:1},
+ sucre:{t:'Zéro sucre ajouté',m:'ni sodas, ni bonbons, ni gâteaux',b:1,ic:'🍬'},alcool:{t:'Zéro alcool aujourd’hui',m:'eau, thé, café, sans alcool',b:1,ic:'🍷'},ecran:{t:'Pas d’écran au lit',m:'téléphone posé 30 min avant de dormir',b:1,ic:'📵'},medit:{t:'5 minutes de méditation',m:'assis, respire, c’est tout',b:1,ic:'🧘'}};
+const GQK=()=>(GCFG.quests||[]).filter(k=>GQ[k]).slice(0,2);
+if((GCFG.lvl|0)<=1)STEPS.splice(0,3,6000,7000,8000);
+function qDone(q,c){q=q||{};const o={pas:num(q.pas)>=STEPS[c.b-1],eau:num(q.eau)>=(S.cfg.eau||2.5)};for(const k of GQK())o[k]=k==='sommeil'?num(q.sommeil)>=7:!!q[k];return o}
+const gqArt=k=>QIMG[k]?qArt(k):`<div class="bgart" style="background:radial-gradient(circle at 80% 40%,#3a2c66,#15121f 70%)"><span style="position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:64px;opacity:.9">${GQ[k].ic||'⭐'}</span></div>`;
+function vQuests(c,q,qd){
+ const tgt=STEPS[c.b-1],eau=S.cfg.eau||2.5;
+ const card=(k,title,meta,ctl,on)=>`<div class="qcard${on?' done':''}">${gqArt(k)}<div class="in"><div><h3>${title}</h3><div class="qmeta">${meta}</div></div><button class="box${on?' on':''}" data-act="qchk" data-k="${k}" aria-label="Valider">${on?'✓':''}</button></div>${ctl?`<div class="qctl">${ctl}</div>`:''}</div>`;
+ let h=card('eau',`${fr(eau)} L d’eau`,`Chaque jour · ${fr(num(q.eau)||0)}/${fr(eau)} L`,`<button data-act="qadd" data-k="eau" data-v="0.5">+0,5 L</button><button data-act="qadd" data-k="eau" data-v="0.25">+0,25 L</button><button data-act="qadd" data-k="eau" data-v="-0.25">−</button>`,qd.eau)
+ +card('pas',`${tgt.toLocaleString('fr-FR')} pas`,`Chaque jour · ${(num(q.pas)||0).toLocaleString('fr-FR')}/${tgt.toLocaleString('fr-FR')}`,`<input inputmode="numeric" data-q="pas" value="${esc(q.pas||'')}" placeholder="Pas du jour" aria-label="Pas du jour">`,qd.pas);
+ for(const k of GQK())h+=k==='sommeil'?card('sommeil','7 h de sommeil',`Chaque nuit · ${fr(num(q.sommeil)||0)}/7 h`,`<input inputmode="decimal" data-q="sommeil" value="${esc(q.sommeil||'')}" placeholder="Heures dormies" aria-label="Heures de sommeil">`,qd.sommeil):card(k,GQ[k].t,'Chaque jour · '+GQ[k].m,'',qd[k]);
+ return h+`<p class="xs mut">Chaque quête validée rapporte 10 XP et des points de duel. Elles se remettent à zéro chaque jour.</p>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=qchk]');if(!b)return;const k=b.dataset.k;if(!GQ[k]||!GQ[k].b)return;e.stopPropagation();e.preventDefault();
+ const on=!!(S.quests[today()]||{})[k];await saveQuest(k,!on);if(!on)toast('Quête validée : +10 XP');rerender()},true);
+/* config enregistrée dans le compte : même programme sur tous ses appareils */
+(()=>{let n=0;const go=()=>{n++;try{if(ME&&S.mode==='cloud'&&!VIEW){const L=lload(),c=L.state&&L.state.gymcfg;
+  if(c&&!localStorage.getItem('gym_cfg')){localStorage.setItem('gym_cfg',JSON.stringify(c));location.reload();return}
+  if(localStorage.getItem('gym_cfg')&&(!c||c.at!==GCFG.at)){put('state','gymcfg',GCFG);return}
+  if(c)return}}catch(e){}if(n<200)setTimeout(go,1500)};setTimeout(go,2000)})();
+/* le pseudo du quiz devient le nom affiché dans la ligue */
+(()=>{let n=0;const go=async()=>{n++;try{if(ME&&SB&&!VIEW&&GCFG.name){const m=(window.MEMBERS||[]).find(x=>x.user_id===ME);if(m&&m.name!==GN0){await SB.from('members').update({name:GN0}).eq('user_id',ME);m.name=GN0}return}}catch(e){}if(n<200)setTimeout(go,1500)};setTimeout(go,2500)})();

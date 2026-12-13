@@ -1,0 +1,32 @@
+import asyncio,json
+src=open('tdar.py').read();exec(src[:src.index('async def main():\n  async with')])
+async def main():
+  async with async_playwright() as pw:
+    b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome')
+    ctxp=await b.new_context(viewport={'width':375,'height':760})
+    await ctxp.add_init_script("window.__DB=%s;window.__USERS={};window.__SESS={user:{id:'u-dar'}};window.__LOG=[];localStorage.setItem('accueil_dar','1');localStorage.setItem('drl_avatar','paresseux');localStorage.setItem('drl_v1_nztest','1');"%json.dumps(db))
+    await ctxp.route("https://cdn.jsdelivr.net/**",lambda r:r.fulfill(body=MOCK,content_type='application/javascript'))
+    p=await ctxp.new_page();errs=[];p.on('pageerror',lambda e:errs.append(str(e)))
+    await p.goto('http://localhost:8765/darli.html?meteo=clear&kkdemo=1');await p.wait_for_timeout(3000)
+    await p.evaluate("document.querySelectorAll('#nz,#nzr').forEach(n=>n.remove());document.querySelector('#evo').classList.remove('on')")
+    await p.click('.djgo');await p.wait_for_timeout(1500);await p.screenshot(path='d_dojo.png')
+    await p.evaluate("document.querySelector('#dojo').classList.remove('on')")
+    await p.click('#nav [data-v=plan]');await p.wait_for_timeout(300)
+    await p.click('[data-act=start][data-d=J2]');await p.wait_for_timeout(400)
+    await p.click('[data-act=go]');await p.wait_for_timeout(800)
+    # remplir les séries visibles
+    n=await p.evaluate("""(()=>{let n=0;document.querySelectorAll('input[data-f=kg]').forEach((el,i)=>{el.value=i%3==2?'0':'10';el.dispatchEvent(new Event('input',{bubbles:true}));n++});document.querySelectorAll('input[data-f=reps]').forEach(el=>{el.value='10';el.dispatchEvent(new Event('input',{bubbles:true}))});return n})()""")
+    print('inputs',n)
+    await p.screenshot(path='d_sess.png',full_page=True)
+    fin=await p.query_selector('[data-act=finish]')
+    if fin:
+      await fin.click();await p.wait_for_timeout(1500)
+      c=await p.query_selector('[data-act=finish]')
+      if c: await c.click();await p.wait_for_timeout(1500)
+    await p.wait_for_timeout(1500)
+    print('logs',await p.evaluate("JSON.stringify(__DB.logs.filter(l=>l.owner==='u-dar').map(l=>[l.data.day,l.data.status,Object.keys(l.data.ex).length]))"))
+    print('duel summary',await p.evaluate("JSON.stringify((__DB.state.find(s=>s.owner==='u-dar'&&s.key==='duel')||{}).data,['name','lvl','crea','wk','pr','rev'])"))
+    await p.screenshot(path='d_after.png')
+    print('wkErr',await p.evaluate('window.__wkErr||"none"'));print('ERR',errs)
+    await b.close()
+asyncio.run(main())

@@ -1,0 +1,7 @@
+__pycache__/
+src/site/
+video/cap/
+video/out/
+video/node_modules/
+video/*.m4a
+video/*.mp4
