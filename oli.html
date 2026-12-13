@@ -1849,7 +1849,7 @@ function frPts(sess,chk,quests,ws,other,tgt,ch){const r=duelPts(sess||[],chk||[]
  r.ch=30*Math.min(2,(+((ch||{})[ws]))||0);r.t+=r.ch;return r}
 function frWeek(f,ws){const d=FR.data[f.uid]||{},ms=typeof mySessAll==='function'?mySessAll():mySess(),ol=typeof actMerge==='function'?actMerge(d.logs,d.act):d.logs;let mc={};try{mc=chWeeksDone()}catch(e){}
  return {m:frPts(ms,S.checkins,myQ(),ws,(ol||[]).map(x=>x.date),FTGT(),mc),o:frPts(ol,d.chk,d.quests,ws,ms.map(x=>x.date),d.tgt||4,d.ch)}}
-const frImg=(f,d)=>{const l=Math.max(0,Math.min(4,(d&&d.lvl)|0)),a=f.app==='gym'?(d&&d.anim):FANIM[f.app];return `<img src="${a?'creatures/'+a+l+'.png':'oeuf.png'}" onerror="this.onerror=null;this.src='oeuf.png'" alt="" style="width:100%;height:100%;object-fit:contain">`};
+const frImg=(f,d)=>{const l=Math.max(0,Math.min(f.app==='fre'?5:4,(d&&d.lvl)|0)),a=f.app==='gym'?(d&&d.anim):FANIM[f.app];return `<img src="${f.app!=='gym'?f.app+l+'.png':a?'creatures/'+a+l+'.png':'oeuf.png'}" onerror="this.onerror=null;this.src='oeuf.png'" alt="" style="width:100%;height:100%;object-fit:contain">`};
 function frCard(f){const n=f.name||'Ton ami',d=FR.data[f.uid];
  const quit=`<button class="btn ghost frq" data-act="frquit" data-u="${f.uid}">${FR.quit===f.uid?'Sûr ? Touche encore pour quitter':'Quitter ce duel'}</button>`;
  if(!d)return `<div class="card d2card"><h2>Duel ami · ${esc(n)}</h2><p class="sm" style="margin:0 0 8px">Vous êtes liés. Le score s’affiche dès que ${esc(n)} ouvre son appli.</p>${quit}</div>`;
