@@ -1,6 +1,6 @@
 import asyncio,json
 src=open('tfr.py').read();exec(src[:src.index('\nasync def main():')])
-CLEAN="document.querySelectorAll('#nz,#nzr,#acc,#obp').forEach(n=>n.remove());const e=document.querySelector('#evo');e&&e.classList.remove('on')"
+CLEAN="document.querySelectorAll('#nz,#nzr,#acc,#obp,#vr').forEach(n=>n.remove());const e=document.querySelector('#evo');e&&e.classList.remove('on')"
 async def add(p,t,mn,km=None,day=0,sport=None):
   await p.click('#nav [data-v=plan]');await p.wait_for_timeout(500)
   await p.click('[data-act=actnew]');await p.wait_for_timeout(200)
