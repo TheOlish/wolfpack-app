@@ -1866,7 +1866,7 @@ const actLogMin=l=>{const st=l.tf||l.t0;let m=l.doneAt&&st?Math.round((new Date(
  return vzWeeks().map(ws=>({d:ws,v:doneLogs().filter(l=>vzInW(l.date,ws)).reduce((a,l)=>a+actLogMin(l),0)+ACTS().filter(x=>vzInW(x.date,ws)).reduce((a,x)=>a+(x.min|0),0)}))}}
 {const _vc=vzCard;vzCard=function(c){if(c.ty!=='mins')return _vc(c);let h=_vc(c);try{const id=VZN;if(VZD[id])VZD[id].tip=x=>`<b>Semaine du ${vzDay(x.d)}</b><br>${vzF(x.v)} min`}catch(e){}
  return h.replace(/(\d)\s+séances?/g,'$1 min').replace(/(moyenne [\d,]+) sur/,'$1 min sur')}}
-try{if(!VZPROG.c.some(c=>c.ty==='mins')){const i=VZPROG.c.findIndex(c=>c.ty==='sess');VZPROG.c.splice(i<0?VZPROG.c.length:i+1,0,{t:'Minutes d’activité par semaine',ty:'mins'})}}catch(e){}
+/* courbe des minutes retirée (13 déc.) : durée des séances pas assez fiable */
 /* records de course (activités « Course ») */
 const actPace=s=>`${Math.floor(s/60)}’${String(Math.round(s%60)).padStart(2,'0')}/km`;
 function actRecs(list){const R=(list||ACTS()).filter(x=>x.t==='run'&&+x.km>0&&(x.min|0)>0);if(!R.length)return null;
@@ -1886,6 +1886,11 @@ function actRecCard(){const r=actRecs();if(!r)return '';const row=(ic,t,v,s)=>`<
  for(const [k,d] of [['p5','5 km'],['p10','10 km'],['p21','semi']])if(a[k]&&(!before||!before[k]||a[k].id!==before[k].id)&&a[k].id===x.id)msgs.push(`meilleure allure sur ${d} (${actPace(a[k].min*60/a[k].km)})`);
  if(before&&msgs.length)setTimeout(()=>toast('🏆 Nouveau record : '+msgs.join(', ')+' !',5000),900)}catch(e){}}}
 (()=>{const st=document.createElement('style');st.textContent=`.arec{display:grid;grid-template-columns:30px 1fr;gap:8px;align-items:center;padding:8px 0}.arec+.arec{border-top:1px solid var(--line)}.arec>span{font-size:20px;text-align:center}.arec small{display:block;font-size:12px;color:var(--mut)}.arec b{display:block;font-size:19px}.arec em{display:block;font-style:normal;font-size:12px;color:var(--mut)}`;document.head.appendChild(st)})();
+
+/* Semaines du programme alignées sur le lundi, comme le duel : la 1re semaine va du début du programme jusqu'au dimanche suivant */
+{const _cx=ctx;ctx=function(){const r=_cx();try{const s=S.cfg&&S.cfg.start;if(!s)return r;const dow=(new Date(s+'T00:00').getDay()+6)%7,s0=dow?addD(s,7-dow):s;
+ const d0=Math.floor((new Date(today()+'T00:00')-new Date(s0+'T00:00'))/864e5),W=Math.max(1,Math.floor(d0/7)+1),b=Math.min(3,Math.ceil(W/4)),wib=((W-1)%4)+1;
+ return {...r,W,b,wib,dl:wib===4}}catch(e){return r}}}
 
 /* ---------- fiches techniques : une fiche par famille de mouvement, une illustration par groupe musculaire ---------- */
 const FAM={
