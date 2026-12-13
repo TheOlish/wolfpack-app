@@ -2071,13 +2071,13 @@ const SZI={
  t_feu:{k:'tal',n:'Omamori du feu',g:'火',c:'#ff6d00',d:'L’envie qui revient quand on commence.'},
  t_lune:{k:'tal',n:'Omamori de la lune',g:'月',c:'#90a4ae',d:'Même les jours de repos comptent.'},
  t_foudre:{k:'tal',n:'Omamori de la foudre',g:'雷',c:'#f5c451',d:'Pour les séances éclair qui sauvent la semaine.'},
- a_flamme:{k:'aura',n:'Aura flamme',c:'#ff6a00',r:1,d:'Ta créature brûle d’envie.'},
- a_givre:{k:'aura',n:'Aura givre',c:'#7fe3ff',r:1,d:'Calme et précision.'},
- a_neon:{k:'aura',n:'Aura néon',c:'#b04dff',r:1,d:'Le style cyber, avant même l’évolution.'},
- a_sakura:{k:'aura',n:'Aura sakura',c:'#ff9ec7',r:1,d:'Douce mais redoutable.'},
- a_jade:{k:'aura',n:'Aura jade',c:'#19c37d',r:1,d:'L’énergie de la régularité.'},
- a_or:{k:'aura',n:'Aura d’or impérial',c:'#ffd34d',r:2,d:'Légendaire. Réservée aux plus assidus.'},
- a_foudre:{k:'aura',n:'Aura foudre',c:'#fff35c',r:2,d:'Légendaire. Elle crépite.'},
+ a_flamme:{k:'aura',n:'Aura flamme',c:'#ff6a00',r:1,d:'Un halo de feu autour de ta créature.'},
+ a_givre:{k:'aura',n:'Aura givre',c:'#7fe3ff',r:1,d:'Un halo glacé autour de ta créature.'},
+ a_neon:{k:'aura',n:'Aura néon',c:'#b04dff',r:1,d:'Un halo cyber violet autour de ta créature.'},
+ a_sakura:{k:'aura',n:'Aura sakura',c:'#ff9ec7',r:1,d:'Un halo rose sakura autour de ta créature.'},
+ a_jade:{k:'aura',n:'Aura jade',c:'#19c37d',r:1,d:'Un halo vert jade autour de ta créature.'},
+ a_or:{k:'aura',n:'Aura d’or impérial',c:'#ffd34d',r:2,d:'Légendaire. Un halo d’or qui pulse autour de ta créature.'},
+ a_foudre:{k:'aura',n:'Aura foudre',c:'#fff35c',r:2,d:'Légendaire. Un halo électrique qui crépite autour de ta créature.'},
  c_sakura:{k:'col',n:'Dojo sakura',c:'#ffb7c5',r:1,d:'Une nouvelle couleur pour ton dojo.'},
  c_cyber:{k:'col',n:'Dojo cyber',c:'#00e5ff',r:1,d:'Une nouvelle couleur pour ton dojo.'},
  c_jade:{k:'col',n:'Dojo jade',c:'#00a86b',r:1,d:'Une nouvelle couleur pour ton dojo.'},
@@ -2139,7 +2139,8 @@ function szIco(id,sz){const it=SZI[id]||{},s=sz||46,u='sz'+id;
  return `<svg class="szi" width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#e53935" stroke="#1b1410" stroke-width="2.5"/><circle cx="24" cy="24" r="12" fill="#fff"/><circle cx="24" cy="24" r="5" fill="#e53935"/></svg>`}
 /* aura portée par la créature */
 const SZAK=()=>LK+'_aura';
-const szAura=()=>{try{const a=localStorage.getItem(SZAK());return a&&SZI[a]&&szOwned().has(a)?a:''}catch(e){return ''}};
+const szAura=()=>{try{const a=localStorage.getItem(SZAK());if(a===null){const g=szGot().filter(x=>SZI[x.id].k==='aura');return g.length?g[g.length-1].id:''}return a&&SZI[a]&&szOwned().has(a)?a:''}catch(e){return ''}};
+const szWear=id=>{try{if(id&&SZI[id]&&SZI[id].k==='aura')localStorage.setItem(SZAK(),id)}catch(e){}};
 function szPaintAura(){const a=szAura();document.querySelectorAll('.szhalo').forEach(n=>n.remove());
  document.querySelectorAll('#app .sprbox > canvas,#app .sprbox > img,#dojo .djspr').forEach(n=>{n.classList.remove('szau','szleg','szzap');if(!a)return;
  n.classList.add('szau');if(a==='a_or')n.classList.add('szleg');if(a==='a_foudre')n.classList.add('szzap');n.style.setProperty('--au',SZI[a].c);
@@ -2151,18 +2152,18 @@ const szSyncCols=()=>{const own=szOwned();for(const id of SZK('col'))if(own.has(
 {const _o=dojoOpen;dojoOpen=function(){try{szSyncCols()}catch(e){}const r=_o.apply(this,arguments);try{szPaintAura();const b=document.querySelector('#dojo .djbot');if(b&&!VIEW&&!b.querySelector('.szcb')){const n=szOwned(),k=SZ_COLL.filter(i=>n.has(i)).length;b.insertAdjacentHTML('beforeend',`<button class="szcb" data-sz="coll">🎒 Ma collection · ${k}/${SZ_COLL.length}</button>`)}}catch(e){}return r}}
 /* ouverture du coffre (remplace le tirage au hasard simple) */
 function szModal(o){let el=document.getElementById('rgc');if(el)el.remove();el=document.createElement('div');el.id='rgc';el.setAttribute('role','dialog');el.setAttribute('aria-label',o.gift?'Cadeau':'Coffre du jour');
- const it=o.item&&SZI[o.item],rv=it?`<div class="szrv${it.r===2?' leg':''}"><small>✨ SURPRISE · ${SZ_TIER(o.item)}</small><div class="szri">${szIco(o.item,64)}</div><b>${esc(it.n)}</b><p>${esc(it.d)}</p></div>`:'';
+ const it=o.item&&SZI[o.item],how=it?{aura:'Elle est déjà sur ta créature. Change-la quand tu veux dans ta collection.',col:'Choisis-la en bas de ton dojo ou dans ta collection.',tal:'Rangé dans ta collection (menu ☰).',bonus:'Il s’applique tout seul.',defi:'Le défi s’affiche sur ton accueil jusqu’à minuit.'}[it.k]:'',rv=it?`<div class="szrv${it.r===2?' leg':''}"><small>✨ SURPRISE · ${SZ_TIER(o.item)}</small><div class="szri">${szIco(o.item,64)}</div><b>${esc(it.n)}</b><p>${esc(it.d)}</p><p class="szhow">${how}</p></div>`:'';
  el.innerHTML=`<div class="rgcin"><div class="rgrays"></div><div class="rgstage">${rgChestSVG()}<div class="rgglow"></div>${Array.from({length:14},(_,i)=>`<i class="rgsp${i}" style="--a:${i*26}deg;--d:${(i%4)*.06}s"></i>`).join('')}</div>
  <div class="rgrw">${o.gift?`<div class="szgt">Un cadeau ${esc(o.from||'')}</div>${o.msg?`<p class="szmsg">« ${esc(o.msg)} »</p>`:''}`:`<div class="rgxp">+<span>0</span> XP</div><p>${esc(o.msg||'')}</p>`}${rv}<button class="btn gold" data-rg="close">${o.gift?'Merci !':'Merci maître'}</button></div></div>`;
  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('go'));
  setTimeout(()=>{el.classList.add('open');const s=el.querySelector('.rgxp span');if(!s)return;const t0=performance.now(),D=900;const f=t=>{const k=Math.min(1,(t-t0)/D);s.textContent=Math.round(o.xp*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)},1300)}
 rgOpenChest=async function(btn){if(btn)btn.disabled=true;const d=today(),dr=szDraw(d),chest={xp:dr.xp,at:new Date().toISOString()};if(dr.s)chest.s={id:dr.s};
- const q={...(S.quests[d]||{}),chest};S.quests={...S.quests,[d]:q};try{await put('quests',d,q)}catch(e){}
+ const q={...(S.quests[d]||{}),chest};S.quests={...S.quests,[d]:q};szWear(dr.s);try{await put('quests',d,q)}catch(e){}
  szModal({xp:dr.xp,msg:(RGCH.find(x=>x[0]===dr.xp)||RGCH[0])[1],item:dr.s})};
 /* cartes de l'accueil : surprise du jour, défi, cadeau en attente */
 {const _c=rgChest;rgChest=function(){let h=_c();if(VIEW||!h)return h;try{const d=today(),q=S.quests[d]||{},s=q.chest&&q.chest.s&&SZI[q.chest.s.id]?q.chest.s.id:'';
  if(!q.chest)h=h.replace('Maître Nezumi a quelque chose pour toi.','Maître Nezumi a quelque chose pour toi. Parfois, une surprise s’y cache.');
- else if(s)h=h.replace('un nouveau coffre t’attend demain.',`surprise : ${esc(SZI[s].n)}.`);
+ else if(s){h=h.replace('un nouveau coffre t’attend demain.',`surprise : ${esc(SZI[s].n)}.`);if(SZI[s].k!=='defi'&&SZI[s].k!=='bonus')h=h.replace(/<\/small><\/div><\/div>$/,'</small></div><button class="btn ghost szsee" data-sz="coll">Voir</button></div>')}
  const df=[s].concat((Array.isArray(q.gift)?q.gift:[]).map(g=>g&&g.item)).filter(i=>i&&SZI[i]&&SZI[i].k==='defi');
  for(const id of df){const ok=szDefiOk(id,d);h+=`<div class="card szdf${ok?' ok':''}">${szIco(id,40)}<div><b>${esc(SZI[id].n)} · +${SZI[id].xp} XP</b><small>${esc(SZI[id].d)} ${ok?'Réussi ✓':'Avant minuit.'}</small></div></div>`}
  const p=szPending();if(p.length)h=`<div class="card szgift"><span class="szgb">🎁</span><div><b>${esc(OP_N)} t’a laissé une surprise</b><small>${p.length>1?p.length+' cadeaux t’attendent':'Elle t’attend dans ton coffre.'}</small></div><button class="btn gold" data-sz="gift">Ouvrir</button></div>`+h}catch(e){}return h}}
@@ -2176,7 +2177,7 @@ async function szFetch(force){if(APP!=='fre'||VIEW||!SB||!OTHER)return;if(!force
 setTimeout(()=>szFetch(1),2500);setInterval(()=>{if(document.visibilityState==='visible')szFetch()},120000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')szFetch()});
 async function szOpenGift(btn){const g=szPending()[0];if(!g)return;if(btn)btn.disabled=true;const d=today(),at=new Date().toISOString();
  const q={...(S.quests[d]||{})};q.gift=(Array.isArray(q.gift)?q.gift:[]).concat([{id:g.id,item:g.item&&SZI[g.item]?g.item:'',msg:String(g.msg||'').slice(0,160),from:'oli',at}]);
- S.quests={...S.quests,[d]:q};try{await put('quests',d,q)}catch(e){}
+ S.quests={...S.quests,[d]:q};szWear(g.item);try{await put('quests',d,q)}catch(e){}
  szModal({gift:1,from:DEOF.oli,msg:g.msg,item:g.item&&SZI[g.item]?g.item:''})}
 const szSay=(t,ms)=>{const n=document.querySelector('#szc .szinfo,#szs .szinfo');if(n){n.textContent=t;n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}else toast(t,ms)};
 /* collection */
@@ -2210,10 +2211,10 @@ async function szPost(btn){const msg=(document.getElementById('szmsg').value||''
   const {error}=await SB.from('state').upsert({owner:ME,key:'gift',data:{list}},{onConflict:'owner,key'});if(error)throw error;SZ_OUT=list;
   document.getElementById('szmsg').value='';document.getElementById('szit').value='';const el=document.getElementById('szs');if(el&&el._paint)el._paint();szSay(`Surprise déposée. ${OP_N} la verra sur son accueil.`)}
  catch(e){szSay('Envoi impossible pour l’instant. Réessaie plus tard.')}btn.disabled=false}
-{const _m=rgMenu;rgMenu=function(){const r=_m.apply(this,arguments);try{if(szCanSend()){const n=document.querySelector('#rgm [data-rg=nz]');if(n)n.insertAdjacentHTML('beforebegin',`<button class="rgmi" data-sz="send"><span>🎁</span><div>Surprise pour ${esc(OP_N)}<small>Glisse un mot ou un cadeau dans son coffre</small></div></button>`)}}catch(e){}return r}}
+{const _m=rgMenu;rgMenu=function(){const r=_m.apply(this,arguments);try{const dj=document.querySelector('#rgm [data-rg=dojo]');if(dj&&!VIEW){const n=szOwned(),k=SZ_COLL.filter(i=>n.has(i)).length;dj.insertAdjacentHTML('afterend',`<button class="rgmi" data-sz="coll"><span>🎒</span><div>Ma collection · ${k}/${SZ_COLL.length}<small>Auras, couleurs et omamoris du coffre</small></div></button>`)}}catch(e){}try{if(szCanSend()){const n=document.querySelector('#rgm [data-rg=nz]');if(n)n.insertAdjacentHTML('beforebegin',`<button class="rgmi" data-sz="send"><span>🎁</span><div>Surprise pour ${esc(OP_N)}<small>Glisse un mot ou un cadeau dans son coffre</small></div></button>`)}}catch(e){}return r}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!b)return;e.preventDefault();const a=b.dataset.sz,i=b.dataset.i;
  if(a==='gift')szOpenGift(b);
- else if(a==='coll')szColl();
+ else if(a==='coll'){const m=document.getElementById('rgm');if(m)m.remove();szColl()}
  else if(a==='cclose'){const el=document.getElementById('szc');if(el)el.remove()}
  else if(a==='eq'){try{localStorage.setItem(SZAK(),szAura()===i?'':i)}catch(x){}szColl();szPaintAura();szSay(szAura()?`${SZI[i].n} équipée.`:'Aura retirée.')}
  else if(a==='dc'){try{localStorage.setItem(DJK(),SZI[i].c)}catch(x){}szColl();djRepaint();szSay(`${SZI[i].n} appliqué.`)}
@@ -2242,6 +2243,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!
 .szcl{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:12px;border:1px solid var(--line,#2a2b33);background:rgba(255,255,255,.03);color:inherit;cursor:pointer;font:inherit}
 .szcl em{font-style:normal;font-size:10.5px;font-weight:700;text-align:center;line-height:1.15}.szcl.on{border-color:#f5c451;box-shadow:0 0 0 2px rgba(245,196,81,.35)}
 .szcl.lock span{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.06);color:var(--mut);font-weight:900;font-size:18px}.szcl.lock em{color:var(--mut)}
+.szhow{margin-top:6px!important;font-size:12px!important;color:#f5c451!important;font-weight:700}.btn.szsee{width:auto;padding:8px 14px;flex:none}
 .szinfo{min-height:18px;margin:8px 0 0;font-size:13px;font-weight:700;color:#f5c451}.szinfo.flash{animation:szin .35s both}
 .szhalo{position:absolute;pointer-events:none;z-index:0;left:50%;bottom:-6%;width:min(120%,240px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--au) 85%,#fff) 0%,var(--au) 35%,transparent 100%);opacity:.6;animation:szhalo 2.6s ease-in-out infinite}
 #dojo .szhalo{transform:none;bottom:auto;aspect-ratio:auto}.szhalo.leg{opacity:.75}
