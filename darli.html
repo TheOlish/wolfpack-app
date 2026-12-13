@@ -1764,7 +1764,10 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
    Duel : une activité de 30 min et plus compte comme une séance, sauf dans le duel Fré <-> Oli. */
 let ACTX=0;
 const ACT={t:'run',del:''};
-const ASP={boxe:['Boxe','🥊'],combat:['MMA / lutte','🤼'],foot:['Foot','⚽'],basket:['Basket','🏀'],natation:['Natation','🏊'],velo:['Vélo','🚴'],raquette:['Tennis / padel','🎾'],yoga:['Yoga / mobilité','🧘'],rando:['Randonnée','🥾'],danse:['Danse','💃'],escalade:['Escalade','🧗'],autre:['Autre sport','⭐']};
+const ASP={boxe:['Boxe','🥊'],combat:['MMA / lutte','🤼'],foot:['Foot','⚽'],basket:['Basket','🏀'],natation:['Natation','🏊'],velo:['Vélo','🚴'],raquette:['Tennis / padel','🎾'],yoga:['Yoga / mobilité','🧘'],rando:['Randonnée','🥾'],danse:['Danse','💃'],pole:['Pole dance','💫'],escalade:['Escalade','🧗'],autre:['Autre sport','⭐']};
+const ASP_TOP={fre:['pole','yoga','danse']};
+const aspLast=()=>{try{const L=ACTS().filter(x=>x.t==='sport'&&x.sp).sort((a,b)=>String(a.date).localeCompare(String(b.date)));return L.length?L[L.length-1].sp:((ASP_TOP[APP]||[])[0]||'')}catch(e){return ''}};
+const aspOrder=()=>{const top=ASP_TOP[APP]||[],E=Object.entries(ASP);return E.filter(([k])=>top.includes(k)).sort((a,b)=>top.indexOf(a[0])-top.indexOf(b[0])).concat(E.filter(([k])=>!top.includes(k)))};
 {const _la=lapply;lapply=function(){_la();try{S.acts=(((lload().state||{}).acts||{}).list)||[]}catch(e){S.acts=[]}}}
 try{S.acts=(((lload().state||{}).acts||{}).list)||[]}catch(e){S.acts=[]}
 const ACTS=()=>Array.isArray(S.acts)?S.acts:[];
@@ -1810,7 +1813,7 @@ function actCard(){const ws=wkStart(today()),we=addD(ws,6),A=ACTS().filter(x=>x.
 function actForm(){const t=ACT.t,days=[0,1,2,3,4,5,6].map(i=>addD(today(),-i));
  const seg=[['run','🏃 Course'],['sport','⚽ Sport'],['muscu','🏋️ Séance libre']].map(([k,l])=>`<button data-at="${k}" class="${t===k?'on':''}">${l}</button>`).join('');
  return `<div class="actbox" role="dialog" aria-label="Ajouter une activité"><h2>Ajouter une activité</h2><div class="actseg">${seg}</div>
- ${t==='sport'?`<label>Sport</label><select id="acsp">${Object.entries(ASP).map(([k,[n,i]])=>`<option value="${k}">${i} ${n}</option>`).join('')}</select><input id="acspx" maxlength="30" placeholder="Lequel ?" style="display:none">`:''}
+ ${t==='sport'?`<label>Sport</label><select id="acsp">${aspOrder().map(([k,[n,i]])=>`<option value="${k}"${k===aspLast()?' selected':''}>${i} ${n}</option>`).join('')}</select><input id="acspx" maxlength="30" placeholder="Lequel ?" style="display:none">`:''}
  <label>Quand</label><select id="acday">${days.map((d,i)=>`<option value="${d}">${i===0?'Aujourd’hui':i===1?'Hier':fmtD(d)}</option>`).join('')}</select>
  <div class="acgrid"><div><label>Durée (min)</label><input id="acmin" inputmode="numeric" placeholder="${t==='run'?'45':'60'}"></div>${t==='run'?`<div><label>Distance (km)</label><input id="ackm" inputmode="decimal" placeholder="8"></div>`:''}</div>
  ${t!=='run'?`<label>Intensité ressentie : <b id="acrv">6</b>/10</label><input type="range" id="acrpe" min="1" max="10" value="6">`:''}
@@ -2072,13 +2075,13 @@ const SZI={
  t_feu:{k:'tal',n:'Omamori du feu',g:'火',c:'#ff6d00',d:'L’envie qui revient quand on commence.'},
  t_lune:{k:'tal',n:'Omamori de la lune',g:'月',c:'#90a4ae',d:'Même les jours de repos comptent.'},
  t_foudre:{k:'tal',n:'Omamori de la foudre',g:'雷',c:'#f5c451',d:'Pour les séances éclair qui sauvent la semaine.'},
- a_flamme:{k:'aura',n:'Aura flamme',c:'#ff6a00',r:1,d:'Un halo de feu autour de ta créature.'},
- a_givre:{k:'aura',n:'Aura givre',c:'#7fe3ff',r:1,d:'Un halo glacé autour de ta créature.'},
- a_neon:{k:'aura',n:'Aura néon',c:'#b04dff',r:1,d:'Un halo cyber violet autour de ta créature.'},
- a_sakura:{k:'aura',n:'Aura sakura',c:'#ff9ec7',r:1,d:'Un halo rose sakura autour de ta créature.'},
- a_jade:{k:'aura',n:'Aura jade',c:'#19c37d',r:1,d:'Un halo vert jade autour de ta créature.'},
- a_or:{k:'aura',n:'Aura d’or impérial',c:'#ffd34d',r:2,d:'Légendaire. Un halo d’or qui pulse autour de ta créature.'},
- a_foudre:{k:'aura',n:'Aura foudre',c:'#fff35c',r:2,d:'Légendaire. Un halo électrique qui crépite autour de ta créature.'},
+ a_flamme:{k:'aura',n:'Aura flamme',c:'#ff6a00',r:1,d:'Un halo de feu autour de ta créature, pendant 7 jours.'},
+ a_givre:{k:'aura',n:'Aura givre',c:'#7fe3ff',r:1,d:'Un halo glacé autour de ta créature, pendant 7 jours.'},
+ a_neon:{k:'aura',n:'Aura néon',c:'#b04dff',r:1,d:'Un halo cyber violet autour de ta créature, pendant 7 jours.'},
+ a_sakura:{k:'aura',n:'Aura sakura',c:'#ff9ec7',r:1,d:'Un halo rose sakura autour de ta créature, pendant 7 jours.'},
+ a_jade:{k:'aura',n:'Aura jade',c:'#19c37d',r:1,d:'Un halo vert jade autour de ta créature, pendant 7 jours.'},
+ a_or:{k:'aura',n:'Aura d’or impérial',c:'#ffd34d',r:2,d:'Légendaire. Un halo d’or qui pulse autour de ta créature, pendant 7 jours.'},
+ a_foudre:{k:'aura',n:'Aura foudre',c:'#fff35c',r:2,d:'Légendaire. Un halo électrique qui crépite autour de ta créature, pendant 7 jours.'},
  c_sakura:{k:'col',n:'Dojo sakura',c:'#ffb7c5',r:1,d:'Une nouvelle couleur pour ton dojo.'},
  c_cyber:{k:'col',n:'Dojo cyber',c:'#00e5ff',r:1,d:'Une nouvelle couleur pour ton dojo.'},
  c_jade:{k:'col',n:'Dojo jade',c:'#00a86b',r:1,d:'Une nouvelle couleur pour ton dojo.'},
@@ -2102,6 +2105,9 @@ function szGot(){const out=[];for(const [d,q] of Object.entries(S.quests||{})){i
  for(const g of (Array.isArray(q.gift)?q.gift:[]))if(g&&g.item&&SZI[g.item])out.push({id:g.item,date:d,at:g.at||d+'T00:00',gift:1})}
  return out.sort((a,b)=>String(a.at).localeCompare(String(b.at)))}
 const szOwned=()=>new Set(szGot().map(x=>x.id));
+const SZ_AURA_MS=7*864e5;
+const szAuraEnd=id=>{let e=0;for(const g of szGot())if(g.id===id){const t=Date.parse(g.at);if(t&&t+SZ_AURA_MS>e)e=t+SZ_AURA_MS}return e};
+const szLive=id=>szAuraEnd(id)>Date.now();
 const szActs=()=>{try{return typeof ACTS==='function'?ACTS():[]}catch(e){return []}};
 const szNq=(d,c)=>{try{return Object.values(qDone(S.quests[d]||{},c||ctx())).filter(Boolean).length}catch(e){return 0}};
 function szMoved(d){return doneLogs().some(l=>l.date===d)||szActs().some(a=>a.date===d&&num(a.min)>=30)}
@@ -2112,7 +2118,7 @@ function szDraw(d){const r=szRng(String(ME||LK)+'|'+APP+'|'+d);
  let dry=0;for(let i=ds.length-1;i>=0;i--){if(S.quests[ds[i]].chest.s)break;dry++}
  const merit=szMerit(d),hit=r()<(merit?.18:.10)||dry>=6;
  if(!hit)return {xp};
- const own=szOwned(),free=a=>a.filter(i=>!own.has(i)),pick=a=>a[Math.floor(r()*a.length)],y=r();
+ const own=new Set([...szOwned()].filter(i=>SZI[i].k!=='aura'||szLive(i))),free=a=>a.filter(i=>!own.has(i)),pick=a=>a[Math.floor(r()*a.length)],y=r();
  let s;
  if(y<.20)s='b_parch';else if(y<.35)s='b_joker';else if(y<.60)s=pick(SZK('defi'));
  else if(y<.85||!merit){const f=free(SZK('tal'));s=f.length?pick(f):'b_parch'}
@@ -2140,7 +2146,7 @@ function szIco(id,sz){const it=SZI[id]||{},s=sz||46,u='sz'+id;
  return `<svg class="szi" width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="#e53935" stroke="#1b1410" stroke-width="2.5"/><circle cx="24" cy="24" r="12" fill="#fff"/><circle cx="24" cy="24" r="5" fill="#e53935"/></svg>`}
 /* aura portée par la créature */
 const SZAK=()=>LK+'_aura2';
-const szAura=()=>{try{const a=localStorage.getItem(SZAK());if(a===null){const g=szGot().filter(x=>SZI[x.id].k==='aura');return g.length?g[g.length-1].id:''}return a&&SZI[a]&&szOwned().has(a)?a:''}catch(e){return ''}};
+const szAura=()=>{try{const a=localStorage.getItem(SZAK());if(a===null){const g=szGot().filter(x=>SZI[x.id].k==='aura'&&szLive(x.id));return g.length?g[g.length-1].id:''}return a&&SZI[a]&&SZI[a].k==='aura'&&szLive(a)?a:''}catch(e){return ''}};
 const szWear=id=>{try{if(id&&SZI[id]&&SZI[id].k==='aura')localStorage.setItem(SZAK(),id)}catch(e){}};
 function szPaintAura(){const a=szAura();document.querySelectorAll('.szhalo').forEach(n=>n.remove());
  document.querySelectorAll('#app .sprbox > canvas,#app .sprbox > img,#dojo .djspr').forEach(n=>{n.classList.remove('szau','szleg','szzap');if(!a)return;
@@ -2151,19 +2157,20 @@ function szPaintAura(){const a=szAura();document.querySelectorAll('.szhalo').for
 const szSyncCols=()=>{const own=szOwned();for(const id of SZK('col'))if(own.has(id)&&!DJC.some(x=>x[0]===SZI[id].c))DJC.splice(DJC.length-1,0,[SZI[id].c,SZI[id].n.replace('Dojo ','')])};
 /* l'aura dans le duel : publiée dans la ligne duel (sans toucher à rev), affichée des deux côtés */
 const SZ_OA={};
-{const _d=duelMine;duelMine=function(){const r=_d.apply(this,arguments);try{const a=szAura();if(a)r.aura=a}catch(e){}return r}}
-{const _s=setOpp;setOpp=function(d){try{SZ_OA[(OTHER&&OTHER.app)||'main']=d&&d.aura||''}catch(e){}return _s.apply(this,arguments)}}
-if(typeof setOpp2==='function'){const _s2=setOpp2;setOpp2=function(d){try{SZ_OA.dar=d&&d.aura||''}catch(e){}return _s2.apply(this,arguments)}}
+{const _d=duelMine;duelMine=function(){const r=_d.apply(this,arguments);try{const a=szAura();if(a){r.aura=a;r.auraEnd=szAuraEnd(a)}}catch(e){}return r}}
+{const _s=setOpp;setOpp=function(d){try{SZ_OA[(OTHER&&OTHER.app)||'main']=d&&d.aura?{a:d.aura,e:+d.auraEnd||0}:null}catch(e){}return _s.apply(this,arguments)}}
+if(typeof setOpp2==='function'){const _s2=setOpp2;setOpp2=function(d){try{SZ_OA.dar=d&&d.aura?{a:d.aura,e:+d.auraEnd||0}:null}catch(e){}return _s2.apply(this,arguments)}}
 function szPaintVs(){document.querySelectorAll('.vs canvas,.vs img').forEach(n=>{let a='';
- if(n.hasAttribute('data-sza'))a=n.getAttribute('data-sza');
- else{const m=n.tagName==='IMG'&&(n.getAttribute('src')||'').match(/(?:^|\/)(fre|oli|dar)\d\.png$/);a=m&&m[1]!==APP?SZ_OA[m[1]]||'':szAura()}
+ const live=o=>o&&o.a&&o.e>Date.now()?o.a:'';
+ if(n.hasAttribute('data-sza'))a=live({a:n.getAttribute('data-sza'),e:+n.getAttribute('data-sze')||0});
+ else{const m=n.tagName==='IMG'&&(n.getAttribute('src')||'').match(/(?:^|\/)(fre|oli|dar)\d\.png$/);a=m&&m[1]!==APP?live(SZ_OA[m[1]]):szAura()}
  n.classList.toggle('szau',!!(a&&SZI[a]&&SZI[a].k==='aura'));if(a&&SZI[a])n.style.setProperty('--au',SZI[a].c)})}
 {const _pa=paintAll;paintAll=function(){const r=_pa.apply(this,arguments);try{szPaintVs()}catch(e){}return r}}
 {const _p=dojoPaint;dojoPaint=function(){const r=_p.apply(this,arguments);try{szPaintAura()}catch(e){}return r}}
 {const _o=dojoOpen;dojoOpen=function(){try{szSyncCols()}catch(e){}const r=_o.apply(this,arguments);try{szPaintAura();const b=document.querySelector('#dojo .djbot');if(b&&!VIEW&&!b.querySelector('.szcb')){const n=szOwned(),k=SZ_COLL.filter(i=>n.has(i)).length;b.insertAdjacentHTML('beforeend',`<button class="szcb" data-sz="coll">🎒 Ma collection · ${k}/${SZ_COLL.length}</button>`)}}catch(e){}return r}}
 /* ouverture du coffre (remplace le tirage au hasard simple) */
 function szModal(o){let el=document.getElementById('rgc');if(el)el.remove();el=document.createElement('div');el.id='rgc';el.setAttribute('role','dialog');el.setAttribute('aria-label',o.gift?'Cadeau':'Coffre du jour');
- const it=o.item&&SZI[o.item],how=it?{aura:'Elle est déjà sur ta créature. Change-la quand tu veux dans ta collection.',col:'Choisis-la en bas de ton dojo ou dans ta collection.',tal:'Rangé dans ta collection (menu ☰).',bonus:'Il s’applique tout seul.',defi:'Le défi s’affiche sur ton accueil jusqu’à minuit.'}[it.k]:'',rv=it?`<div class="szrv${it.r===2?' leg':''}"><small>✨ SURPRISE · ${SZ_TIER(o.item)}</small><div class="szri">${szIco(o.item,64)}</div><b>${esc(it.n)}</b><p>${esc(it.d)}</p><p class="szhow">${how}</p></div>`:'';
+ const it=o.item&&SZI[o.item],how=it?{aura:'Elle brille sur ta créature pendant 7 jours, visible aussi dans le duel.',col:'Choisis-la en bas de ton dojo ou dans ta collection.',tal:'Rangé dans ta collection (menu ☰).',bonus:'Il s’applique tout seul.',defi:'Le défi s’affiche sur ton accueil jusqu’à minuit.'}[it.k]:'',rv=it?`<div class="szrv${it.r===2?' leg':''}"><small>✨ SURPRISE · ${SZ_TIER(o.item)}</small><div class="szri">${szIco(o.item,64)}</div><b>${esc(it.n)}</b><p>${esc(it.d)}</p><p class="szhow">${how}</p></div>`:'';
  el.innerHTML=`<div class="rgcin"><div class="rgrays"></div><div class="rgstage">${rgChestSVG()}<div class="rgglow"></div>${Array.from({length:14},(_,i)=>`<i class="rgsp${i}" style="--a:${i*26}deg;--d:${(i%4)*.06}s"></i>`).join('')}</div>
  <div class="rgrw">${o.gift?`<div class="szgt">Un cadeau ${esc(o.from||'')}</div>${o.msg?`<p class="szmsg">« ${esc(o.msg)} »</p>`:''}`:`<div class="rgxp">+<span>0</span> XP</div><p>${esc(o.msg||'')}</p>`}${rv}<button class="btn gold" data-rg="close">${o.gift?'Merci !':'Merci maître'}</button></div></div>`;
  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('go'));
@@ -2194,10 +2201,10 @@ const szSay=(t,ms)=>{const n=document.querySelector('#szc .szinfo,#szs .szinfo')
 /* collection */
 function szColl(){let el=document.getElementById('szc');const was=!!el;if(el)el.remove();el=document.createElement('div');el.id='szc';el.setAttribute('role','dialog');el.setAttribute('aria-label','Ma collection');
  const own=szOwned(),au=szAura(),col=djCol(),got=szGot();
- const cell=id=>{const it=SZI[id],o=own.has(id),on=(it.k==='aura'&&au===id)||(it.k==='col'&&col===it.c);
-  return `<button class="szcl${o?'':' lock'}${on?' on':''}" ${o?`data-sz="${it.k==='aura'?'eq':it.k==='col'?'dc':'info'}" data-i="${id}"`:'data-sz="lock"'} aria-label="${o?esc(it.n):'À découvrir'}">${o?szIco(id,44):'<span>?</span>'}<em>${o?esc(it.n.replace(/^(Omamori|Aura|Dojo) (de la |de l’|du |d’|de )?/,'')):'???'}</em></button>`};
+ const cell=id=>{const it=SZI[id],o=own.has(id),on=(it.k==='aura'&&au===id)||(it.k==='col'&&col===it.c),ex=o&&it.k==='aura'&&!szLive(id),dl=o&&it.k==='aura'&&!ex?Math.max(1,Math.ceil((szAuraEnd(id)-Date.now())/864e5)):0;
+  return `<button class="szcl${o?'':' lock'}${on?' on':''}${ex?' exp':''}" ${o?`data-sz="${ex?'exp':it.k==='aura'?'eq':it.k==='col'?'dc':'info'}" data-i="${id}"`:'data-sz="lock"'} aria-label="${o?esc(it.n):'À découvrir'}">${o?szIco(id,44):'<span>?</span>'}<em>${o?esc(it.n.replace(/^(Omamori|Aura|Dojo) (de la |de l’|du |d’|de )?/,'')):'???'}</em>${dl?`<i class="szdl">${dl} j</i>`:ex?'<i class="szdl">expirée</i>':''}</button>`};
  const bon=['b_parch','b_joker'].map(id=>[id,got.filter(g=>g.id===id).length]).filter(x=>x[1]);
- el.innerHTML=`<div class="rgveil" data-sz="cclose"></div><aside class="szsh"><button class="rgx" data-sz="cclose" aria-label="Fermer">✕</button><h2>Ma collection</h2><p class="szsub">Les surprises du coffre. Touche une aura ou une couleur pour l’équiper.</p><p class="szinfo" aria-live="polite"></p>
+ el.innerHTML=`<div class="rgveil" data-sz="cclose"></div><aside class="szsh"><button class="rgx" data-sz="cclose" aria-label="Fermer">✕</button><h2>Ma collection</h2><p class="szsub">Les surprises du coffre. Une aura brille 7 jours, puis peut retomber dans le coffre. Touche une aura ou une couleur pour l’équiper.</p><p class="szinfo" aria-live="polite"></p>
  <h3>Auras <small>${SZK('aura').filter(i=>own.has(i)).length}/${SZK('aura').length}</small></h3><div class="szg">${SZK('aura').map(cell).join('')}</div>
  <h3>Couleurs de dojo <small>${SZK('col').filter(i=>own.has(i)).length}/${SZK('col').length}</small></h3><div class="szg">${SZK('col').map(cell).join('')}</div>
  <h3>Omamoris <small>${SZK('tal').filter(i=>own.has(i)).length}/${SZK('tal').length}</small></h3><div class="szg">${SZK('tal').map(cell).join('')}</div>
@@ -2229,6 +2236,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!
  else if(a==='cclose'){const el=document.getElementById('szc');if(el)el.remove()}
  else if(a==='eq'){try{localStorage.setItem(SZAK(),szAura()===i?'':i)}catch(x){}szColl();szPaintAura();try{szPaintVs();if(typeof pubDuel==='function')pubDuel()}catch(x){}szSay(szAura()?`${SZI[i].n} équipée.`:'Aura retirée.')}
  else if(a==='dc'){try{localStorage.setItem(DJK(),SZI[i].c)}catch(x){}szColl();djRepaint();szSay(`${SZI[i].n} appliqué.`)}
+ else if(a==='exp')szSay(`${SZI[i].n} : expirée. Elle peut retomber dans le coffre du jour.`,3200);
  else if(a==='info'||a==='lock')szSay(a==='lock'?'À découvrir dans le coffre du jour.':`${SZI[i].n} : ${SZI[i].d}`,3200);
  else if(a==='send'){const m=document.getElementById('rgm');if(m)m.remove();szSend()}
  else if(a==='sclose'){const el=document.getElementById('szs');if(el)el.remove()}
@@ -2255,6 +2263,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!
 .szcl em{font-style:normal;font-size:10.5px;font-weight:700;text-align:center;line-height:1.15}.szcl.on{border-color:#f5c451;box-shadow:0 0 0 2px rgba(245,196,81,.35)}
 .szcl.lock span{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.06);color:var(--mut);font-weight:900;font-size:18px}.szcl.lock em{color:var(--mut)}
 .szhow{margin-top:6px!important;font-size:12px!important;color:#f5c451!important;font-weight:700}.btn.szsee{width:auto;padding:8px 14px;flex:none}
+.szcl{position:relative}.szdl{font-style:normal;font-size:10px;font-weight:800;color:#f5c451}.szcl.exp{opacity:.5}.szcl.exp .szdl{color:var(--mut)}
 .szinfo{min-height:18px;margin:8px 0 0;font-size:13px;font-weight:700;color:#f5c451}.szinfo.flash{animation:szin .35s both}
 .vs .szau{filter:drop-shadow(0 0 5px var(--au)) drop-shadow(0 0 12px var(--au));animation:szvs 2.6s ease-in-out infinite}@keyframes szvs{50%{filter:drop-shadow(0 0 8px var(--au)) drop-shadow(0 0 18px var(--au))}}
 .szhalo{position:absolute;pointer-events:none;z-index:0;left:50%;bottom:-6%;width:min(120%,240px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--au) 85%,#fff) 0%,var(--au) 35%,transparent 100%);opacity:.6;animation:szhalo 2.6s ease-in-out infinite}

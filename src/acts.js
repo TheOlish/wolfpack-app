@@ -3,7 +3,10 @@
    Duel : une activité de 30 min et plus compte comme une séance, sauf dans le duel Fré <-> Oli. */
 let ACTX=0;
 const ACT={t:'run',del:''};
-const ASP={boxe:['Boxe','🥊'],combat:['MMA / lutte','🤼'],foot:['Foot','⚽'],basket:['Basket','🏀'],natation:['Natation','🏊'],velo:['Vélo','🚴'],raquette:['Tennis / padel','🎾'],yoga:['Yoga / mobilité','🧘'],rando:['Randonnée','🥾'],danse:['Danse','💃'],escalade:['Escalade','🧗'],autre:['Autre sport','⭐']};
+const ASP={boxe:['Boxe','🥊'],combat:['MMA / lutte','🤼'],foot:['Foot','⚽'],basket:['Basket','🏀'],natation:['Natation','🏊'],velo:['Vélo','🚴'],raquette:['Tennis / padel','🎾'],yoga:['Yoga / mobilité','🧘'],rando:['Randonnée','🥾'],danse:['Danse','💃'],pole:['Pole dance','💫'],escalade:['Escalade','🧗'],autre:['Autre sport','⭐']};
+const ASP_TOP={fre:['pole','yoga','danse']};
+const aspLast=()=>{try{const L=ACTS().filter(x=>x.t==='sport'&&x.sp).sort((a,b)=>String(a.date).localeCompare(String(b.date)));return L.length?L[L.length-1].sp:((ASP_TOP[APP]||[])[0]||'')}catch(e){return ''}};
+const aspOrder=()=>{const top=ASP_TOP[APP]||[],E=Object.entries(ASP);return E.filter(([k])=>top.includes(k)).sort((a,b)=>top.indexOf(a[0])-top.indexOf(b[0])).concat(E.filter(([k])=>!top.includes(k)))};
 {const _la=lapply;lapply=function(){_la();try{S.acts=(((lload().state||{}).acts||{}).list)||[]}catch(e){S.acts=[]}}}
 try{S.acts=(((lload().state||{}).acts||{}).list)||[]}catch(e){S.acts=[]}
 const ACTS=()=>Array.isArray(S.acts)?S.acts:[];
@@ -49,7 +52,7 @@ function actCard(){const ws=wkStart(today()),we=addD(ws,6),A=ACTS().filter(x=>x.
 function actForm(){const t=ACT.t,days=[0,1,2,3,4,5,6].map(i=>addD(today(),-i));
  const seg=[['run','🏃 Course'],['sport','⚽ Sport'],['muscu','🏋️ Séance libre']].map(([k,l])=>`<button data-at="${k}" class="${t===k?'on':''}">${l}</button>`).join('');
  return `<div class="actbox" role="dialog" aria-label="Ajouter une activité"><h2>Ajouter une activité</h2><div class="actseg">${seg}</div>
- ${t==='sport'?`<label>Sport</label><select id="acsp">${Object.entries(ASP).map(([k,[n,i]])=>`<option value="${k}">${i} ${n}</option>`).join('')}</select><input id="acspx" maxlength="30" placeholder="Lequel ?" style="display:none">`:''}
+ ${t==='sport'?`<label>Sport</label><select id="acsp">${aspOrder().map(([k,[n,i]])=>`<option value="${k}"${k===aspLast()?' selected':''}>${i} ${n}</option>`).join('')}</select><input id="acspx" maxlength="30" placeholder="Lequel ?" style="display:none">`:''}
  <label>Quand</label><select id="acday">${days.map((d,i)=>`<option value="${d}">${i===0?'Aujourd’hui':i===1?'Hier':fmtD(d)}</option>`).join('')}</select>
  <div class="acgrid"><div><label>Durée (min)</label><input id="acmin" inputmode="numeric" placeholder="${t==='run'?'45':'60'}"></div>${t==='run'?`<div><label>Distance (km)</label><input id="ackm" inputmode="decimal" placeholder="8"></div>`:''}</div>
  ${t!=='run'?`<label>Intensité ressentie : <b id="acrv">6</b>/10</label><input type="range" id="acrpe" min="1" max="10" value="6">`:''}
