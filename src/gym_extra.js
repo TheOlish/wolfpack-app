@@ -49,3 +49,5 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
   if(c)return}}catch(e){}if(n<200)setTimeout(go,1500)};setTimeout(go,2000)})();
 /* le pseudo du quiz devient le nom affiché dans la ligue */
 (()=>{let n=0;const go=async()=>{n++;try{if(ME&&SB&&!VIEW&&GCFG.name){const m=(window.MEMBERS||[]).find(x=>x.user_id===ME);if(m&&m.name!==GN0){await SB.from('members').update({name:GN0}).eq('user_id',ME);m.name=GN0}return}}catch(e){}if(n<200)setTimeout(go,1500)};setTimeout(go,2500)})();
+/* la semaine de l'inscription ne compte pas dans l'historique du duel si elle a commencé après le lundi (semaine incomplète) */
+{const _h=duelHist;duelHist=function(){const st=S.cfg.start;if(!st)return _h.apply(this,arguments);const w=wkStart(st),f=w===st?w:addD(w,7);return _h.apply(this,arguments).filter(([ws])=>ws>=f)}}

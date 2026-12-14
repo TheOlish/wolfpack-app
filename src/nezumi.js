@@ -45,10 +45,10 @@ function nzLessons(){const who=ME_N,opp=OP_N,cr=CREA[S.st.lvl],e=FEM?'e':'';
   {go:()=>nzNav('home'),sel:'#app .infob',i:'montre',x:`Touche ici si tu oublies ce que chacune veut dire. Même un vieux maître a besoin de ses notes.`}]},
  7:{t:'L’évolution',s:[
   {go:()=>nzNav('suivi'),sel:'#app .dex',i:'surpris',x:`Oh ! Personne ne te l’a dit ? Ta créature peut <b>évoluer</b> !`},
-  {go:()=>nzNav('suivi'),sel:null,i:'content',x:`Regarde ici ce qu’il te faut pour la prochaine forme. Ta première semaine est terminée : tu connais maintenant tout mon dojo. À toi de jouer.`}]}}}
+  {go:()=>nzNav('suivi'),sel:null,i:'content',x:`Regarde ici ce qu’il te faut pour la prochaine forme. Ta première semaine est terminée : tu connais maintenant tout mon dojo. À toi de jouer.`,xa:`Regarde ici ce qu’il te faut pour la prochaine forme. Le reste, je te le montrerai en chemin. À toi de jouer : ta séance du jour t’attend au dojo.`}]}}}
 let NZ=null;
 function nzStart(day){const A=nzLessons();let L=A[day];
- if(day==='all'){L={t:'Session test',s:[]};Object.keys(A).forEach(k=>A[k].s.forEach(s=>L.s.push({...s,x:s.xa||s.x,tag:`JOUR ${k} · ${A[k].t}`})))}
+ if(day==='all'){const KEEP={1:[0,1,2],2:[0,2],3:[0,1],7:[0,1]};L={t:'Bienvenue',s:[]};Object.keys(KEEP).forEach(k=>KEEP[k].forEach(j=>{const s=A[k].s[j];L.s.push({...s,x:s.xa||s.x,tag:A[k].t})}))}
  if(!L)return;NZ={day,L,i:0};let el=document.getElementById('nz');if(!el){el=document.createElement('div');el.id='nz';el.setAttribute('role','dialog');el.setAttribute('aria-label','Maître Nezumi');document.body.appendChild(el)}
  el.innerHTML=`<i class="nzspot none"></i><span class="nzday">${day==='all'?'':`JOUR ${day} · ${L.t.toUpperCase()}`}</span><div class="nzbox bot"><img class="nzimg" alt=""><div class="nzdlg"><span class="nzname">MAÎTRE NEZUMI</span><p class="nztxt"></p><div class="nzrow"><span class="nzdots">${L.s.length>8?'<em class="nzn"></em>':L.s.map(()=>'<i></i>').join('')}</span><button class="nzskip" data-nz="skip">Passer</button><button class="nznext" data-nz="next">Suivant ▸</button></div></div></div>`;
  nzStep()}
@@ -59,7 +59,7 @@ function nzStep(){const el=document.getElementById('nz'),s=NZ.L.s[NZ.i];try{s.go
     const low=r.top+h/2>innerHeight*.52;box.className='nzbox '+(low?'top':'bot')}else{sp.classList.add('none');box.className='nzbox bot'}
    const im=el.querySelector('.nzimg');im.style.animation='none';im.offsetWidth;im.style.animation='';im.src=NZI(s.i);
    el.querySelectorAll('.nzdots i').forEach((d,k)=>d.classList.toggle('on',k<=NZ.i));const nn=el.querySelector('.nzn');if(nn)nn.textContent=`${NZ.i+1}/${NZ.L.s.length}`;
-   if(s.tag)el.querySelector('.nzday').textContent=('SESSION TEST · '+s.tag).toUpperCase();
+   if(s.tag)el.querySelector('.nzday').textContent=s.tag.toUpperCase();
    el.querySelector('.nznext').textContent=NZ.i===NZ.L.s.length-1?'Compris !':'Suivant ▸';
    nzType(el.querySelector('.nztxt'),s.x)},t?120:0)},60)}
 function nzType(p,html){clearInterval(NZ.tm);const tmp=document.createElement('div');tmp.innerHTML=html;const full=tmp.textContent;let n=0;p.dataset.full=html;p.textContent='';
