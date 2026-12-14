@@ -23,3 +23,13 @@ Ordre d'application : 00, 10, 20. La version de `can_read` dans `20_friends.sql`
 ## Secrets (jamais dans le dépôt)
 
 Clé `service_role`, mot de passe de la base, clé VAPID privée et secret du déclencheur : dans les secrets des fonctions Edge et dans `app_secrets`.
+
+## Journal d'erreurs
+
+Chaque joueur garde ses 20 dernières erreurs dans sa ligne `state` de clé `errlog` (module `src/errlog.js`). Messages nettoyés : nom de fichier au lieu de l'adresse complète, e-mails masqués. Pour les lire (éditeur SQL) :
+
+```sql
+select m.name, m.app, e.data->>'at' as maj, x->>'t' as quand, x->>'m' as message, x->>'n' as fois, x->>'ua' as appareil, x->>'v' as version
+from state e join members m on m.user_id = e.owner, jsonb_array_elements(e.data->'list') x
+where e.key = 'errlog' order by x->>'t' desc limit 50;
+```

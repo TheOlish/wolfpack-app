@@ -25,7 +25,7 @@ async def main():
     # 2. Rayan entre ton code dans Gymonsters
     g,e2=await page(b,'http://localhost:8765/gym.html',RAY)
     await g.evaluate("localStorage.setItem('gym_cfg',%s);localStorage.setItem('accueil_gym','1')"%json.dumps(CFG));await g.reload();await g.wait_for_timeout(3000)
-    await g.evaluate("document.querySelectorAll('#nz,#nzr,#acc,#obp').forEach(n=>n.remove());const e=document.querySelector('#evo');e&&e.classList.remove('on')")
+    await g.evaluate("document.querySelectorAll('#nz,#nzr,#acc,#obp,#vr').forEach(n=>n.remove());const e=document.querySelector('#evo');e&&e.classList.remove('on')")
     await g.click('#nav [data-v=duel]');await g.wait_for_timeout(1800)
     await g.fill('#frin','oli 23');await g.click('[data-act=frjoin]');await g.wait_for_timeout(600)
     print('code trop court:',await g.evaluate("(document.querySelector('.frinv')||{}).innerText"))
