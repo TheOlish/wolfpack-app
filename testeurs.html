@@ -23,7 +23,7 @@ pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);bor
 </style></head><body><div class="wrap" id="app"></div>
 <script>
 const Q=[
- {k:'nom',t:'text',q:'Ton prénom ou ton pseudo',ph:'Ex. Sam'},
+ {k:'nom',t:'text',opt:1,q:'Ton prénom ou ton pseudo (facultatif)',ph:'Ex. Sam'},
  {k:'age',t:'one',q:'Ta tranche d’âge',o:['18-24','25-34','35-44','45-54','55 et plus']},
  {k:'genre',t:'one',q:'Tu es…',o:['Un homme','Une femme','Autre / je préfère ne pas dire']},
  {k:'activite',t:'multi',q:'Aujourd’hui, ton activité physique, c’est plutôt… (plusieurs choix)',o:['Quasiment rien','De la marche, sans plus','Un sport hors salle (yoga, course, foot…)','La salle de temps en temps','La salle régulièrement, avec un programme']},
@@ -39,21 +39,29 @@ const Q=[
  {k:'avec',t:'multi',q:'Tu te vois t’entraîner… (plusieurs choix)',o:['Seul','En couple','Avec un ami','En groupe']},
  {k:'douleur',t:'text',opt:1,q:'Une douleur ou une blessure à prendre en compte ? (facultatif)',ph:'Ex. genou droit sensible'},
  {k:'attente',t:'area',opt:1,q:'En une phrase : qu’est-ce que tu attends d’une appli comme celle-là ? (facultatif)',ph:'Ce qui te donnerait envie de l’ouvrir chaque jour…'}];
+const SBU='https://gaiclzklhbkxpjgduoxw.supabase.co',SBK='sb_publishable_qFwyTCnZDOAdvEJH6di1uw_9O3esvUe';
 let i=-1,A={},sel=null;const app=document.getElementById('app');const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function txt(){return 'GYMONSTERS · Questionnaire testeur\n\n'+Q.map(x=>{const v=A[x.k];return `• ${x.q.replace(/ \(.*\)$/,'')} : ${Array.isArray(v)?v.join(', '):(v||'–')}`}).join('\n')}
 function render(){
  if(i<0){app.innerHTML=`<div class="hero"><div><h1>Gymonsters</h1><div class="sm" style="color:#eee">Questionnaire testeurs · 3 minutes</div></div></div>
  <h2>Aide-nous à créer l’appli</h2><p class="mut">Gymonsters, c’est une appli de sport en forme de jeu : ta créature évolue avec tes séances, et tu peux défier ton partenaire ou tes amis. Tes réponses nous servent à construire un programme qui marche pour tout le monde, du débutant au sportif confirmé.</p>
- <p class="mut sm">Il n’y a pas de bonne ou de mauvaise réponse. À la fin, tu nous envoies tes réponses sur WhatsApp en un tap.</p><button class="btn" id="go">C’est parti</button>`;
+ <p class="mut sm">Il n’y a pas de bonne ou de mauvaise réponse. À la fin, tu envoies tes réponses en un tap.</p><button class="btn" id="go">C’est parti</button>`;
  document.getElementById('go').onclick=()=>{i=0;render()};return}
  if(i>=Q.length){const t=txt();
-  app.innerHTML=`<h2>Merci ${esc(A.nom||'')} !</h2><p class="mut">Dernière étape : envoie tes réponses à Oli.</p>
-  <label class="chk"><input type="checkbox" id="ok"><span>J’accepte que mes réponses servent uniquement à préparer la version test de Gymonsters. Elles ne seront ni partagées ni revendues.</span></label><div class="err" id="er"></div>
-  <a class="btn" id="wa" href="#">Envoyer sur WhatsApp</a><button class="btn ghost" id="cp">Copier mes réponses</button><button class="btn ghost" id="bk">Modifier mes réponses</button>
+  app.innerHTML=`<h2>Merci ${esc(A.nom||'')} !</h2><p class="mut">Dernière étape : envoie tes réponses.</p>
+  <label class="chk"><input type="checkbox" id="ok"><span>J’accepte que mes réponses, y compris une éventuelle douleur, servent uniquement à concevoir Gymonsters. Elles sont stockées dans l’Union européenne, ne sont ni partagées ni revendues, et seront supprimées après la version test. Pour les faire supprimer avant : thewolfvision@gmail.com.</span></label><div class="err" id="er"></div>
+  <button class="btn" id="sd">Envoyer mes réponses</button><div id="alt" style="display:none"><a class="btn ghost" id="wa" href="#">Envoyer sur WhatsApp</a><button class="btn ghost" id="cp">Copier mes réponses</button></div><button class="btn ghost" id="bk">Modifier mes réponses</button>
   <p class="mut sm" style="margin-top:18px">Aperçu :</p><pre>${esc(t)}</pre>`;
   const ok=document.getElementById('ok'),er=document.getElementById('er');ok.onchange=()=>er.textContent='';
   document.getElementById('wa').onclick=e=>{e.preventDefault();if(!ok.checked){er.textContent='Coche la case pour continuer.';return}location.href='https://wa.me/?text='+encodeURIComponent(t)};
   document.getElementById('cp').onclick=async()=>{if(!ok.checked){er.textContent='Coche la case pour continuer.';return}try{await navigator.clipboard.writeText(t);er.style.color='#9fd39b';er.textContent='Copié ! Colle-le dans un message à Oli.'}catch(x){er.textContent='Sélectionne le texte de l’aperçu et copie-le.'}};
+  document.getElementById('sd').onclick=async()=>{if(!ok.checked){er.textContent='Coche la case pour continuer.';return}
+   const b=document.getElementById('sd');b.disabled=true;b.textContent='Envoi…';
+   try{const r=await fetch(SBU+'/rest/v1/survey',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({data:{...A,v:1}})});if(!r.ok)throw new Error(r.status);
+    try{localStorage.setItem('gm_survey_sent','1')}catch(_){}
+    app.innerHTML=`<h2>C’est envoyé ✓</h2><p class="mut">Merci ${esc(A.nom||'')} ! Tes réponses sont bien arrivées.</p><p class="mut sm">Tu peux partager ce questionnaire à tes amis sportifs (ou pas), toutes les réponses nous aident.</p><button class="btn ghost" id="sh">Partager le questionnaire</button>`;
+    document.getElementById('sh').onclick=async()=>{const u=location.href.split('#')[0];try{if(navigator.share)await navigator.share({title:'Gymonsters',text:'Un questionnaire de 3 minutes pour une appli de sport en forme de jeu :',url:u});else{await navigator.clipboard.writeText(u);document.getElementById('sh').textContent='Lien copié ✓'}}catch(_){}};scrollTo(0,0)}
+   catch(x){b.style.display='none';document.getElementById('alt').style.display='block';er.style.color='#ff8a73';er.textContent='L’envoi n’a pas marché. Envoie-les plutôt sur WhatsApp ou copie-les :'}};
   document.getElementById('bk').onclick=()=>{i=Q.length-1;sel=A[Q[i].k];render()};return}
  const x=Q[i];const v=A[x.k];sel=sel??(x.t==='multi'?(v||[]).slice():v);
  let body='';
