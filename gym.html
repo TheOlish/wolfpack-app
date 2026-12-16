@@ -596,6 +596,7 @@ function vSess(){
    const tk=num(ent.sets[0].tkg);if(tk)tag=`<span class="tag">Échauffement : ${[.5,.7,.85].map(p=>fr(rnd(tk*p,vInc(key)))).join(' kg, ')} kg</span>`;if(ent.sets[0].est)tag+=` <span class="tag est">Charge estimée d’après tes autres exos</span>`}
   else if(sl.t==='kb'){line=`${pr.sets} séries de ${pr.rr[0]} à ${pr.rr[1]} swings — ${resTxt(pr.rpe)}.`;tag=`<span class="tag">KB ${KB_W[S.lad]} kg${KB_W[S.lad+1]?` · vise le haut de la fourchette pour débloquer ${KB_W[S.lad+1]} kg`:' · niveau max'}</span>`}
   else{line=`${pr.sets} séries de ${pr.rr[0]} à ${pr.rr[1]} reps${sl.uni?' par côté':''} — ${resTxt(pr.rpe)}.`;const sg=dpSugg(sl,key,pr,cur.id);if(sg.tag)tag=`<span class="tag${sg.est?' est':''}">${esc(sg.tag)}</span>`}
+  if(sl.rest&&!sl.ss&&sl.t!=='kb')line+=` Repos ${sl.rest>=60?String(Math.round(sl.rest/30)/2).replace('.',',')+' min':sl.rest+' s'} entre les séries.`;
   const ssI=sl.ss?day.ex.filter(x=>x.ss===sl.ss).indexOf(sl):-1;const lt=lastTxt(key,cur.id);
   const opts=(sl.t==='kb')?'':`<select class="vsel" data-f="var" data-slot="${slotId(sl)}" aria-label="Exercice utilisé">${sl.v.map(v=>`<option value="${v}"${v===key&&!ent.alt?' selected':''}>${esc(vName(v))}</option>`).join('')}<option value="__alt"${ent.alt!=null&&ent.alt!==''||ent.altOn?' selected':''}>Autre exercice…</option></select>`;
   h+=`<div class="card ex">${sl.ss?`<span class="tag" style="margin:0 0 8px">Superset ${sl.ss} · ${ssI+1}/2 — ${ssI===0?'enchaîne direct':'puis repos'}</span><br>`:''}${sl.t==='kb'?`<span class="xs mut">Kettlebell · niveau ${S.lad+1}/4 (${KB_W[S.lad]} kg)</span>`:''}<h3>${esc(ent.alt?ent.alt:ent.n)}</h3><p class="pres">${line}</p>${tag}
@@ -956,9 +957,13 @@ function vQuests(c,q,qd){
  return h+`<p class="xs mut">Chaque quête validée rapporte 10 XP et des points de duel. Elles se remettent à zéro chaque jour.</p>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=qchk]');if(!b)return;const k=b.dataset.k;if(!GQ[k]||!GQ[k].b)return;e.stopPropagation();e.preventDefault();
  const on=!!(S.quests[today()]||{})[k];await saveQuest(k,!on);if(!on)toast('Quête validée : +10 XP');rerender()},true);
+{const _sy=sync;sync=async function(){const r=await _sy.apply(this,arguments);window.GSYNCED=1;return r}}
 /* config enregistrée dans le compte : même programme sur tous ses appareils */
-(()=>{let n=0;const go=()=>{n++;try{if(ME&&S.mode==='cloud'&&!VIEW){const L=lload(),c=L.state&&L.state.gymcfg;
+(()=>{let n=0;const go=()=>{n++;try{if(ME&&S.mode==='cloud'&&!VIEW&&window.GSYNCED){const L=lload(),c=L.state&&L.state.gymcfg;
   if(c&&!localStorage.getItem('gym_cfg')){localStorage.setItem('gym_cfg',JSON.stringify(c));location.reload();return}
+  /* quiz refait avant de se connecter sur un nouvel appareil : on garde le programme déjà enregistré dans le compte */
+  if(c&&localStorage.getItem('gz_anon')&&c.at!==GCFG.at){localStorage.removeItem('gz_anon');localStorage.setItem('gym_cfg',JSON.stringify(c));location.reload();return}
+  try{localStorage.removeItem('gz_anon')}catch(e){}
   if(localStorage.getItem('gym_cfg')&&(!c||c.at!==GCFG.at)){put('state','gymcfg',GCFG);return}
   if(c)return}}catch(e){}if(n<200)setTimeout(go,1500)};setTimeout(go,2000)})();
 /* le pseudo du quiz devient le nom affiché dans la ligue */
@@ -991,7 +996,7 @@ function gzStep(){const el=document.getElementById('qz');if(!el)return;const Q=G
   el.innerHTML=`<div class="qzbox">${gzHead(GZ.i?'nz-pense.webp':'nz-montre.webp',`${intro}Question ${GZ.i+1} sur ${GQZ.length}.`)}<h2>${esc(Q.q)}</h2>
   ${Q.type==='text'?`<input id="gzname" maxlength="18" placeholder="${esc(Q.ph)}" value="${esc(cur||'')}" style="width:100%;font-size:17px;padding:14px;border-radius:12px"><button class="btn full" style="margin-top:12px" data-gz="next">Continuer</button>`
   :Q.o.map(([t,v],j)=>`<button class="qzo${Q.multi&&(cur||[]).includes(v)?' on':''}" data-gz="opt" data-j="${j}">${esc(t)}</button>`).join('')+(Q.multi?`<button class="btn full" style="margin-top:10px" data-gz="next">Continuer</button>`:'')}
-  ${GZ.i?`<button class="mini" data-gz="back">← Retour</button>`:''}</div>`;
+  ${GZ.i?`<button class="mini" data-gz="back">← Retour</button>`:(ME?'':`<button class="mini" data-gz="have">J’ai déjà un compte : me connecter</button>`)}</div>`;
   if(Q.type==='text')setTimeout(()=>{const i=document.getElementById('gzname');i&&i.focus()},50);return}
  if(!GZ.crea){const sc={};const add=(k,v)=>sc[k]=(sc[k]||0)+v;
   const pc=(GPROG[GZ.a.prog]||{}).cr;if(pc)add(pc,4);for(const [k,v] of Object.entries(GSTY[GZ.a.style]||{}))add(k,v);
@@ -1013,10 +1018,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!
  if(act==='next'){if(Q&&Q.type==='text'){const v=(document.getElementById('gzname').value||'').trim();if(!v){toast('Écris ton prénom ou ton pseudo.');return}GZ.a.name=v}
   if(Q&&Q.k==='quests'&&(GZ.a.quests||[]).length<2){toast('Choisis 2 habitudes.');return}
   if(Q&&Q.k==='pains')GZ.a.pains=GZ.a.pains||[];GZ.i++;return gzStep()}
+ if(act==='have'){try{sessionStorage.setItem('gz_have','1')}catch(e){}const q=document.getElementById('qz');q&&q.remove();if(!ME&&typeof loginView==='function')loginView();return}
  if(act==='crea'){GZ.crea=b.dataset.k;return gzStep()}
  if(act==='go'){const prog=(document.getElementById('gzprog')||{}).value||GZ.a.prog;
   const cfg={...GDEF,...GZ.a,prog,crea:GZ.crea,start:today(),at:Date.now()};delete cfg.style;
-  try{localStorage.setItem('gym_cfg',JSON.stringify(cfg))}catch(_){}
+  try{localStorage.setItem('gym_cfg',JSON.stringify(cfg));if(!ME)localStorage.setItem('gz_anon','1')}catch(_){}
   document.getElementById('qz').innerHTML=`<div class="qzbox" style="text-align:center"><img src="dojo-${GZ.crea}.jpg" alt="" style="width:100%;border-radius:12px;max-height:46vh;object-fit:cover"><h2 style="margin:14px 0 4px">Ton dojo est prêt !</h2><p class="sm">Dernière étape : créer ton compte, pour garder ta progression.</p></div>`;
   setTimeout(()=>location.reload(),1600)}},true);
 (()=>{const st=document.createElement('style');st.textContent=`#qz{position:fixed;inset:0;z-index:99000;background:radial-gradient(circle at 50% 0%,#2a2140,#0b0a10 70%);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);color:#f6efe2}
@@ -1032,7 +1038,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!
 #qz .qzrec b{font-size:18px}#qz .qzrec span{display:block;font-size:13.5px;line-height:1.4;margin-top:4px;opacity:.9}#qz .qzrec span b{font-size:inherit}
 #qz .mini{display:block;margin:14px auto 0;background:none;border:0;color:#b9a888;font:600 13px Inter,sans-serif;cursor:pointer}`;document.head.appendChild(st)})();
 /* le quiz passe avant la création du compte ; la visite de Nezumi et le popup du duel attendent */
-(()=>{let n=0;const go=()=>{n++;if(!qzWait())return;if(!document.getElementById('acc')&&!document.getElementById('ob'))gzShow();else if(n<900)setTimeout(go,700)};setTimeout(go,900)})();
+/* un joueur qui a déjà un compte (nouveau téléphone, icône d'écran d'accueil) retrouve son programme au lieu de refaire le quiz */
+const gzSess=()=>{try{return Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){return false}};
+let gzCloud=0;
+(()=>{let n=0;const go=()=>{n++;if(!qzWait())return;
+ let hold=false;try{hold=sessionStorage.getItem('gz_have')==='1'||gzSess()}catch(e){}
+ if(hold){if(!(ME&&S.mode==='cloud'&&window.GSYNCED)){if(n<900)setTimeout(go,700);return}if(++gzCloud<5){setTimeout(go,700);return}}
+ if(!document.getElementById('acc')&&!document.getElementById('ob'))gzShow();else if(n<900)setTimeout(go,700)};setTimeout(go,900)})();
 {const _bp=bootPopup;bootPopup=function(){if(qzWait())return;return _bp()}}
 
 /* ---------- qui est qui (Fré, Oli, Darli) ---------- */

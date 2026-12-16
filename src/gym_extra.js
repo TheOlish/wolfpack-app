@@ -42,9 +42,13 @@ function vQuests(c,q,qd){
  return h+`<p class="xs mut">Chaque quête validée rapporte 10 XP et des points de duel. Elles se remettent à zéro chaque jour.</p>`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=qchk]');if(!b)return;const k=b.dataset.k;if(!GQ[k]||!GQ[k].b)return;e.stopPropagation();e.preventDefault();
  const on=!!(S.quests[today()]||{})[k];await saveQuest(k,!on);if(!on)toast('Quête validée : +10 XP');rerender()},true);
+{const _sy=sync;sync=async function(){const r=await _sy.apply(this,arguments);window.GSYNCED=1;return r}}
 /* config enregistrée dans le compte : même programme sur tous ses appareils */
-(()=>{let n=0;const go=()=>{n++;try{if(ME&&S.mode==='cloud'&&!VIEW){const L=lload(),c=L.state&&L.state.gymcfg;
+(()=>{let n=0;const go=()=>{n++;try{if(ME&&S.mode==='cloud'&&!VIEW&&window.GSYNCED){const L=lload(),c=L.state&&L.state.gymcfg;
   if(c&&!localStorage.getItem('gym_cfg')){localStorage.setItem('gym_cfg',JSON.stringify(c));location.reload();return}
+  /* quiz refait avant de se connecter sur un nouvel appareil : on garde le programme déjà enregistré dans le compte */
+  if(c&&localStorage.getItem('gz_anon')&&c.at!==GCFG.at){localStorage.removeItem('gz_anon');localStorage.setItem('gym_cfg',JSON.stringify(c));location.reload();return}
+  try{localStorage.removeItem('gz_anon')}catch(e){}
   if(localStorage.getItem('gym_cfg')&&(!c||c.at!==GCFG.at)){put('state','gymcfg',GCFG);return}
   if(c)return}}catch(e){}if(n<200)setTimeout(go,1500)};setTimeout(go,2000)})();
 /* le pseudo du quiz devient le nom affiché dans la ligue */
