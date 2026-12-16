@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
   const st = (o: string, k: string) => (states || []).find((r: any) => r.owner === o && r.key === k)?.data;
   const sent = new Set((sentRows || []).map((r: any) => r.owner + "|" + r.tag));
   const now = Date.now(), P = paris(), ws = monday(P.date), lastWs = addDays(ws, -7);
-  const soft = P.h >= 8 && P.h < 22;
+  const soft = P.h >= 8 && P.h < 23; // 22 h : seulement le rappel des quêtes
   const out: any[] = [], marks: any[] = [];
 
   async function send(u: any, tag: string, title: string, body: string) {
@@ -133,7 +133,7 @@ Deno.serve(async (req) => {
             a < b ? `Tu es à ${pts(b - a)} de ${o.name}. Il reste quelques heures pour passer devant.` : a > b ? `Tu mènes de ${pts(a - b)} sur ${o.name}. Tiens bon jusqu'à minuit.` : `Égalité avec ${o.name}. Une quête de plus peut faire la différence.`);
       }
       // 5) Évolution ou record de l'adversaire
-      if (od && !fresh.includes(o.app)) {
+      if (od && !fresh.includes(o.app) && P.h < 22) {
         const lv = od.lvl | 0, pr = od.pr | 0, leg = o.app === "fre" || u.app === "fre";
         const seenLv = has(u, `lvl:${o.app}:${lv}`) || (leg && has(u, "lvl:" + lv));
         if (!seenLv) { if (await daily("evo" + sfx, `🔥 ${o.name} a évolué`, `${o.name} est maintenant ${od.crea || "plus fort"}${od.status ? " · " + od.status : ""}.`)) mark(u, `lvl:${o.app}:${lv}`); }
@@ -142,12 +142,12 @@ Deno.serve(async (req) => {
       }
     }
     // 3) Début de la semaine de décharge
-    if (DELOAD[u.app] === P.date && P.h >= 9)
+    if (DELOAD[u.app] === P.date && P.h >= 9 && P.h < 22)
       await daily("deload", "🧘 Semaine de décharge", "Cette semaine, charges allégées pour bien récupérer. C'est prévu au programme, les progrès arrivent après.");
-    // 6) Quêtes restantes à 20 h
-    if (P.h >= 20 && me) {
+    // 6) Quêtes restantes à 22 h, seulement si au moins une quête a été validée dans la journée (recueil de règles)
+    if (P.h >= 22 && me) {
       const q = +(me.quests?.[P.date] || 0);
-      if (q < 4) await daily("quests", `🎯 Encore ${4 - q} quête${4 - q > 1 ? "s" : ""}`, `Il te reste ${4 - q} quête${4 - q > 1 ? "s" : ""} du jour à valider avant minuit.`);
+      if (q >= 1 && q < 4) await daily("quests", `🎯 Encore ${4 - q} quête${4 - q > 1 ? "s" : ""}`, `Il te reste ${4 - q} quête${4 - q > 1 ? "s" : ""} du jour à valider avant minuit.`);
     }
   }
 
