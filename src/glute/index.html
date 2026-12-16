@@ -230,21 +230,24 @@ J2:{n:'Haut du corps',s:'3 supersets + marche inclinée',min:35,fin:'walk',ex:[
  {id:'latr',ss:'B',v:['latr','latr_m','latr_c'],t:'dp',sets:3,rr:[12,20],rpe:9,rest:75,c:'Monte jusqu’aux épaules, pas plus. Lente à la descente.'},
  {id:'kick',ss:'C',v:['kick','kick_m'],t:'dp',sets:2,rr:[12,15],rpe:9,uni:1,rest:15,c:'Buste penché, jambe vers l’arrière et un peu vers l’extérieur.'},
  {id:'tri',ss:'C',v:['tri','tri_db'],t:'dp',sets:2,rr:[10,15],rpe:9,rest:60,c:'Coudes fixes le long du corps.'}]},
-J3:{n:'Cuisses + Fessiers',s:'Presse lourde + exercice une jambe',min:55,fin:'sled',ex:[
+J3:{n:'Cuisses + Fessiers',s:'Presse lourde + exercice une jambe',min:65,fin:'walk',ex:[
  {id:'press',v:['press','press45','hack','belt','squat_smith'],t:'top',bo:2,rOff:2,rest:150,c:'Pieds hauts et écartés = plus de fessiers. Descends bas sans décoller les fesses.'},
  {id:'uni',lad:1,t:'dp',sets:3,rr:[8,12],rpe:8,uni:1,rest:75},
  {id:'htp',v:['htp','htp_bb','htp_m'],t:'dp',sets:3,rr:[10,12],rpe:8,rest:90,c:'Plus léger que le J1. 2 secondes en haut à chaque rep.'},
  {id:'hyper',v:['hyper','gm_smith'],t:'dp',sets:3,rr:[12,20],rpe:8,rest:60,c:'Dos légèrement rond, pieds ouverts, pousse les hanches dans le coussin. Disque contre la poitrine si trop facile.'}]},
-J4:{n:'Bonus — Pump + cardio',s:'Optionnel : léger + cardio tranquille',min:50,fin:'z2',opt:1,ex:[
+J4:{n:'Bonus — Pump + cardio',s:'Optionnel : léger + cardio tranquille',min:55,fin:'walk2',opt:1,ex:[
  {id:'htm',v:['htm','ht_bb','ht_smith'],t:'dp',sets:3,rr:[12,15],rpe:8,rest:75},
  {id:'pull',v:['pull'],t:'dp',sets:3,rr:[12,15],rpe:8,rest:60,c:'Charnière de hanche : les fesses partent en arrière, bras passifs, en haut pousse les hanches et serre sans te pencher en arrière.'},
  {id:'abd2',v:['abd2','abd_cable'],t:'dp',sets:3,rr:[20,30],rpe:9,rest:45},
  {id:'lat2',v:['lat2','lat','lat_m'],t:'dp',sets:2,rr:[10,15],rpe:8,rest:60}]}};
 const TOPS=[[[10,7],[8,7.5],[8,8]],[[8,7.5],[6,8],[6,8.5]],[[6,8],[5,8.5],[5,9]]];
-const MACH=['Stairmaster','Marche inclinée','Vélo','Elliptique','Sled','Rameur','Corde à sauter','Autre'];
-const FIN={stair:{m:'Stairmaster',v:[8,10,12],dl:6},walk:{m:'Marche inclinée',v:[15,20,25],dl:15},sled:{m:'Sled',v:[6,8,8],dl:4},z2:{m:'Vélo',v:[25,30,35],dl:20}};
+const MACH=['Stairmaster','Marche inclinée','Tapis 10-20-30','Vélo','Elliptique','Sled','Rameur','Corde à sauter','Autre'];
+const FIN={stair:{m:'Stairmaster',v:[8,10,12],dl:6,how:'Alterne 2 min tranquille (niveau 6) et 1 min rapide (niveau 8 à 9). Sans t’appuyer sur les barres : c’est tes fessiers qui montent, pas tes bras.'},
+ walk:{m:'Marche inclinée',v:[20,25,30],dl:15,how:'Pente 10 à 12 %, 5 à 5,5 km/h, sans te tenir aux barres. Quand ça devient facile, +1 % de pente (15 % max).'},
+ hiit:{m:'Tapis 10-20-30',v:[20,27,34],dl:15,lab:['2 blocs, environ 20 min','3 blocs, environ 27 min','4 blocs, environ 34 min'],dll:'1 bloc, environ 15 min',how:'5 min de marche pour t’échauffer. Un bloc = 5 fois de suite : 30 s de footing lent (7 à 8 km/h), 20 s de footing (9 à 10 km/h), 10 s de sprint (12 à 14 km/h, la vitesse la plus haute que tu tiens sans danger). 2 min de marche entre les blocs, 3 min de marche pour finir. Astuce : le tapis met quelques secondes à accélérer, appuie sur la vitesse du sprint dès la fin des 20 s.'},
+ walk2:{m:'Marche inclinée',v:[25,30,35],dl:20,how:'Pente 10 à 12 %, 5 à 5,5 km/h, sans te tenir aux barres. Rythme tranquille : tu dois pouvoir parler.'}};
 const unitOf=m=>m==='Sled'?'allers':'min';
-const lvlOf=m=>m==='Marche inclinée'?'pente %':m==='Sled'?'kg':'niveau';
+const lvlOf=m=>m==='Marche inclinée'?'pente %':m==='Sled'?'kg':m==='Tapis 10-20-30'?'km/h sprint':'niveau';
 const STEPS=[7000,8500,10000];
 const BLOCKS=['Fondation','Construction','Intensification'];
 const DEF={start:'2026-11-23',kcal:1950,p:145,f:65,c:195,eau:2.5,note:'',seeds:{ht:{w:150,r:10,rpe:7},rdl:{w:90,r:8,rpe:8.5},press:{w:225,r:10,rpe:8},lat:{w:50,r:12,rpe:8}}};
@@ -499,7 +502,7 @@ function vSess(){
  h+=`<button class="btn ghost full" data-act="xadd">+ Ajouter un exercice</button>`;
  const f=FIN[day.fin],fv=c.dl?f.dl:f.v[c.b-1];
  h+=loveCard(CARDIO_PRE[seeded(cur.id+'c',CARDIO_PRE.length)]);
- h+=`<div class="card"><span class="badge go">XP × 2</span><h3 style="margin-top:8px">Cardio</h3><p class="pres">Objectif : ${f.m.toLowerCase()}, ${fv} ${unitOf(f.m)}</p>
+ h+=`<div class="card"><span class="badge go">XP × 2</span><h3 style="margin-top:8px">Cardio</h3><p class="pres">Objectif : ${f.m.toLowerCase()}, ${f.lab?(c.dl?f.dll:f.lab[c.b-1]):fv+' '+unitOf(f.m)}</p>${f.how?`<p class="sm mut" style="margin:-2px 0 10px">${f.how}</p>`:''}
  ${cur.cardio.map((cd,j)=>`<div class="cardio"><select data-f="cm" data-j="${j}" aria-label="Machine">${MACH.map(m=>`<option${m===cd.m?' selected':''}>${m}</option>`).join('')}</select><input inputmode="decimal" data-f="cq" data-j="${j}" value="${esc(cd.q)}" placeholder="${unitOf(cd.m)}" aria-label="Durée"><input data-f="cl" data-j="${j}" value="${esc(cd.lv)}" placeholder="${lvlOf(cd.m)}" aria-label="Niveau"></div>`).join('')}
  <button class="btn ghost full" style="margin-top:8px" data-act="cadd">+ un autre cardio</button></div>
  <div class="card"><h2>Ton ressenti</h2><p class="q">Ton énergie aujourd’hui</p><div class="chips">${NRJ.map((n,i)=>`<button data-act="nrj" data-v="${i+1}" class="${cur.fb.nrj==i+1?'on':''}">${n}</button>`).join('')}</div>
