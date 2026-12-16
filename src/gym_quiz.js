@@ -1,7 +1,7 @@
 /* ---------- Gymonsters : quiz d'arrivée (avant la création du compte) ---------- */
 const GQZ=[
  {k:'name',q:'Comment je dois t’appeler ?',type:'text',ph:'Ton prénom ou ton pseudo'},
- {k:'prog',q:'Ton objectif n°1 ?',o:[['Prendre du muscle','masse'],['Gagner en force','force'],['Perdre du gras','perte'],['Fessiers et jambes','fessiers'],['Être en forme','forme'],['Explosivité, sports de combat','explo'],['Courir plus loin','running'],['Nager','natation'],['Un peu de tout','hybride']]},
+ {k:'prog',q:'Ton objectif n°1 ?',o:[['Prendre du muscle','masse'],['Gagner en force','force'],['Perdre du gras','perte'],['Fessiers et jambes','fessiers'],['Être en forme','forme'],['Explosivité','explo'],['Sports de combat, boxe','combat'],['Street workout, poids du corps','street'],['Souplesse et mobilité','mobilite'],['Courir plus loin','running'],['Nager','natation'],['Un peu de tout','hybride']]},
  {k:'lvl',q:'Ton niveau en musculation ?',o:[['Débutant (jamais ou moins de 6 mois)',1],['Intermédiaire (6 mois à 2 ans)',2],['Confirmé (plus de 2 ans)',3]]},
  {k:'lieu',q:'Où tu t’entraînes surtout ?',o:[['En salle','S'],['À la maison, avec des haltères','H'],['Sans matériel (maison, parc)','P']]},
  {k:'days',q:'Combien de séances par semaine ?',o:[['2',2],['3',3],['4',4],['5',5],['6 ou plus',6]]},
@@ -11,7 +11,9 @@ const GQZ=[
  {k:'quests',q:'Choisis 2 habitudes à travailler',multi:2,o:[['Mieux dormir','sommeil'],['Moins fumer','cig'],['Plus de légumes','vert'],['Moins de sucre','sucre'],['Moins d’alcool','alcool'],['Moins d’écrans le soir','ecran'],['Lire','lecture'],['Méditer','medit']]},
  {k:'suivi',q:'Ton suivi idéal ?',o:[['Complet : charges, séries, progression','complet'],['Simple : l’essentiel, sans prise de tête','simple']]},
  {k:'style',q:'Ton style ?',o:[['Calme et régulier','calme'],['Explosif','explo'],['Compétiteur','compet'],['À mon rythme','rythme'],['Je repousse souvent à demain','repousse']]}];
-const GANI={paresseux:{n:'Le Paresseux',t:'Lent mais inarrêtable.'},gorille:{n:'Le Gorille',t:'La masse et la puissance.'},loup:{n:'Le Loup',t:'La force brute.'},lapin:{n:'Le Lapin',t:'Remise en forme et régularité.'},panthere:{n:'La Panthère',t:'Explosive et agile.'},aigle:{n:'L’Aigle',t:'L’endurance, voir loin.'},requin:{n:'Le Requin',t:'Infatigable, toujours en mouvement.'},taureau:{n:'Le Taureau',t:'Des jambes et des fessiers en acier.'}};
+const GANI={paresseux:{n:'Le Paresseux',t:'Lent mais inarrêtable.'},gorille:{n:'Le Gorille',t:'La masse et la puissance.'},loup:{n:'Le Loup',t:'La force brute.'},lapin:{n:'Le Lapin',t:'Remise en forme et régularité.'},panthere:{n:'La Panthère',t:'Explosive et agile.'},aigle:{n:'L’Aigle',t:'L’endurance, voir loin.'},requin:{n:'Le Requin',t:'Infatigable, toujours en mouvement.'},taureau:{n:'Le Taureau',t:'Des jambes et des fessiers en acier.'},serpent:{n:'Le Serpent',t:'Souple, fluide, insaisissable.'},kangourou:{n:'Le Kangourou',t:'Les poings, les appuis et le souffle.'},chimpanze:{n:'Le Chimpanzé',t:'Maître de la barre et du poids du corps.'},araignee:{n:'L’Araignée',t:'Agile, touche-à-tout, elle grimpe partout.'}};
+/* un programme nouveau n'apparaît que quand les images de sa créature sont prêtes */
+function gzOk(k){const g=GPROG[k];return !g||!g.nw||GHAS(g.cr)}
 const GSTY={calme:{paresseux:2,requin:2},explo:{panthere:3},compet:{loup:2,gorille:2,taureau:1},rythme:{lapin:3,paresseux:1},repousse:{paresseux:4}};
 const GZ={i:0,a:{}};
 const qzWait=()=>{try{return !localStorage.getItem('gym_cfg')}catch(e){return false}};
@@ -22,20 +24,20 @@ function gzStep(){const el=document.getElementById('qz');if(!el)return;const Q=G
   const cur=GZ.a[Q.k];
   el.innerHTML=`<div class="qzbox">${gzHead(GZ.i?'nz-pense.webp':'nz-montre.webp',`${intro}Question ${GZ.i+1} sur ${GQZ.length}.`)}<h2>${esc(Q.q)}</h2>
   ${Q.type==='text'?`<input id="gzname" maxlength="18" placeholder="${esc(Q.ph)}" value="${esc(cur||'')}" style="width:100%;font-size:17px;padding:14px;border-radius:12px"><button class="btn full" style="margin-top:12px" data-gz="next">Continuer</button>`
-  :Q.o.map(([t,v],j)=>`<button class="qzo${Q.multi&&(cur||[]).includes(v)?' on':''}" data-gz="opt" data-j="${j}">${esc(t)}</button>`).join('')+(Q.multi?`<button class="btn full" style="margin-top:10px" data-gz="next">Continuer</button>`:'')}
+  :Q.o.map(([t,v],j)=>Q.k==='prog'&&!gzOk(v)?'':`<button class="qzo${Q.multi&&(cur||[]).includes(v)?' on':''}" data-gz="opt" data-j="${j}">${esc(t)}</button>`).join('')+(Q.multi?`<button class="btn full" style="margin-top:10px" data-gz="next">Continuer</button>`:'')}
   ${GZ.i?`<button class="mini" data-gz="back">← Retour</button>`:(ME?'':`<button class="mini" data-gz="have">J’ai déjà un compte : me connecter</button>`)}</div>`;
   if(Q.type==='text')setTimeout(()=>{const i=document.getElementById('gzname');i&&i.focus()},50);return}
  if(!GZ.crea){const sc={};const add=(k,v)=>sc[k]=(sc[k]||0)+v;
-  const pc=(GPROG[GZ.a.prog]||{}).cr;if(pc)add(pc,4);for(const [k,v] of Object.entries(GSTY[GZ.a.style]||{}))add(k,v);
+  const pc=(GPROG[GZ.a.prog]||{}).cr;if(pc&&GHAS(pc))add(pc,4);for(const [k,v] of Object.entries(GSTY[GZ.a.style]||{}))add(k,v);
   if(GZ.a.lieu!=='S')add('paresseux',1),add('lapin',1);if(GZ.a.lvl===1)add('lapin',1);if(GZ.a.lvl===3)add('loup',1),add('gorille',1);
-  const top=Object.keys(GANI).sort((a,b)=>(sc[b]||0)-(sc[a]||0)).slice(0,3);
+  const top=Object.keys(GANI).filter(GHAS).sort((a,b)=>(sc[b]||0)-(sc[a]||0)).slice(0,3);
   el.innerHTML=`<div class="qzbox">${gzHead('nz-content.webp','Voilà les 3 créatures qui te ressemblent le plus. Elle grandira avec chacune de tes séances.')}
   ${top.map((k,i)=>`<button class="qzc" data-gz="crea" data-k="${k}"><img src="dojo-${k}.jpg" alt=""><span><b>${i?'':'<em>LE PLUS PROCHE</em>'}${esc(GANI[k].n)}</b><small>${esc(GANI[k].t)}</small></span></button>`).join('')}
   <button class="mini" data-gz="back">← Retour</button></div>`;return}
  const G=GPROG[GZ.a.prog]||GPROG.forme,L=['','Débutant','Intermédiaire','Confirmé'][GZ.a.lvl],lieu={S:'en salle',H:'à la maison avec haltères',P:'sans matériel'}[GZ.a.lieu];
  el.innerHTML=`<div class="qzbox">${gzHead('nz-montre.webp',`Parfait${GZ.a.name?' '+esc(GZ.a.name):''}. Voici ton programme. Tu pourras le changer plus tard depuis le menu.`)}
- <div class="qzrec"><img src="dojo-${GZ.crea}.jpg" alt=""><div><b>${esc(GANI[GZ.crea].n)}</b><span>Programme <b>${esc(G.n)}</b> · ${L}</span><span>${GZ.a.days} séances par semaine · ${GZ.a.dur>60?'plus d’1 h':GZ.a.dur+' min'} · ${lieu}</span>${(GZ.a.pains||[]).length?`<span>Exercices adaptés : ${GZ.a.pains.map(p=>({genou:'genou',dos:'dos',epaule:'épaule'})[p]).join(', ')}</span>`:''}</div></div>
- <label class="xs" style="display:block;margin:14px 2px 6px;opacity:.8">Changer d’objectif</label><select id="gzprog" style="width:100%;padding:12px;border-radius:12px;font-size:15px">${Object.entries(GPROG).map(([k,g])=>`<option value="${k}"${k===GZ.a.prog?' selected':''}>${esc(g.n)}</option>`).join('')}</select>
+ <div class="qzrec"><img src="dojo-${GZ.crea}.jpg" alt=""><div><b>${esc(GANI[GZ.crea].n)}</b><span>Programme <b>${esc(G.n)}</b> · ${L}</span>${G.need?`<span>${esc(G.need)}</span>`:''}<span>${GZ.a.days} séances par semaine · ${GZ.a.dur>60?'plus d’1 h':GZ.a.dur+' min'} · ${lieu}</span>${(GZ.a.pains||[]).length?`<span>Exercices adaptés : ${GZ.a.pains.map(p=>({genou:'genou',dos:'dos',epaule:'épaule'})[p]).join(', ')}</span>`:''}</div></div>
+ <label class="xs" style="display:block;margin:14px 2px 6px;opacity:.8">Changer d’objectif</label><select id="gzprog" style="width:100%;padding:12px;border-radius:12px;font-size:15px">${Object.entries(GPROG).filter(([k])=>gzOk(k)).map(([k,g])=>`<option value="${k}"${k===GZ.a.prog?' selected':''}>${esc(g.n)}</option>`).join('')}</select>
  <button class="btn full" style="margin-top:14px" data-gz="go">C’est parti !</button><button class="mini" data-gz="back">← Retour</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!b)return;e.preventDefault();e.stopPropagation();const act=b.dataset.gz,Q=GQZ[GZ.i];
  if(act==='back'){if(GZ.crea&&GZ.i>=GQZ.length)GZ.crea=null;else GZ.i=Math.max(0,GZ.i-1);return gzStep()}

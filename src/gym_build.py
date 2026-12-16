@@ -1,9 +1,11 @@
 import re
 from darli_build import darli_src, dar_extra, rep
 GLINE="""const GLINE={paresseux:['Flemmi','Lambinou','Griffelent','Kaïzen','Mékazen'],gorille:['Bananou','Poingo','Mékagor','Titanback','Kongros'],panthere:['Nuitine','Félyx','Néonyx','Lamenoire','Nyxaros'],lapin:['Pompon','Sprinty','Lapitek','Cyblapin','Lapocalypse'],taureau:['Taurette','Mécataure','Cybotaure','Minotaure','Super Minotaure'],requin:['Ailerin','Squalo','Mékasquale','Marteaulame','Mégalodroïde'],loup:['Louvi','Ombrelou','Voltacroc','Spectrocroc','Fenrir'],aigle:['Plumichon','Aquilor','Aérotek','Volcair','Tempestor']};
-const GANIN={paresseux:'paresseux',gorille:'gorille',panthere:'panthère',loup:'loup',taureau:'taureau',aigle:'aigle',requin:'requin',lapin:'lapin'};
+const GLNEW={serpent:['Zigzi','Souplo','Ondatek','Vertébrax','Ouroboros'],kangourou:['Pochou','Swingo','Kangatek','Crochetron','Kangarok'],chimpanze:['Chimpi','Barro','Mékachimp','Simiotron','Primatox'],araignee:['Fifil','Grimpo','Arachnotek','Filacier','Tarantox']};
+const GHAS=a=>!!GLINE[a];
+const GANIN={serpent:'serpent',kangourou:'kangourou',chimpanze:'chimpanzé',araignee:'araignée',paresseux:'paresseux',gorille:'gorille',panthere:'panthère',loup:'loup',taureau:'taureau',aigle:'aigle',requin:'requin',lapin:'lapin'};
 const GCFG=gymCfg(),GN0=(GCFG.name||'').trim()||'Toi',GPR=gymProg(GCFG);
-const gLine=a=>GLINE[a]||['Bébé '+GANIN[a],'Jeune '+GANIN[a],GANIN[a][0].toUpperCase()+GANIN[a].slice(1)+' cyber',GANIN[a][0].toUpperCase()+GANIN[a].slice(1)+' cyborg','Titan '+GANIN[a]];
+const gLine=a=>GLINE[a]||GLNEW[a]||['Bébé '+GANIN[a],'Jeune '+GANIN[a],GANIN[a][0].toUpperCase()+GANIN[a].slice(1)+' cyber',GANIN[a][0].toUpperCase()+GANIN[a].slice(1)+' cyborg','Titan '+GANIN[a]];
 const gImgs=a=>GLINE[a]?[0,1,2,3,4].map(i=>'creatures/'+a+i+'.png'):Array(5).fill('oeuf.png');
 function gRowImg(crea,lvl){for(const [a,ns] of Object.entries(GANIN)){const L=gLine(a);if(L.includes(crea))return gImgs(a)[L.indexOf(crea)]}return 'oeuf.png'}
 """
