@@ -216,6 +216,47 @@ const GLIB={
  g_burp:['Burpees','CN','SHP','',0,0,'Pompe, saut, à ton rythme. 0 kg.'],
  g_mc:['Mountain climbers (secondes)','CN','SHP','',0,0,'En position de pompe, ramène les genoux vite. 0 kg.'],
  g_jj:['Jumping jacks (secondes)','CN','SHP','',0,0,'Sauts écart-serré, bras au-dessus de la tête. 0 kg.'],
+ // ---- mobilité et souplesse (serpent) ----
+ g_cat:['Chat-vache (reps)','MO','SHP','',0,0,'À quatre pattes, arrondis le dos en expirant puis creuse-le en inspirant, lentement. 0 kg.',[8,12]],
+ g_wgs:['Fente « meilleur étirement du monde » (reps par côté)','MO','SHP','k',0,0,'Grande fente, main au sol à l’intérieur du pied avant, ouvre l’autre bras vers le plafond en suivant ta main du regard. 0 kg.',[4,6]],
+ g_ankle:['Mobilité chevilles, genou vers le mur (reps par côté)','MO','SHP','',0,0,'Pied à une main du mur, avance le genou jusqu’à toucher le mur sans décoller le talon. Recule le pied quand c’est facile. 0 kg.',[8,12]],
+ g_shp:['Passage d’épaules avec une serviette ou un bâton','MO','SHP','s',0,0,'Bras tendus, mains écartées, passe la serviette de devant à derrière toi puis reviens. Écarte plus les mains si ça tire trop. 0 kg.',[8,12]],
+ g_wall:['Glissés au mur, bras en W','MO','SHP','',0,0,'Dos, tête et bras collés au mur, monte les bras en gardant le contact, puis redescends lentement. 0 kg.',[8,12]],
+ g_cos:['Squat cosaque (reps par côté)','MS','SHP','k',0,0,'Pieds très écartés, descends sur une jambe en gardant l’autre tendue, talon au sol. Tiens-toi à un support au début. 0 kg.',[5,8]],
+ g_pgob:['Goblet squat profond, pause 3 s en bas','MS','SH','k',.45,2,'Descends le plus bas possible en gardant le dos droit, tiens 3 s en bas, coudes qui poussent les genoux vers l’extérieur, puis remonte.'],
+ g_srdl:['Soulevé de terre roumain haltères, descente en 4 s','MS','SH','b',.6,2,'Descends en 4 secondes jusqu’à sentir l’étirement derrière les cuisses, dos plat, puis remonte normalement.'],
+ g_dpu2:['Pompes en amplitude, mains sur deux livres ou haltères','MS','SHP','s',0,0,'Descends plus bas que tes mains pour étirer les pectoraux, sans douleur à l’épaule. Trop dur : genoux au sol. 0 kg.',[6,12]],
+ g_lfl:['Fente basse tenue, bras levés (secondes par côté)','MS','SHP','k',0,0,'Genou arrière au sol, serre le fessier arrière et avance le bassin, bras tendus au-dessus de la tête. 0 kg.'],
+ g_pig:['Étirement du pigeon (secondes par côté)','ST','SHP','k',0,0,'Jambe avant pliée devant toi, jambe arrière tendue, descends le buste vers l’avant et respire lentement. 0 kg.',[30,60]],
+ g_ham:['Étirement arrière des cuisses, assis (secondes)','ST','SHP','b',0,0,'Jambes tendues, dos long, penche-toi depuis les hanches vers tes pieds, sans arrondir le dos. 0 kg.',[30,60]],
+ g_hfx:['Étirement fléchisseurs de hanche à genoux (secondes par côté)','ST','SHP','',0,0,'Un genou au sol, serre le fessier de ce côté et avance doucement le bassin. 0 kg.',[30,60]],
+ g_chl:['Posture de l’enfant, bras tendus (secondes)','ST','SHP','',0,0,'Assis sur les talons, allonge les bras loin devant et laisse la poitrine descendre vers le sol. 0 kg.',[30,60]],
+ g_pecw:['Étirement des pectoraux contre un mur (secondes par côté)','ST','SHP','s',0,0,'Avant-bras contre le mur à hauteur d’épaule, tourne doucement le buste du côté opposé. 0 kg.',[30,60]],
+ g_dsq:['Squat profond tenu (secondes)','ST','SHP','k',0,0,'Descends tout en bas, talons au sol, coudes contre les genoux. Tiens-toi à un support si besoin. 0 kg.',[30,60]],
+ g_bfly:['Papillon assis (secondes)','ST','SHP','',0,0,'Plantes de pieds collées, dos long, laisse les genoux descendre sans forcer. 0 kg.',[30,60]],
+ // ---- sports de combat (kangourou) ----
+ g_shad:['Shadow boxing (minutes par round)','BX','SHP','',0,0,'Garde haute, menton rentré, toujours en mouvement sur les appuis. Débutant : jab (bras avant) et direct (bras arrière) seulement. Expire à chaque coup. Note les minutes du round, 0 kg.',[2,3]],
+ g_bag:['Sac de frappe (minutes par round)','BX','S','s',0,0,'Gants ou bandes obligatoires. Enchaîne jab, direct, crochet, puis recule. Frappe avec la rotation des hanches, pas seulement les bras. 0 kg.',[2,3]],
+ g_rope:['Corde à sauter (minutes par round)','BX','SHP','k',0,0,'Petits sauts sur l’avant du pied, poignets qui tournent, coudes près du corps. Pas de corde ? Mime le geste. 0 kg.',[1,3]],
+ g_sprawl:['Sprawls','CN','SHP','k',0,0,'Comme un burpee sans pompe : jette les jambes en arrière et plaque les hanches au sol, puis reviens vite en garde. 0 kg.',[6,12]],
+ g_wood:['Bûcheron à la poulie (reps par côté)','RO','S','b',.25,2.5,'Bras tendus, tourne depuis les pieds et les hanches en tirant la poignée en diagonale. Contrôle le retour.'],
+ g_mbrt:['Lancer rotatif de médecine-ball contre un mur (reps par côté)','RO','S','',.08,1,'De profil face au mur, charge la jambe arrière et lance en tournant les hanches, comme un crochet. Rattrape et recommence.'],
+ g_pal:['Pallof press, anti-rotation (reps par côté)','RO','S','',.15,1,'De profil à la poulie, pousse les mains devant la poitrine sans laisser le buste tourner. Tiens 2 s bras tendus.'],
+ g_rtw:['Rotations russes (reps par côté)','RO','SHP','b',0,0,'Assis, buste incliné en arrière, pieds au sol, tourne les épaules d’un côté puis de l’autre. 0 kg, ou un poids léger contre la poitrine.',[8,15]],
+ // ---- street workout (chimpanzé) ----
+ g_apull:['Tractions australiennes à la barre basse','RH','SP','',0,0,'Barre à hauteur de hanches, corps droit, tire la poitrine jusqu’à la barre. Plus dur : pieds surélevés. 0 kg.'],
+ g_scap:['Tirage d’omoplates suspendu','RV','SP','',0,0,'Suspendu bras tendus, abaisse les épaules loin des oreilles sans plier les coudes, puis relâche. 0 kg.',[6,12]],
+ g_cpull:['Tractions supination (chin-up)','RV','SP','x',0,2.5,'Paumes vers toi, tire jusqu’au menton au-dessus de la barre, redescends jusqu’aux bras tendus. 0 kg sans lest.',[3,10]],
+ g_mup:['Muscle-up','RV','SP','x',0,0,'Traction explosive jusqu’à la poitrine, bascule les poignets au-dessus de la barre puis pousse comme un dips. Seulement si tu fais 10 tractions propres. 0 kg.',[1,5]],
+ g_ipu:['Pompes inclinées, mains surélevées','PH','SHP','',0,0,'Mains sur un banc ou une table, corps gainé, poitrine jusqu’au bord. Plus la surface est basse, plus c’est dur. 0 kg.'],
+ g_archp:['Pompes archer (reps par côté)','PH','SHP','sx',0,0,'Mains très écartées, descends vers une main en gardant l’autre bras tendu sur le côté. 0 kg.',[4,8]],
+ g_dipb:['Dips sur un banc ou une chaise','TR','SHP','s',0,0,'Mains sur le bord, jambes devant, descends jusqu’à 90° aux coudes. Plus dur : jambes tendues. 0 kg.'],
+ g_hspu:['Pompes en appui renversé contre un mur','PV','SP','sx',0,0,'Pieds contre le mur, descends la tête vers le sol en contrôle puis pousse. Commence par tenir la position. 0 kg.',[3,8]],
+ g_pist:['Pistol squat assisté (reps par côté)','LU','SHP','kx',0,0,'Sur une jambe, l’autre tendue devant, descends en te tenant à un support, puis remonte. 0 kg.',[3,8]],
+ g_hollow:['Hollow body (secondes)','CO','SHP','',0,0,'Sur le dos, bas du dos plaqué au sol, bras et jambes tendus décollés. Plus facile : genoux pliés. 0 kg.'],
+ g_lsit:['L-sit sur barres ou deux chaises (secondes)','CO','SP','x',0,0,'Bras tendus, épaules basses, jambes tendues à l’horizontale. Plus facile : genoux pliés. 0 kg.',[10,30]],
+ g_tuck:['Relevés de genoux suspendu','CO','SP','',0,0,'Suspendu, épaules engagées, monte les genoux vers la poitrine sans te balancer. 0 kg.',[8,15]],
+ g_hang:['Suspension passive à la barre (secondes)','MO','SP','',0,0,'Suspendu bras tendus, épaules relâchées, respire. Décompresse le dos et renforce la poigne. 0 kg.',[20,45]],
 };
 const GPROG={
  fessiers:{n:'Fessiers',cr:'taureau',m:[8,12,4,120],a:[12,15,3,60],fin:[8,10,12],T:[['GL.m','SQ.m','LU.a','HI.a','CO.c','SH.a'],['HI.m','GL.a','LU.a','RH.a','PH.a','CO.c'],['GL.m','SQ.a','HI.a','LU.a','CO.c','RV.a'],['LU.m','GL.a','HI.a','RV.a','CO.c','CA.a'],['GL.m','SQ.a','LU.a','CO.c','MO.c']]},
@@ -226,15 +267,19 @@ const GPROG={
  natation:{n:'Natation',cr:'requin',m:[6,10,3,90],a:[10,12,3,60],fin:[10,12,15],swim:[25,35,45],T:[['RV.m','PH.m','RH.a','SH.a','CO.c'],['SWIM'],['SQ.m','PV.a','RV.a','GL.a','CO.c'],['SWIM'],['RH.m','PV.a','CO.c','MO.c']]},
  forme:{n:'Remise en forme',cr:'lapin',m:[8,12,3,90],a:[10,15,2,60],fin:[10,12,15],T:[['SQ.m','PH.m','RH.a','CO.c','MO.c'],['HI.m','PV.a','RV.a','LU.a','CO.c'],['GL.m','PH.a','RH.a','CO.c','MO.c'],['CN.p','SQ.a','RV.a','CO.c'],['LU.m','PH.a','RH.a','MO.c']]},
  perte:{n:'Perte de poids',cr:'paresseux',m:[10,15,3,75],a:[12,20,2,45],fin:[15,20,25],T:[['SQ.m','PH.m','RH.a','CN.p','CO.c'],['HI.m','PV.a','RV.a','LU.a','CN.p'],['GL.m','PH.a','RH.a','CO.c','CN.p'],['LU.m','PV.a','RV.a','CO.c'],['SQ.a','PH.a','CN.p','MO.c']]},
- hybride:{n:'Hybride',cr:'',m:[5,8,4,150],a:[10,15,3,75],p:[3,5,3,90],fin:[10,12,15],T:[['SQ.m','PH.m','RV.a','CN.p','CO.c'],['HI.m','PV.m','RH.a','PL.p','CO.c'],['LU.m','PH.a','RV.a','CN.p','CO.c'],['SQ.m','RH.m','PV.a','PL.p'],['HI.m','PH.a','CN.p','MO.c']]}};
-const GPAT={SQ:'Squat',HI:'Charnière',GL:'Fessiers',LU:'Jambes unilatéral',PH:'Poussée',PV:'Épaules',RH:'Tirage',RV:'Dos',AR:'Biceps',TR:'Triceps',SH:'Épaules',CA:'Mollets',CO:'Gainage',MO:'Mobilité',PL:'Explosivité',CN:'Cardio express'};
+ mobilite:{n:'Mobilité et souplesse',cr:'serpent',nw:1,m:[8,12,3,75],a:[8,12,2,45],fin:[10,12,15],T:[['MO.c','MS.m','ST.a','HI.a','CO.c','MO.c','ST.a'],['MO.c','LU.m','ST.a','RH.a','CO.c','MO.c','ST.a'],['MO.c','MS.m','ST.a','PH.a','CO.c','MO.c','ST.a'],['MO.c','GL.m','ST.a','RV.a','CO.c','MO.c','ST.a'],['MO.c','MS.a','ST.a','CO.c','MO.c','ST.a','ST.a']]},
+ combat:{n:'Sports de combat',cr:'kangourou',nw:1,m:[5,8,4,150],a:[8,12,3,60],p:[5,10,3,60],fin:[10,12,15],T:[['BX.p','SQ.m','PH.m','RO.a','CN.p','CO.c'],['BX.p','HI.m','RH.m','PL.p','RO.a','CO.c'],['BX.p','CN.p','BX.p','LU.a','RO.a','CO.c'],['BX.p','PL.p','PV.a','RV.a','CN.p','CO.c'],['BX.p','RO.a','CN.p','CO.c','MO.c']]},
+ street:{n:'Street workout',cr:'chimpanze',nw:1,bw:1,m:[5,10,4,120],a:[8,15,3,75],fin:[8,10,12],T:[['RV.m','PH.m','RH.a','TR.a','CO.c','MO.c'],['LU.m','SQ.a','HI.a','PL.p','CO.c','GL.a'],['PH.m','RV.m','PV.a','RH.a','CO.c','CO.c'],['RV.m','PV.m','LU.a','CO.c','MO.c'],['PH.m','RH.m','RV.a','TR.a','CO.c','MO.c']]},
+ hybride:{n:'Hybride',cr:'araignee',m:[5,8,4,150],a:[10,15,3,75],p:[3,5,3,90],fin:[10,12,15],T:[['SQ.m','PH.m','RV.a','CN.p','CO.c'],['HI.m','PV.m','RH.a','PL.p','CO.c'],['LU.m','PH.a','RV.a','CN.p','CO.c'],['SQ.m','RH.m','PV.a','PL.p'],['HI.m','PH.a','CN.p','MO.c']]}};
+const GPAT={SQ:'Squat',HI:'Charnière',GL:'Fessiers',LU:'Jambes unilatéral',PH:'Poussée',PV:'Épaules',RH:'Tirage',RV:'Dos',AR:'Biceps',TR:'Triceps',SH:'Épaules',CA:'Mollets',CO:'Gainage',MO:'Mobilité',PL:'Explosivité',CN:'Cardio express',MS:'Force en amplitude',ST:'Étirements',BX:'Boxe',RO:'Rotation'};
 const GDEF={name:'',prog:'forme',lvl:1,lieu:'S',days:3,dur:45,pains:[],cardio:'Tapis',quests:['sommeil','vert'],suivi:'complet',crea:'lapin',start:''};
 function gymCfg(){try{const c=JSON.parse(localStorage.getItem('gym_cfg')||'null');if(c)return {...GDEF,...c}}catch(e){}return {...GDEF}}
 function gymPick(pat,cfg,used,day){day=day||new Set();
  const pl=cfg.lieu,bad=(cfg.pains||[]).map(p=>({genou:'k',dos:'b',epaule:'s'})[p]).filter(Boolean);
- const ok=k=>{const e=GLIB[k];if(e[1]!==pat||day.has(k))return false;if(!e[2].includes(pl)&&!(pl==='S'&&e[2].includes('H')))return false;if(cfg.lvl<2&&e[3].includes('x'))return false;return !bad.some(f=>e[3].includes(f))};
+ const bw=(GPROG[cfg.prog]||{}).bw;
+ const ok=k=>{const e=GLIB[k];if(e[1]!==pat||day.has(k))return false;if(bw&&e[4]!==0)return false;if(!e[2].includes(pl)&&!(pl==='S'&&e[2].includes('H'))&&!(bw&&e[2].includes('P')))return false;if(cfg.lvl<2&&e[3].includes('x'))return false;return !bad.some(f=>e[3].includes(f))};
  let c=Object.keys(GLIB).filter(ok);
- if(!c.length){const alt={SQ:'GL',HI:'GL',LU:'GL',PV:'SH',PH:'PH',PL:'CN',RV:'RH'}[pat];if(alt&&alt!==pat)return gymPick(alt,cfg,used,day)}
+ if(!c.length){const alt={SQ:'GL',HI:'GL',LU:'GL',PV:'SH',PH:'PH',PL:'CN',RV:'RH',MS:'MO',ST:'MO',BX:'CN',RO:'CO'}[pat];if(alt&&alt!==pat)return gymPick(alt,cfg,used,day)}
  c.sort((a,b)=>(used.has(a)?1:0)-(used.has(b)?1:0));return c.slice(0,3)}
 function gymProg(cfg){
  const G=GPROG[cfg.prog]||GPROG.forme,L=Math.max(1,Math.min(3,cfg.lvl|0)),days=Math.max(2,Math.min(6,cfg.days|0)),P={},FIN={},used=new Set();
@@ -249,17 +294,19 @@ function gymProg(cfg){
   pats.forEach((s,i)=>{const [p,k]=s.split('.');const v=gymPick(p,cfg,used,inDay);if(!v.length)return;used.add(v[0]);v.forEach(x=>inDay.add(x));
    const R=k==='m'?G.m:k==='p'?(G.p||[5,8,3,75]):k==='c'?[20,40,2,45]:G.a;let sets=R[2]+(k==='m'?(L===1?-1:L===3?1:0):(L===3&&k==='a'?1:0));
    const bw=GLIB[v[0]][4]===0,sec=/secondes/.test(GLIB[v[0]][0]);
-   ex.push({id:p+d+i,v,t:'dp',sets:Math.max(2,sets),rr:p==='MO'?[6,10]:k==='c'||sec?[20,40]:/^g_(pull|dip|negp)$/.test(v[0])?[4,10]:bw&&k!=='p'?(k==='m'?[8,15]:[10,20]):[R[0],R[1]],rpe:k==='c'?7:rpe,rest:R[3],c:GLIB[v[0]][6]})});
+   ex.push({id:p+d+i,v,t:'dp',sets:Math.max(2,sets),rr:GLIB[v[0]][7]?GLIB[v[0]][7].slice():p==='MO'?[6,10]:k==='c'||sec?[20,40]:/^g_(pull|dip|negp)$/.test(v[0])?[4,10]:bw&&k!=='p'?(k==='m'?[8,15]:[10,20]):[R[0],R[1]],rpe:k==='c'?7:rpe,rest:R[3],c:GLIB[v[0]][6]})});
   const fm=G.fin.map(x=>Math.round(x*(cfg.dur===30?.6:cfg.dur>=60?1.3:1)));
   FIN['f'+key]={m:cfg.cardio||'Tapis',v:fm,dl:Math.round(fm[0]*.7)};
-  const names=[...new Set(ex.filter(e=>!/^(CO|MO)/.test(e.id)).map(e=>GPAT[e.id.slice(0,2)]))].slice(0,3);
+  const names=[...new Set(ex.filter(e=>!/^(CO|MO|ST)/.test(e.id)).map(e=>GPAT[e.id.slice(0,2)]))].slice(0,3);
   P[key]={n:`Séance ${String.fromCharCode(65+d)} — ${G.n}`,s:names.join(', ')+(ex.some(e=>/^CO/.test(e.id))?' + gainage':''),min:cfg.dur,fin:'f'+key,ex}}
  return {P,FIN,G}}
 
 const GLINE={paresseux:['Flemmi','Lambinou','Griffelent','Kaïzen','Mékazen'],gorille:['Bananou','Poingo','Mékagor','Titanback','Kongros'],panthere:['Nuitine','Félyx','Néonyx','Lamenoire','Nyxaros'],lapin:['Pompon','Sprinty','Lapitek','Cyblapin','Lapocalypse'],taureau:['Taurette','Mécataure','Cybotaure','Minotaure','Super Minotaure'],requin:['Ailerin','Squalo','Mékasquale','Marteaulame','Mégalodroïde'],loup:['Louvi','Ombrelou','Voltacroc','Spectrocroc','Fenrir'],aigle:['Plumichon','Aquilor','Aérotek','Volcair','Tempestor']};
-const GANIN={paresseux:'paresseux',gorille:'gorille',panthere:'panthère',loup:'loup',taureau:'taureau',aigle:'aigle',requin:'requin',lapin:'lapin'};
+const GLNEW={serpent:['Zigzi','Souplo','Ondatek','Vertébrax','Ouroboros'],kangourou:['Pochou','Swingo','Kangatek','Crochetron','Kangarok'],chimpanze:['Chimpi','Barro','Mékachimp','Simiotron','Primatox'],araignee:['Fifil','Grimpo','Arachnotek','Filacier','Tarantox']};
+const GHAS=a=>!!GLINE[a];
+const GANIN={serpent:'serpent',kangourou:'kangourou',chimpanze:'chimpanzé',araignee:'araignée',paresseux:'paresseux',gorille:'gorille',panthere:'panthère',loup:'loup',taureau:'taureau',aigle:'aigle',requin:'requin',lapin:'lapin'};
 const GCFG=gymCfg(),GN0=(GCFG.name||'').trim()||'Toi',GPR=gymProg(GCFG);
-const gLine=a=>GLINE[a]||['Bébé '+GANIN[a],'Jeune '+GANIN[a],GANIN[a][0].toUpperCase()+GANIN[a].slice(1)+' cyber',GANIN[a][0].toUpperCase()+GANIN[a].slice(1)+' cyborg','Titan '+GANIN[a]];
+const gLine=a=>GLINE[a]||GLNEW[a]||['Bébé '+GANIN[a],'Jeune '+GANIN[a],GANIN[a][0].toUpperCase()+GANIN[a].slice(1)+' cyber',GANIN[a][0].toUpperCase()+GANIN[a].slice(1)+' cyborg','Titan '+GANIN[a]];
 const gImgs=a=>GLINE[a]?[0,1,2,3,4].map(i=>'creatures/'+a+i+'.png'):Array(5).fill('oeuf.png');
 function gRowImg(crea,lvl){for(const [a,ns] of Object.entries(GANIN)){const L=gLine(a);if(L.includes(crea))return gImgs(a)[L.indexOf(crea)]}return 'oeuf.png'}
 
@@ -974,7 +1021,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 /* ---------- Gymonsters : quiz d'arrivée (avant la création du compte) ---------- */
 const GQZ=[
  {k:'name',q:'Comment je dois t’appeler ?',type:'text',ph:'Ton prénom ou ton pseudo'},
- {k:'prog',q:'Ton objectif n°1 ?',o:[['Prendre du muscle','masse'],['Gagner en force','force'],['Perdre du gras','perte'],['Fessiers et jambes','fessiers'],['Être en forme','forme'],['Explosivité, sports de combat','explo'],['Courir plus loin','running'],['Nager','natation'],['Un peu de tout','hybride']]},
+ {k:'prog',q:'Ton objectif n°1 ?',o:[['Prendre du muscle','masse'],['Gagner en force','force'],['Perdre du gras','perte'],['Fessiers et jambes','fessiers'],['Être en forme','forme'],['Explosivité','explo'],['Sports de combat, boxe','combat'],['Street workout, poids du corps','street'],['Souplesse et mobilité','mobilite'],['Courir plus loin','running'],['Nager','natation'],['Un peu de tout','hybride']]},
  {k:'lvl',q:'Ton niveau en musculation ?',o:[['Débutant (jamais ou moins de 6 mois)',1],['Intermédiaire (6 mois à 2 ans)',2],['Confirmé (plus de 2 ans)',3]]},
  {k:'lieu',q:'Où tu t’entraînes surtout ?',o:[['En salle','S'],['À la maison, avec des haltères','H'],['Sans matériel (maison, parc)','P']]},
  {k:'days',q:'Combien de séances par semaine ?',o:[['2',2],['3',3],['4',4],['5',5],['6 ou plus',6]]},
@@ -984,7 +1031,9 @@ const GQZ=[
  {k:'quests',q:'Choisis 2 habitudes à travailler',multi:2,o:[['Mieux dormir','sommeil'],['Moins fumer','cig'],['Plus de légumes','vert'],['Moins de sucre','sucre'],['Moins d’alcool','alcool'],['Moins d’écrans le soir','ecran'],['Lire','lecture'],['Méditer','medit']]},
  {k:'suivi',q:'Ton suivi idéal ?',o:[['Complet : charges, séries, progression','complet'],['Simple : l’essentiel, sans prise de tête','simple']]},
  {k:'style',q:'Ton style ?',o:[['Calme et régulier','calme'],['Explosif','explo'],['Compétiteur','compet'],['À mon rythme','rythme'],['Je repousse souvent à demain','repousse']]}];
-const GANI={paresseux:{n:'Le Paresseux',t:'Lent mais inarrêtable.'},gorille:{n:'Le Gorille',t:'La masse et la puissance.'},loup:{n:'Le Loup',t:'La force brute.'},lapin:{n:'Le Lapin',t:'Remise en forme et régularité.'},panthere:{n:'La Panthère',t:'Explosive et agile.'},aigle:{n:'L’Aigle',t:'L’endurance, voir loin.'},requin:{n:'Le Requin',t:'Infatigable, toujours en mouvement.'},taureau:{n:'Le Taureau',t:'Des jambes et des fessiers en acier.'}};
+const GANI={paresseux:{n:'Le Paresseux',t:'Lent mais inarrêtable.'},gorille:{n:'Le Gorille',t:'La masse et la puissance.'},loup:{n:'Le Loup',t:'La force brute.'},lapin:{n:'Le Lapin',t:'Remise en forme et régularité.'},panthere:{n:'La Panthère',t:'Explosive et agile.'},aigle:{n:'L’Aigle',t:'L’endurance, voir loin.'},requin:{n:'Le Requin',t:'Infatigable, toujours en mouvement.'},taureau:{n:'Le Taureau',t:'Des jambes et des fessiers en acier.'},serpent:{n:'Le Serpent',t:'Souple, fluide, insaisissable.'},kangourou:{n:'Le Kangourou',t:'Les poings, les appuis et le souffle.'},chimpanze:{n:'Le Chimpanzé',t:'Maître de la barre et du poids du corps.'},araignee:{n:'L’Araignée',t:'Agile, touche-à-tout, elle grimpe partout.'}};
+/* un programme nouveau n'apparaît que quand les images de sa créature sont prêtes */
+function gzOk(k){const g=GPROG[k];return !g||!g.nw||GHAS(g.cr)}
 const GSTY={calme:{paresseux:2,requin:2},explo:{panthere:3},compet:{loup:2,gorille:2,taureau:1},rythme:{lapin:3,paresseux:1},repousse:{paresseux:4}};
 const GZ={i:0,a:{}};
 const qzWait=()=>{try{return !localStorage.getItem('gym_cfg')}catch(e){return false}};
@@ -995,20 +1044,20 @@ function gzStep(){const el=document.getElementById('qz');if(!el)return;const Q=G
   const cur=GZ.a[Q.k];
   el.innerHTML=`<div class="qzbox">${gzHead(GZ.i?'nz-pense.webp':'nz-montre.webp',`${intro}Question ${GZ.i+1} sur ${GQZ.length}.`)}<h2>${esc(Q.q)}</h2>
   ${Q.type==='text'?`<input id="gzname" maxlength="18" placeholder="${esc(Q.ph)}" value="${esc(cur||'')}" style="width:100%;font-size:17px;padding:14px;border-radius:12px"><button class="btn full" style="margin-top:12px" data-gz="next">Continuer</button>`
-  :Q.o.map(([t,v],j)=>`<button class="qzo${Q.multi&&(cur||[]).includes(v)?' on':''}" data-gz="opt" data-j="${j}">${esc(t)}</button>`).join('')+(Q.multi?`<button class="btn full" style="margin-top:10px" data-gz="next">Continuer</button>`:'')}
+  :Q.o.map(([t,v],j)=>Q.k==='prog'&&!gzOk(v)?'':`<button class="qzo${Q.multi&&(cur||[]).includes(v)?' on':''}" data-gz="opt" data-j="${j}">${esc(t)}</button>`).join('')+(Q.multi?`<button class="btn full" style="margin-top:10px" data-gz="next">Continuer</button>`:'')}
   ${GZ.i?`<button class="mini" data-gz="back">← Retour</button>`:(ME?'':`<button class="mini" data-gz="have">J’ai déjà un compte : me connecter</button>`)}</div>`;
   if(Q.type==='text')setTimeout(()=>{const i=document.getElementById('gzname');i&&i.focus()},50);return}
  if(!GZ.crea){const sc={};const add=(k,v)=>sc[k]=(sc[k]||0)+v;
-  const pc=(GPROG[GZ.a.prog]||{}).cr;if(pc)add(pc,4);for(const [k,v] of Object.entries(GSTY[GZ.a.style]||{}))add(k,v);
+  const pc=(GPROG[GZ.a.prog]||{}).cr;if(pc&&GHAS(pc))add(pc,4);for(const [k,v] of Object.entries(GSTY[GZ.a.style]||{}))add(k,v);
   if(GZ.a.lieu!=='S')add('paresseux',1),add('lapin',1);if(GZ.a.lvl===1)add('lapin',1);if(GZ.a.lvl===3)add('loup',1),add('gorille',1);
-  const top=Object.keys(GANI).sort((a,b)=>(sc[b]||0)-(sc[a]||0)).slice(0,3);
+  const top=Object.keys(GANI).filter(GHAS).sort((a,b)=>(sc[b]||0)-(sc[a]||0)).slice(0,3);
   el.innerHTML=`<div class="qzbox">${gzHead('nz-content.webp','Voilà les 3 créatures qui te ressemblent le plus. Elle grandira avec chacune de tes séances.')}
   ${top.map((k,i)=>`<button class="qzc" data-gz="crea" data-k="${k}"><img src="dojo-${k}.jpg" alt=""><span><b>${i?'':'<em>LE PLUS PROCHE</em>'}${esc(GANI[k].n)}</b><small>${esc(GANI[k].t)}</small></span></button>`).join('')}
   <button class="mini" data-gz="back">← Retour</button></div>`;return}
  const G=GPROG[GZ.a.prog]||GPROG.forme,L=['','Débutant','Intermédiaire','Confirmé'][GZ.a.lvl],lieu={S:'en salle',H:'à la maison avec haltères',P:'sans matériel'}[GZ.a.lieu];
  el.innerHTML=`<div class="qzbox">${gzHead('nz-montre.webp',`Parfait${GZ.a.name?' '+esc(GZ.a.name):''}. Voici ton programme. Tu pourras le changer plus tard depuis le menu.`)}
  <div class="qzrec"><img src="dojo-${GZ.crea}.jpg" alt=""><div><b>${esc(GANI[GZ.crea].n)}</b><span>Programme <b>${esc(G.n)}</b> · ${L}</span><span>${GZ.a.days} séances par semaine · ${GZ.a.dur>60?'plus d’1 h':GZ.a.dur+' min'} · ${lieu}</span>${(GZ.a.pains||[]).length?`<span>Exercices adaptés : ${GZ.a.pains.map(p=>({genou:'genou',dos:'dos',epaule:'épaule'})[p]).join(', ')}</span>`:''}</div></div>
- <label class="xs" style="display:block;margin:14px 2px 6px;opacity:.8">Changer d’objectif</label><select id="gzprog" style="width:100%;padding:12px;border-radius:12px;font-size:15px">${Object.entries(GPROG).map(([k,g])=>`<option value="${k}"${k===GZ.a.prog?' selected':''}>${esc(g.n)}</option>`).join('')}</select>
+ <label class="xs" style="display:block;margin:14px 2px 6px;opacity:.8">Changer d’objectif</label><select id="gzprog" style="width:100%;padding:12px;border-radius:12px;font-size:15px">${Object.entries(GPROG).filter(([k])=>gzOk(k)).map(([k,g])=>`<option value="${k}"${k===GZ.a.prog?' selected':''}>${esc(g.n)}</option>`).join('')}</select>
  <button class="btn full" style="margin-top:14px" data-gz="go">C’est parti !</button><button class="mini" data-gz="back">← Retour</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!b)return;e.preventDefault();e.stopPropagation();const act=b.dataset.gz,Q=GQZ[GZ.i];
  if(act==='back'){if(GZ.crea&&GZ.i>=GQZ.length)GZ.crea=null;else GZ.i=Math.max(0,GZ.i-1);return gzStep()}
@@ -2213,6 +2262,21 @@ const FAM={
  farm:{img:'cardio',mus:'Avant-bras · trapèzes · gainage',k:['Une charge lourde dans chaque main, épaules basses.','Marche à petits pas rapides, buste droit.','Serre fort les poignées et les abdos.'],e:['Épaules qui tombent vers l’avant.','Se pencher sur le côté.']},
  jump:{img:'quadriceps',mus:'Quadriceps · fessiers · explosivité',k:['Descends en squat rapide, bras en arrière.','Saute le plus haut ou le plus loin possible.','Réceptionne-toi en douceur, genoux fléchis.'],e:['Atterrir jambes tendues.','Genoux qui rentrent à la réception.']},
  slam:{img:'abdos',mus:'Abdos · dos · épaules · explosivité',k:['Ballon au-dessus de la tête, bras tendus.','Écrase-le au sol de toutes tes forces en fléchissant les hanches.','Ramasse-le en squat, dos droit.'],e:['Ramasser le ballon dos rond.','Lancer seulement avec les bras.']},
+ stfes:{img:'fessiers',mus:'Fessiers · hanches',k:['Entre doucement dans la position, sans à-coup.','Respire lentement : à chaque expiration, relâche un peu plus.','Tiens toute la durée sans rebondir, puis change de côté.'],e:['Forcer jusqu’à la douleur.','Bloquer sa respiration.']},
+ stisc:{img:'ischios',mus:'Arrière des cuisses · bas du dos',k:['Dos long : penche-toi depuis les hanches, pas en arrondissant le dos.','Respire lentement et relâche à chaque expiration.','Tension agréable derrière les cuisses, jamais de douleur.'],e:['Arrondir le dos pour aller plus loin.','Rebondir.']},
+ stqua:{img:'quadriceps',mus:'Fléchisseurs de hanche · quadriceps',k:['Serre le fessier du côté de la jambe arrière.','Avance doucement le bassin sans cambrer le bas du dos.','Respire lentement et tiens.'],e:['Cambrer au lieu d’avancer le bassin.','Genou au sol sans protection sur un sol dur.']},
+ stdos:{img:'dos',mus:'Dos · épaules · hanches',k:['Allonge-toi au maximum, comme si on te tirait par les mains.','Respire dans le dos, relâche les épaules.','Reste détendu toute la durée.'],e:['Crisper les épaules.','Retenir sa respiration.']},
+ stpec:{img:'pecs',mus:'Pectoraux · avant des épaules',k:['Avant-bras contre le mur, coude à hauteur d’épaule.','Tourne doucement le buste du côté opposé.','Tension dans la poitrine, jamais de pincement dans l’épaule.'],e:['Tourner trop fort d’un coup.','Hausser l’épaule.']},
+ cossack:{img:'quadriceps',mus:'Adducteurs · quadriceps · fessiers · hanches',k:['Pieds très écartés, pointes légèrement ouvertes.','Descends sur une jambe, l’autre reste tendue, talon au sol.','Remonte en poussant le sol, change de côté.'],e:['Talon qui décolle de la jambe pliée.','Dos qui s’arrondit.']},
+ boxe:{img:'cardio',mus:'Épaules · gainage · cardio · coordination',k:['Garde haute : poings au menton, coudes serrés, menton rentré.','Frappe en tournant les hanches et le pied arrière, puis ramène vite la main en garde.','Bouge sur l’avant des pieds et expire à chaque coup.'],e:['Baisser la garde après le coup.','Rester planté sur place, pieds à plat.']},
+ rope:{img:'mollets',mus:'Mollets · cardio · coordination',k:['Petits sauts sur l’avant du pied, genoux souples.','La corde tourne avec les poignets, coudes près du corps.','Garde un rythme régulier que tu peux tenir tout le round.'],e:['Sauter trop haut.','Tourner la corde avec tout le bras.']},
+ rot:{img:'abdos',mus:'Obliques · gainage · rotation des hanches',k:['La rotation part des pieds et des hanches, pas seulement des bras.','Gainage serré, dos droit.','Contrôle le retour, sans laisser le poids t’emmener.'],e:['Tourner seulement avec les bras.','Arrondir le dos.']},
+ hollow:{img:'abdos',mus:'Abdos · gainage profond',k:['Bas du dos plaqué au sol pendant toute la tenue.','Bras et jambes tendus, décollés du sol.','Plus facile : genoux pliés ou bras le long du corps.'],e:['Bas du dos qui se creuse.','Retenir sa respiration.']},
+ lsit:{img:'abdos',mus:'Abdos · fléchisseurs de hanche · triceps',k:['Bras tendus, épaules poussées vers le bas.','Jambes tendues à l’horizontale, pointes de pieds tendues.','Plus facile : genoux pliés vers la poitrine.'],e:['Épaules qui remontent vers les oreilles.','Coudes pliés.']},
+ mup:{img:'dos',mus:'Dos · pectoraux · triceps · explosivité',k:['Traction explosive jusqu’au bas de la poitrine.','Bascule les poignets et le buste au-dessus de la barre.','Termine en poussant comme un dips, bras tendus.'],e:['Tenter sans savoir faire 10 tractions.','Un bras qui passe bien avant l’autre.']},
+ hspu:{img:'epaules',mus:'Épaules · triceps · gainage',k:['Mains à largeur d’épaules, à une main du mur.','Descends la tête vers le sol en contrôle, corps gainé.','Pousse jusqu’à tendre les bras.'],e:['Cambrer fort le bas du dos.','Se laisser tomber sur la tête.']},
+ pistol:{img:'quadriceps',mus:'Quadriceps · fessiers · équilibre',k:['Tiens-toi à un support, jambe libre tendue devant.','Descends lentement sur une jambe, talon au sol.','Remonte en poussant par tout le pied.'],e:['Genou qui rentre vers l’intérieur.','Se laisser tomber en bas.']},
+ hang:{img:'dos',mus:'Dos · épaules · poigne',k:['Prise solide, bras tendus.','Tirage d’omoplates : abaisse les épaules sans plier les coudes.','Suspension passive : relâche et respire.'],e:['Se balancer.','Lâcher brusquement.']},
  cardio:{img:'cardio',mus:'Cardio · corps entier',k:['Garde un rythme régulier que tu peux tenir.','Respire en continu, ne bloque pas ton souffle.','Corps gainé, atterrissages souples.'],e:['Partir trop vite et s’arrêter.','Se relâcher en fin de série.']}
 };
 /* exercice -> [famille, nom anglais] */
@@ -2245,7 +2309,12 @@ const EXF={ht:['ht','Barbell Hip Thrust'],ht_smith:['ht','Smith Machine Hip Thru
  g_row:['row','Barbell Bent-Over Row'],g_crow:['row','Seated Cable Row'],g_drow:['row','One-Arm Dumbbell Row'],g_inv:['inv','Inverted Row'],g_pull:['pullup','Pull-Up'],g_lat:['lat','Lat Pulldown'],g_dpo:['pullover','Dumbbell Pullover'],g_negp:['negp','Negative Pull-Up'],
  g_curl:['curl','Dumbbell Curl'],g_bcurl:['curl','Barbell Curl'],g_tpd:['tri','Cable Triceps Pushdown'],g_dext:['tri','Overhead Dumbbell Triceps Extension'],g_dpu:['pushc','Close-Grip Push-Up'],g_lr:['latr','Lateral Raise'],g_yr:['rear','Prone Y Raise'],
  g_calf:['calf','Standing Calf Raise'],g_plank:['plank','Plank'],g_dbug:['dbug','Dead Bug'],g_side:['side','Side Plank'],g_hlr:['hlr','Hanging Leg Raise'],g_9090:['mob','90/90 Hip Mobility'],g_tho:['mob','Thoracic Rotation'],
- g_jsq:['jump','Jump Squat'],g_bj:['jump','Standing Broad Jump'],g_mbs:['slam','Medicine Ball Slam'],g_kbs:['swing','Kettlebell Swing'],g_ppu:['pushup','Explosive Push-Up'],g_burp:['cardio','Burpees'],g_mc:['cardio','Mountain Climbers'],g_jj:['cardio','Jumping Jacks']};
+ g_jsq:['jump','Jump Squat'],g_bj:['jump','Standing Broad Jump'],g_mbs:['slam','Medicine Ball Slam'],g_kbs:['swing','Kettlebell Swing'],g_ppu:['pushup','Explosive Push-Up'],g_burp:['cardio','Burpees'],g_mc:['cardio','Mountain Climbers'],g_jj:['cardio','Jumping Jacks'],g_cat:['mob','Cat-Cow'],g_wgs:['mob','World’s Greatest Stretch'],g_ankle:['mob','Knee-to-Wall Ankle Mobility'],g_shp:['mob','Shoulder Pass-Through'],g_wall:['mob','Wall Slides'],
+ g_cos:['cossack','Cossack Squat'],g_pgob:['goblet','Paused Deep Goblet Squat'],g_srdl:['rdl','Tempo Dumbbell Romanian Deadlift'],g_dpu2:['pushup','Deficit Push-Up'],g_lfl:['stqua','Low Lunge Hold'],
+ g_pig:['stfes','Pigeon Stretch'],g_ham:['stisc','Seated Hamstring Stretch'],g_hfx:['stqua','Kneeling Hip Flexor Stretch'],g_chl:['stdos','Child’s Pose'],g_pecw:['stpec','Wall Pec Stretch'],g_dsq:['stfes','Deep Squat Hold'],g_bfly:['stfes','Butterfly Stretch'],
+ g_shad:['boxe','Shadow Boxing'],g_bag:['boxe','Heavy Bag Rounds'],g_rope:['rope','Jump Rope'],g_sprawl:['cardio','Sprawls'],g_wood:['rot','Cable Woodchop'],g_mbrt:['rot','Rotational Medicine Ball Throw'],g_pal:['rot','Pallof Press'],g_rtw:['rot','Russian Twist'],
+ g_apull:['inv','Australian Pull-Up'],g_scap:['hang','Scapular Pull-Up'],g_cpull:['pullup','Chin-Up'],g_mup:['mup','Muscle-Up'],g_ipu:['pushup','Incline Push-Up'],g_archp:['pushup','Archer Push-Up'],g_dipb:['dips','Bench Dips'],g_hspu:['hspu','Wall Handstand Push-Up'],g_pist:['pistol','Assisted Pistol Squat'],
+ g_hollow:['hollow','Hollow Body Hold'],g_lsit:['lsit','L-Sit'],g_tuck:['hlr','Hanging Knee Raise'],g_hang:['hang','Dead Hang']};
 const FI_NAME={};try{for(const [k,v] of Object.entries(VAR))if(v&&v.n)FI_NAME[v.n]=k}catch(e){}
 const fiClean=n=>String(n||'').replace(/\s*\((total|par|1 |0 kg|secondes|reps|lest)[^)]*\)/gi,'').trim();
 /* coach note du programme pour cet exercice, s'il y en a une */
