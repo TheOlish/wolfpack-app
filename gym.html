@@ -121,7 +121,16 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 @media (prefers-reduced-motion:no-preference){.sprbox canvas{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px)}}}
 </style>
 </head>
-<body>
+<body><style>#ld{position:fixed;inset:0;z-index:100001;background:radial-gradient(circle at 50% 38%,#2a2140,#0b0a10 72%);display:flex;align-items:center;justify-content:center;transition:opacity .45s}#ld.out{opacity:0;pointer-events:none}#ld.evil{background:radial-gradient(circle at 50% 38%,#3d0f1c,#0b0a10 72%)}.ldin{position:relative;width:min(76vw,330px);text-align:center}#ldnz{width:100%;display:block;animation:ldb 4s ease-in-out infinite}#ldcr{position:absolute;left:-12%;bottom:52px;width:40%;animation:ldb 4s ease-in-out infinite .8s;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}@keyframes ldb{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}#ldtx{color:#f6efe2;font:600 16px/1.45 system-ui,-apple-system,sans-serif;margin:16px 8px 0;opacity:.92;min-height:46px}@media (prefers-reduced-motion:reduce){#ldnz,#ldcr{animation:none}}</style>
+<div id="ld" role="status" aria-label="Chargement"><div class="ldin"><img id="ldnz" src="nz-medit.webp" alt=""><img id="ldcr" alt=""><p id="ldtx"></p></div></div>
+<script>(function(){var d=document.getElementById('ld');try{var c=JSON.parse(localStorage.getItem('gym_cfg')||'null'),f=+(localStorage.getItem('gym_form')||0),n=localStorage.getItem('gym_fname')||'',l=localStorage.getItem('gym_last'),K=["paresseux", "gorille", "panthere", "lapin", "taureau", "requin", "loup", "aigle"];
+var evil=!!l&&(Date.now()-new Date(l+'T12:00:00').getTime())>7*864e5,cr=document.getElementById('ldcr');
+if(c&&c.crea&&K.indexOf(c.crea)>=0)cr.src='creatures/'+c.crea+Math.max(0,Math.min(4,f|0))+'.png';else cr.remove();
+if(evil){document.getElementById('ldnz').src='nz-medit-evil.webp';d.className='evil'}
+var P=evil?['Sept jours sans toi… Je commence à perdre patience.','Reviens au dojo. Une séance, et je redeviens moi-même.','Le dojo prend la poussière. Et moi, je perds mon calme.']:['Respire. Ta séance t’attend.',(n?n+' grandit':'Ta créature grandit')+' à chaque séance.','La régularité bat la motivation.','Le premier qui s’entraîne prend la tête du duel.','Un coffre t’attend peut-être aujourd’hui.','Une petite séance vaut mieux qu’aucune séance.'];
+document.getElementById('ldtx').textContent=P[Math.floor(Math.random()*P.length)]}catch(e){}
+window.ldHide=function(){if(!d||d.classList.contains('out'))return;d.classList.add('out');setTimeout(function(){d.remove()},500)};setTimeout(window.ldHide,4000)})();</script>
+
 <div id="app"><div class="wrap"><p class="mut" style="padding-top:30px">Chargement…</p></div></div>
 <div id="timer"><div class="in"><div><span class="xs" id="tlab">Repos</span><div class="num" id="tnum">0:00</div><div class="tbar"><i id="tfill"></i></div></div><button data-act="t30">+30 s</button><button data-act="tskip">Passer</button></div></div>
 <div id="evo" role="dialog" aria-modal="true" aria-label="Évolution"></div>
@@ -271,6 +280,8 @@ const GPROG={
  combat:{n:'Sports de combat',cr:'kangourou',nw:1,need:'Technique, cardio et force, sans sparring : tout se fait dans le vide ou au sac.',m:[5,8,3,120],a:[8,12,3,60],p:[5,10,3,60],fin:[10,12,15],T:[['BX.p','SQ.m','PH.m','RO.a','CN.p','CO.c'],['BX.p','HI.m','RH.m','PL.p','RO.a','CO.c'],['BX.p','CN.p','BX.p','LU.a','RO.a','CO.c'],['BX.p','PL.p','PV.a','RV.a','CN.p','CO.c'],['BX.p','RO.a','CN.p','CO.c','MO.c']]},
  street:{n:'Street workout',cr:'chimpanze',nw:1,bw:1,need:'Il te faut une barre de traction : porte, parc ou salle.',m:[5,10,4,120],a:[8,15,3,75],fin:[8,10,12],T:[['RV.m','PH.m','RH.a','TR.a','CO.c','MO.c'],['LU.m','SQ.a','HI.a','PL.p','CO.c','GL.a'],['PH.m','RV.m','PV.a','RH.a','CO.c','CO.c'],['RV.m','PV.m','LU.a','CO.c','MO.c'],['PH.m','RH.m','RV.a','TR.a','CO.c','MO.c']]},
  hybride:{n:'Hybride',cr:'araignee',m:[5,8,4,150],a:[10,15,3,75],p:[3,5,3,90],fin:[10,12,15],T:[['SQ.m','PH.m','RV.a','CN.p','CO.c'],['HI.m','PV.m','RH.a','PL.p','CO.c'],['LU.m','PH.a','RV.a','CN.p','CO.c'],['SQ.m','RH.m','PV.a','PL.p'],['HI.m','PH.a','CN.p','MO.c']]}};
+/* street workout : lest ajouté quand toutes les séries sont réussies au poids du corps (ceinture, gilet ou sac à dos) */
+const GLEST={g_pull:2.5,g_cpull:2.5,g_dip:2.5,g_pu:2.5,g_apull:2.5,g_bwsq:2.5,g_rl:2,g_pist:2,g_sgb:2.5,g_hspu:0,g_tuck:1};
 const GPAT={SQ:'Squat',HI:'Charnière',GL:'Fessiers',LU:'Jambes unilatéral',PH:'Poussée',PV:'Épaules',RH:'Tirage',RV:'Dos',AR:'Biceps',TR:'Triceps',SH:'Épaules',CA:'Mollets',CO:'Gainage',MO:'Mobilité',PL:'Explosivité',CN:'Cardio express',MS:'Force en amplitude',ST:'Étirements',BX:'Boxe',RO:'Rotation'};
 const GDEF={name:'',prog:'forme',lvl:1,lieu:'S',days:3,dur:45,pains:[],cardio:'Tapis',quests:['sommeil','vert'],suivi:'complet',crea:'lapin',start:''};
 function gymCfg(){try{const c=JSON.parse(localStorage.getItem('gym_cfg')||'null');if(c)return {...GDEF,...c}}catch(e){}return {...GDEF}}
@@ -360,7 +371,7 @@ const loveCard=t=>`<div class="card love"><p>${esc(t)}</p><span class="sig">— 
 /* ---------- variantes (charges estimées entre machines) ---------- */
 /* g = groupe ; f = force relative au mouvement de référence du groupe */
 const VAR={
- ...Object.fromEntries(Object.entries(GLIB).map(([k,e])=>[k,{n:e[0],g:e[1]+(e[4]?'':'0'),f:e[4]||0,inc:e[5]}])),
+ ...Object.fromEntries(Object.entries(GLIB).map(([k,e])=>[k,{n:e[0],g:e[1]+(e[4]?'':'0'),f:e[4]||0,inc:((GPROG[GCFG.prog]||{}).bw&&GLEST[k])||e[5]}])),
  /* ---------- maison : haltères (⟦J⟧) ---------- */
  d_gsq:{n:'Goblet squat (1 haltère)',g:'DQ',f:1,inc:1},d_sq2:{n:'Squat 2 haltères (total 2 haltères)',g:'DQ',f:1.3,inc:2},d_sqp:{n:'Goblet squat pause 2 s',g:'DQ',f:.85,inc:1},
  d_rl:{n:'Fentes arrière haltères (total 2 haltères)',g:'DQ',f:.6,inc:2},d_bss:{n:'Split squat bulgare, pied sur le canapé (total 2 haltères)',g:'DQ',f:.5,inc:2},d_bss0:{n:'Split squat bulgare poids de corps',g:'DQ0',f:0,inc:0},
@@ -643,7 +654,7 @@ function vSess(){
   if(sl.t==='top'){line=`1 série lourde de ${pr.r} reps (${resTxt(pr.rpe)}), puis ${pr.n} série${pr.n>1?'s':''} de ${pr.br} reps plus légères.`;
    const tk=num(ent.sets[0].tkg);if(tk)tag=`<span class="tag">Échauffement : ${[.5,.7,.85].map(p=>fr(rnd(tk*p,vInc(key)))).join(' kg, ')} kg</span>`;if(ent.sets[0].est)tag+=` <span class="tag est">Charge estimée d’après tes autres exos</span>`}
   else if(sl.t==='kb'){line=`${pr.sets} séries de ${pr.rr[0]} à ${pr.rr[1]} swings — ${resTxt(pr.rpe)}.`;tag=`<span class="tag">KB ${KB_W[S.lad]} kg${KB_W[S.lad+1]?` · vise le haut de la fourchette pour débloquer ${KB_W[S.lad+1]} kg`:' · niveau max'}</span>`}
-  else{const vn=vName(key),uMin=/minutes par round/.test(vn),uSec=/secondes/.test(vn);line=uMin?`${pr.sets} rounds de ${pr.rr[0]} à ${pr.rr[1]} min. Note les minutes de chaque round dans « reps ».`:uSec?`${pr.sets} fois ${pr.rr[0]} à ${pr.rr[1]} s${/par côté/.test(vn)?' par côté':''}. Note les secondes dans « reps ».`:`${pr.sets} séries de ${pr.rr[0]} à ${pr.rr[1]} reps${sl.uni||/par côté/.test(vn)?' par côté':''}${/^(MO|ST)\d/.test(sl.id)?', lentement, sans forcer':' — '+resTxt(pr.rpe)}.`;const sg=dpSugg(sl,key,pr,cur.id);if(sg.tag&&!vInc(key)&&/^Première fois/.test(sg.tag))sg.tag='Première fois : à ton rythme, sans forcer. Note ce que tu as fait.';if(sg.tag)tag=`<span class="tag${sg.est?' est':''}">${esc(sg.tag)}</span>`}
+  else{const vn=vName(key),uMin=/minutes par round/.test(vn),uSec=/secondes/.test(vn);line=uMin?`${pr.sets} rounds de ${pr.rr[0]} à ${pr.rr[1]} min. Note les minutes de chaque round dans « reps ».`:uSec?`${pr.sets} fois ${pr.rr[0]} à ${pr.rr[1]} s${/par côté/.test(vn)?' par côté':''}. Note les secondes dans « reps ».`:`${pr.sets} séries de ${pr.rr[0]} à ${pr.rr[1]} reps${sl.uni||/par côté/.test(vn)?' par côté':''}${/^(MO|ST)\d/.test(sl.id)?', lentement, sans forcer':' — '+resTxt(pr.rpe)}.`;const sg=dpSugg(sl,key,pr,cur.id);if(sg.tag&&(!vInc(key)||(VAR[key]&&VAR[key].f===0))&&/^Première fois/.test(sg.tag))sg.tag='Première fois : à ton rythme, sans forcer. Note ce que tu as fait.';if(sg.tag)tag=`<span class="tag${sg.est?' est':''}">${esc(sg.tag)}</span>`}
   if(sl.rest&&!sl.ss&&sl.t!=='kb')line+=` Repos ${sl.rest>=60?String(Math.round(sl.rest/30)/2).replace('.',',')+' min':sl.rest+' s'} entre les ${/minutes par round/.test(vName(defKey(sl)))?'rounds':'séries'}.`;
   const ssI=sl.ss?day.ex.filter(x=>x.ss===sl.ss).indexOf(sl):-1;const lt=lastTxt(key,cur.id);
   const opts=(sl.t==='kb')?'':`<select class="vsel" data-f="var" data-slot="${slotId(sl)}" aria-label="Exercice utilisé">${sl.v.map(v=>`<option value="${v}"${v===key&&!ent.alt?' selected':''}>${esc(vName(v))}</option>`).join('')}<option value="__alt"${ent.alt!=null&&ent.alt!==''||ent.altOn?' selected':''}>Autre exercice…</option></select>`;
@@ -1018,6 +1029,15 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 (()=>{let n=0;const go=async()=>{n++;try{if(ME&&SB&&!VIEW&&GCFG.name){const m=(window.MEMBERS||[]).find(x=>x.user_id===ME);if(m&&m.name!==GN0){await SB.from('members').update({name:GN0}).eq('user_id',ME);m.name=GN0}return}}catch(e){}if(n<200)setTimeout(go,1500)};setTimeout(go,2500)})();
 /* la semaine de l'inscription ne compte pas dans l'historique du duel si elle a commencé après le lundi (semaine incomplète) */
 {const _h=duelHist;duelHist=function(){const st=S.cfg.start;if(!st)return _h.apply(this,arguments);const w=wkStart(st),f=w===st?w:addD(w,7);return _h.apply(this,arguments).filter(([ws])=>ws>=f)}}
+/* écran de chargement (Nezumi en méditation) : il disparaît dès que les données sont là, et on mémorise la forme de la créature pour la prochaine ouverture */
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(S.mode&&S.mode!=='pending'&&S.mode!=='loading'&&window.ldHide)ldHide();
+ const lv=Math.max(0,Math.min(4,(S.st&&S.st.lvl)|0));localStorage.setItem('gym_form',lv);localStorage.setItem('gym_fname',CREA[lv]||'');
+ const ds=(S.logs||[]).filter(l=>l.status==='done').map(l=>l.date).sort();if(ds.length)localStorage.setItem('gym_last',ds[ds.length-1])}catch(e){}return x}}
+{const _l=loginView;loginView=function(){try{window.ldHide&&ldHide()}catch(e){}return _l.apply(this,arguments)}}
+/* progression sans charge : message clair, et lest pour le street workout */
+{const _d=dpSugg;dpSugg=function(sl,key,pr,excl){const r=_d.apply(this,arguments);try{
+ if(r&&r.up&&num(r.kg)===r.up&&(GPROG[GCFG.prog]||{}).bw)r.tag=`Ajoute ${fr(r.up)} kg de lest (ceinture, gilet ou sac à dos) : tu as tout réussi la dernière fois`;
+ else if(r&&/^\+0 kg/.test(r.tag||'')){r.tag='Tout réussi la dernière fois : vise 2 reps de plus, ou passe à la version plus dure dans le menu';r.kg=0;delete r.up;r.rep=1}}catch(e){}return r}}
 
 /* ---------- Gymonsters : quiz d'arrivée (avant la création du compte) ---------- */
 const GQZ=[

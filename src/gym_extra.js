@@ -55,3 +55,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 (()=>{let n=0;const go=async()=>{n++;try{if(ME&&SB&&!VIEW&&GCFG.name){const m=(window.MEMBERS||[]).find(x=>x.user_id===ME);if(m&&m.name!==GN0){await SB.from('members').update({name:GN0}).eq('user_id',ME);m.name=GN0}return}}catch(e){}if(n<200)setTimeout(go,1500)};setTimeout(go,2500)})();
 /* la semaine de l'inscription ne compte pas dans l'historique du duel si elle a commencé après le lundi (semaine incomplète) */
 {const _h=duelHist;duelHist=function(){const st=S.cfg.start;if(!st)return _h.apply(this,arguments);const w=wkStart(st),f=w===st?w:addD(w,7);return _h.apply(this,arguments).filter(([ws])=>ws>=f)}}
+/* écran de chargement (Nezumi en méditation) : il disparaît dès que les données sont là, et on mémorise la forme de la créature pour la prochaine ouverture */
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(S.mode&&S.mode!=='pending'&&S.mode!=='loading'&&window.ldHide)ldHide();
+ const lv=Math.max(0,Math.min(4,(S.st&&S.st.lvl)|0));localStorage.setItem('gym_form',lv);localStorage.setItem('gym_fname',CREA[lv]||'');
+ const ds=(S.logs||[]).filter(l=>l.status==='done').map(l=>l.date).sort();if(ds.length)localStorage.setItem('gym_last',ds[ds.length-1])}catch(e){}return x}}
+{const _l=loginView;loginView=function(){try{window.ldHide&&ldHide()}catch(e){}return _l.apply(this,arguments)}}
+/* progression sans charge : message clair, et lest pour le street workout */
+{const _d=dpSugg;dpSugg=function(sl,key,pr,excl){const r=_d.apply(this,arguments);try{
+ if(r&&r.up&&num(r.kg)===r.up&&(GPROG[GCFG.prog]||{}).bw)r.tag=`Ajoute ${fr(r.up)} kg de lest (ceinture, gilet ou sac à dos) : tu as tout réussi la dernière fois`;
+ else if(r&&/^\+0 kg/.test(r.tag||'')){r.tag='Tout réussi la dernière fois : vise 2 reps de plus, ou passe à la version plus dure dans le menu';r.kg=0;delete r.up;r.rep=1}}catch(e){}return r}}

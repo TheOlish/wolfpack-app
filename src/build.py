@@ -62,6 +62,10 @@ open('site/darli.html','w').write(d)
 # ---- Gymonsters (version test, multi-joueurs)
 g=GSRC(o_base,open('gym_prog.js').read())
 g=common(g,GEX(open('oli_prev.js').read()+open('oli_extra.js').read())+"\n"+open('gym_extra.js').read()+"\n"+open('gym_quiz.js').read(),'0.1','gym')
+import re as _re2,json as _js2
+from gym_build import GLINE as _GL
+_keys=_re2.findall(r"(\w+):\[",_GL.split('const GLNEW')[0].split('const GLINE={',1)[1])
+g=g.replace('<body>','<body>'+open('gym_splash.html').read().replace('__GLINE_KEYS__',_js2.dumps(_keys)),1)
 g=g.replace('<div class="vs" style="margin:0 auto">${FREI}</div>','<div class="vs" style="margin:0 auto">${ombreImg(OPP.lvl)}</div>')
 assert 'FREI}' not in g
 open('site/gym.html','w').write(g)

@@ -37,7 +37,7 @@ def gym_src(o_base,gym_prog_js):
     d=d[:k]+gym_prog_js+"\n"+GLINE+"\n"+d[k:]
     lib="".join(f" {k}:{{n:{n!r},g:'{p}',f:{f},inc:{inc}}},\n" for k,(n,p,pl,fl,f,inc,c) in [])
     d=rep(d,[
-     ("const VAR={\n","const VAR={\n ...Object.fromEntries(Object.entries(GLIB).map(([k,e])=>[k,{n:e[0],g:e[1]+(e[4]?'':'0'),f:e[4]||0,inc:e[5]}])),\n"),
+     ("const VAR={\n","const VAR={\n ...Object.fromEntries(Object.entries(GLIB).map(([k,e])=>[k,{n:e[0],g:e[1]+(e[4]?'':'0'),f:e[4]||0,inc:((GPROG[GCFG.prog]||{}).bw&&GLEST[k])||e[5]}])),\n"),
      ("const DEF={start:'2026-12-07',","const DEF={start:GCFG.start||today(),"),
      ("function mainSeries(){return doneLogs().filter(l=>l.ex&&l.ex.d_gsq&&!l.ex.d_gsq.alt).sort((a,b)=>lkey(a).localeCompare(lkey(b))).map(l=>{const ss=doneSets(l.ex.d_gsq).filter(s=>num(s.kg)>0);return ss.length?Math.max(...ss.map(setE1)):null}).filter(Boolean)}",
       "function mainSeries(){const sid=P.J1.ex[0].id;return doneLogs().filter(l=>l.ex&&l.ex[sid]&&!l.ex[sid].alt).sort((a,b)=>lkey(a).localeCompare(lkey(b))).map(l=>{const ss=doneSets(l.ex[sid]);if(!ss.length)return null;const w=ss.filter(s=>num(s.kg)>0);return w.length?Math.max(...w.map(setE1)):Math.max(...ss.map(s=>num(s.reps)))}).filter(Boolean)}"),
