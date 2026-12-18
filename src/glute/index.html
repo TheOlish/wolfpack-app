@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fré · Glute Club</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,500;0,700;1,800;1,900&family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
    LAYOUT: une colonne mobile, chips en haut, carte perso, onglets façon to-do, cartes illustrées, nav en bas */
 :root{color-scheme:dark;--bg:#120a10;--card:#1c1018;--card2:#26151f;--ink:#fbeaf2;--mut:#bd93a8;--line:#3b2333;--acc:#ff3d9a;--acc2:#ff8cc6;--gold:#f5c451;--ok:#7ee0a1}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg) radial-gradient(rgba(255,61,154,.07) 1px,transparent 1.5px) 0 0/9px 9px;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:150px}
+body{margin:0;background:var(--bg) radial-gradient(rgba(255,61,154,.07) 1px,transparent 1.5px) 0 0/9px 9px;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 h1,h2,h3,.num,.it{font-family:Rubik,Inter,sans-serif;font-style:italic;font-weight:900;line-height:1;margin:0;letter-spacing:-.01em}
 h2{font-size:26px;margin:0 0 12px}h3{font-size:22px}
 .wrap{max-width:640px;margin:0 auto;padding:0 14px}
@@ -94,10 +94,11 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:10px}
 .dcard .in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
 .dcard h3{font-size:24px}
 .cardio{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr);gap:6px;margin-top:8px}
-nav{position:fixed;left:0;right:0;bottom:0;background:#170b13;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5}
+nav{position:fixed;left:0;right:0;bottom:0;background:#170b13;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding-bottom:env(safe-area-inset-bottom,0px);-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);will-change:transform;-webkit-backface-visibility:hidden}
+nav::after{content:"";position:absolute;left:0;right:0;top:100%;height:140px;background:inherit;pointer-events:none}
 nav button{flex:1;max-width:160px;min-height:58px;border:0;background:none;color:var(--mut);font:700 14px Inter;cursor:pointer}
 nav button.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
-#timer{position:fixed;left:0;right:0;bottom:58px;z-index:6;display:none;padding:0 8px}#timer.on{display:block}
+#timer{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);z-index:6;display:none;padding:0 8px}#timer.on{display:block}
 #timer .in{max-width:640px;margin:0 auto 8px;background:#fbeaf2;color:#1a0b14;border-radius:8px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;box-shadow:0 6px 0 #8e1048}
 #timer .num{font-size:32px}#timer .num.end{color:var(--acc)}
 #timer button{min-height:44px;border-radius:8px;border:1.5px solid #1a0b14;background:none;color:#1a0b14;font:800 14px Inter;padding:0 12px;cursor:pointer}
