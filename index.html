@@ -246,7 +246,7 @@ J3:{n:'Cuisses + Fessiers',s:'Presse lourde + exercice une jambe',min:55,fin:'sl
  {id:'hyper',v:['hyper','gm_smith'],t:'dp',sets:3,rr:[12,20],rpe:8,rest:60,c:'Dos légèrement rond, pieds ouverts, pousse les hanches dans le coussin. Disque contre la poitrine si trop facile.'}]},
 J4:{n:'Bonus — Pump + cardio',s:'Optionnel : léger + cardio tranquille',min:50,fin:'z2',opt:1,ex:[
  {id:'htm',v:['htm','ht_bb','ht_smith'],t:'dp',sets:3,rr:[12,15],rpe:8,rest:75},
- {id:'pull',v:['pull'],t:'dp',sets:3,rr:[12,15],rpe:8,rest:60,c:'Charnière de hanche : les fesses partent en arrière, bras passifs, en haut pousse les hanches et serre sans te pencher en arrière.'},
+ {id:'kick',v:['kick','kick_m','hyper'],t:'dp',sets:3,rr:[12,15],rpe:8,rest:45,uni:1,c:'Sangle à la cheville, buste légèrement penché, pousse le talon vers l’arrière en serrant la fesse, sans cambrer. Contrôle le retour.'},
  {id:'abd2',v:['abd2','abd_cable'],t:'dp',sets:3,rr:[20,30],rpe:9,rest:45},
  {id:'lat2',v:['lat2','lat','lat_m'],t:'dp',sets:2,rr:[10,15],rpe:8,rest:60}]}};
 const TOPS=[[[10,7],[8,7.5],[8,8]],[[8,7.5],[6,8],[6,8.5]],[[6,8],[5,8.5],[5,9]]];
@@ -835,6 +835,14 @@ function setOpp(d,live){const prev=OPP_REV;
   if(S.view==='sess'||$('#evo').classList.contains('on'))toast(`Oli vient de boucler sa séance${f?' '+f.n:''} ! Regarde le duel après ta séance.`,5000);else duelPop()}
  if(S.view!=='sess')rerender()}
 function bootPopup(){if(!VIEW)nextPopup()}
+/* évolution validée depuis un autre appareil (ou par Oli) : l'animation façon Game Boy se joue à la prochaine ouverture */
+(()=>{const K='fre_evo_seen';let n=0;const tick=()=>{n++;try{
+ if(S.mode==='cloud'&&S.view==='home'&&!$('#evo').classList.contains('on')&&!document.getElementById('vr')&&!document.getElementById('nz')){
+  const lv=S.st.lvl|0;let seen=localStorage.getItem(K);seen=seen==null?lv-1:+seen;
+  if(lv>seen&&lv>0){localStorage.setItem(K,lv);runEvo(Math.max(0,lv-1),lv);return}
+  if(seen!==lv)localStorage.setItem(K,lv);return}}catch(e){}
+ if(n<60)setTimeout(tick,1500)};setTimeout(tick,2500)})();
+{const _ru=runEvo;runEvo=function(f,t){try{localStorage.setItem('fre_evo_seen',t)}catch(e){}return _ru.apply(this,arguments)}}
 
 /* ---------- qui est qui (Fré, Oli, Darli) ---------- */
 const PAIR={fre:'oli',oli:'fre',dar:'oli',gym:'ombre'},NAMEOF={fre:'Fré',oli:'Oli',dar:'Darli',gym:(typeof GN0!=='undefined'?GN0:'Toi'),ombre:'L’Ombre'},DEOF={fre:'de Fré',oli:'d’Oli',dar:'de Darli',gym:'Gymonsters'};
