@@ -33,3 +33,8 @@ select m.name, m.app, e.data->>'at' as maj, x->>'t' as quand, x->>'m' as message
 from state e join members m on m.user_id = e.owner, jsonb_array_elements(e.data->'list') x
 where e.key = 'errlog' order by x->>'t' desc limit 50;
 ```
+
+## Questionnaire testeurs
+Les réponses de `testeurs.html` arrivent dans la table `survey` (envoi seulement, aucune lecture possible depuis le site).
+Pour les lire, dans l'éditeur SQL : `select created_at, data from public.survey order by created_at desc;`
+Table à supprimer après la version test (promesse faite aux testeurs).
