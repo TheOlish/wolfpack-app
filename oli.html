@@ -18,7 +18,7 @@
 /* WOLFPACK — sombre, cinématique, minimaliste. Noir & blanc + bleu électrique + rouge sang. */
 :root{color-scheme:dark;--bg:#0a0a0b;--card:#141418;--card2:#1c1c22;--ink:#f3f4f7;--mut:#8a8d96;--line:#2a2b33;--acc:#2563ff;--acc2:#6b9dff;--red:#e01e2b;--red2:#ff4d58;--steel:#c9ccd2}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg) radial-gradient(rgba(47,139,255,.06) 1px,transparent 1.5px) 0 0/10px 10px;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+body{margin:0;background:var(--bg) radial-gradient(rgba(47,139,255,.06) 1px,transparent 1.5px) 0 0/10px 10px;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px));padding-top:env(safe-area-inset-top,0px)}
 h1,h2,h3,.num,.it{font-family:Oswald,Inter,sans-serif;font-weight:700;line-height:1.02;margin:0;letter-spacing:.01em;text-transform:uppercase}
 h2{font-size:24px;margin:0 0 12px}h3{font-size:21px}
 .wrap{max-width:640px;margin:0 auto;padding:0 14px}
@@ -257,7 +257,7 @@ J4:{n:'Bonus — Pump + VO2max',s:'Optionnel : volume léger + cardio intense',m
  {id:'latr2',slot:'latr2',v:['latr','latr_c','latr_m'],t:'dp',sets:3,rr:[15,20],rpe:9,rest:45},
  {id:'kbg',v:['kbg','kbcp'],t:'dp',sets:3,rr:[12,15],rpe:8,rest:60,c:'Goblet : KB contre la poitrine, descends droit, pousse les genoux vers l’extérieur.'}]}};
 const TOPS=[[[6,7],[5,7.5],[5,8]],[[5,7.5],[4,8],[4,8.5]],[[4,8],[3,8.5],[3,9]]];
-const SPD=['Marche inclinée','Tapis','Course','Vélo','Elliptique'];const MACH=['Tapis','Course','Rameur','Vélo','Elliptique','Assault bike','Stairmaster','Corde à sauter','Autre'];
+const SPD=['Marche inclinée','Tapis','Course','Vélo','Elliptique'];/* allure (min/km) <-> vitesse (km/h) : remplir l'une remplit l'autre */const paceKmh=v=>{const m=String(v||'').trim().match(/^(\d{1,2})\s*[:'’h]\s*(\d{1,2})$/);if(!m)return '';const p=+m[1]+(+m[2])/60;return p>=2.5&&p<=15?String(Math.round(600/p)/10).replace('.',','):''};const kmhPace=v=>{const k=parseFloat(String(v||'').replace(',','.'));if(!(k>=3&&k<=30))return '';const t=Math.round(3600/k),m=Math.floor(t/60),sec=t%60;return m+':'+String(sec).padStart(2,'0')};const MACH=['Tapis','Course','Rameur','Vélo','Elliptique','Assault bike','Stairmaster','Corde à sauter','Autre'];
 const FIN={run:{m:'Tapis',v:[10,12,15],dl:8},row:{m:'Rameur',v:[8,10,12],dl:6},bike:{m:'Vélo',v:[10,12,15],dl:8},vo2:{m:'Assault bike',v:[15,20,25],dl:12}};
 const unitOf=m=>'min';
 const lvlOf=m=>m==='Tapis'||m==='Course'?'allure':m==='Stairmaster'?'niveau':'niveau';
@@ -638,7 +638,7 @@ async function saveQuest(k,v){const d=today();const q={...(S.quests[d]||{}),[k]:
 document.addEventListener('input',ev=>{const el=ev.target,f=el.dataset.f;if(!f||!S.cur||S.view!=='sess')return;const cur=S.cur;
  if(f==='pain'||f==='note')cur.fb[f]=el.value;else if(f==='alt')cur.ex[el.dataset.k].alt=el.value;
  else if(f==='xn')cur.extra[+el.dataset.j].n=el.value;else if(f==='xkg'||f==='xreps')cur.extra[+el.dataset.j].sets[+el.dataset.i][f==='xkg'?'kg':'reps']=num(el.value);
- else if(f==='cq')cur.cardio[+el.dataset.j].q=el.value;else if(f==='cl')cur.cardio[+el.dataset.j].lv=el.value;else if(f==='cs')cur.cardio[+el.dataset.j].sp=el.value;
+ else if(f==='cq')cur.cardio[+el.dataset.j].q=el.value;else if(f==='cl'||f==='cs'){const cd=cur.cardio[+el.dataset.j];if(f==='cl')cd.lv=el.value;else cd.sp=el.value;if(lvlOf(cd.m)==='allure'){const v=f==='cl'?paceKmh(el.value):kmhPace(el.value),o=el.parentNode.querySelector(f==='cl'?'[data-f=cs]':'[data-f=cl]');if(v){if(f==='cl')cd.sp=v;else cd.lv=v;if(o)o.value=v}}}
  else if(f==='kg'||f==='reps')cur.ex[el.dataset.k].sets[+el.dataset.i][f]=num(el.value);
  save();});
 document.addEventListener('change',async ev=>{const el=ev.target,f=el.dataset.f;
@@ -951,6 +951,8 @@ const DJ=APP==='gym'
 const DJC=[['#ff3d9a','Rose'],['#e53935','Rouge'],['#ff8a00','Orange'],['#f5c451','Or'],['#2bb673','Vert'],['#2f7bff','Bleu'],['#8e5cff','Violet'],['#2a2a2a','Noir'],['','Blanc']];
 const DJK=()=>LK+'_dojo';
 const djCol=()=>{try{const v=localStorage.getItem(DJK());return v===null?DJ.def:v}catch(e){return DJ.def}};
+/* la couleur se choisit une fois, à la première visite ; ensuite seulement via la collection */
+const djPick=()=>{if(VIEW)return false;try{return localStorage.getItem(DJK())===null&&localStorage.getItem(DJK()+'_seen')===null}catch(e){return false}};
 const djTint=c=>c?`<i class="djt" style="background:${c}"></i>`:'';
 (()=>{const st=document.createElement('style');st.textContent=`
 .panel.dj{background:#0b0709}.panel.dj .burst{display:none}
@@ -1136,15 +1138,15 @@ function dojoOpen(){let el=document.getElementById('dojo');if(!el){el=document.c
  el.innerHTML=`<div class="djblur" style="background-image:url(${DJ.img})"></div><div class="djst"><img src="${DJ.img}" alt="Dojo">${djTint(c)}${djWxTint()}
  ${kkHTML}${djDeco(c,'stage')}${djBusts()}${sprite(S.st.lvl,'','djspr')}${djWxFx()}${troHTML}</div>
  <div class="djtop"><div><h2>Dojo de ${esc(who)}</h2><small>${esc(CREA[S.st.lvl])} · LV ${L} · ${won.length}/${TRO.length} trophées${djWxLabel()?`<span class="djwl">${esc(djWxLabel())}</span>`:''}</small></div><button class="djx" data-dj="close" aria-label="Fermer">✕</button></div>${TV==='a'?`<div class="djtopA">${shelfA}</div>`:''}
- <div class="djbot"><p>${VIEW?'Couleur du dojo':'Choisis la couleur de ton dojo'}</p><div class="djsw">${DJC.map(([h,n])=>`<button class="${h===c?'on':''}${h?'':' wh'}" style="${h?'background:'+h:''}" data-dj="col" data-c="${h}" aria-label="${n}"></button>`).join('')}</div></div>`;
+ <div class="djbot">${djPick()?`<p>Choisis la couleur de ton dojo</p><div class="djsw">${DJC.map(([h,n])=>`<button class="${h===c?'on':''}${h?'':' wh'}" style="${h?'background:'+h:''}" data-dj="col" data-c="${h}" aria-label="${n}"></button>`).join('')}</div>`:''}</div>`;
  const sp=el.querySelector('.djspr');sp.style.width=DJ.w+'%';sp.style.bottom=DJ.feet+'%';
  const st=el.querySelector('.djst');const fit=()=>st.style.setProperty('--s',(st.clientWidth/100)+'px');
  el.classList.add('on');document.body.style.overflow='hidden';paintAll();fit();el._won=won}
-function dojoClose(){const el=document.getElementById('dojo');if(el)el.classList.remove('on');document.body.style.overflow=''}
+function dojoClose(){try{if(!VIEW)localStorage.setItem(DJK()+'_seen','1')}catch(e){}const el=document.getElementById('dojo');if(el)el.classList.remove('on');document.body.style.overflow=''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dj]');if(!b)return;const a=b.dataset.dj;
  if(a==='open'){e.preventDefault();e.stopPropagation();dojoOpen()}
  else if(a==='close')dojoClose();
- else if(a==='col'){if(VIEW){toast('Lecture seule.');return}try{localStorage.setItem(DJK(),b.dataset.c)}catch(x){}dojoOpen();const p=document.querySelector('#app .panel.dj');if(p){p.classList.remove('dj');p.querySelectorAll('.djbg,.djt,.djsh,.djgo,.djdeco,.djrugp,.djwx,.djfx').forEach(n=>n.remove());dojoPaint()}}
+ else if(a==='col'){if(VIEW){toast('Lecture seule.');return}try{localStorage.setItem(DJK(),b.dataset.c)}catch(x){}dojoOpen();toast('Couleur choisie. D’autres se débloquent dans le coffre.',3000);const p=document.querySelector('#app .panel.dj');if(p){p.classList.remove('dj');p.querySelectorAll('.djbg,.djt,.djsh,.djgo,.djdeco,.djrugp,.djwx,.djfx').forEach(n=>n.remove());dojoPaint()}}
  else if(a==='bust'){const k=b.dataset.k,r=djRecs(k),m=r.n>=6?2:r.n>=3?1:0,lab=(BUSTX.find(x=>x[0]===k)||[])[1]||k;toast(`Buste ${BMAT[m][0].toLowerCase()} · ${lab} : ${r.n} record${r.n>1?'s':''}${r.top?` · meilleure série ${fr(num(r.top.kg))} kg × ${num(r.top.reps)}`:''}${m<2?` · ${m?6:3} records pour le buste ${m?'en or':'en argent'}`:''}`,4200)}
  else if(a==='tro'){const w=(document.getElementById('dojo')._won||[])[+b.dataset.i];if(w)toast(`${w.t.ic} ${w.t.n} · ${w.t.sec?'secret':TIER[w.r.lv-1]} : ${w.t.d.toLowerCase()} (${w.r.v})`,3200)}
 },true);
@@ -2225,7 +2227,7 @@ function szPaintVs(){document.querySelectorAll('.vs canvas,.vs img').forEach(n=>
 {const _o=dojoOpen;dojoOpen=function(){try{szSyncCols()}catch(e){}const r=_o.apply(this,arguments);try{szPaintAura();const b=document.querySelector('#dojo .djbot');if(b&&!VIEW&&!b.querySelector('.szcb')){const n=szOwned(),k=SZ_COLL.filter(i=>n.has(i)).length;b.insertAdjacentHTML('beforeend',`<button class="szcb" data-sz="coll">🎒 Ma collection · ${k}/${SZ_COLL.length}</button>`)}}catch(e){}return r}}
 /* ouverture du coffre (remplace le tirage au hasard simple) */
 function szModal(o){let el=document.getElementById('rgc');if(el)el.remove();el=document.createElement('div');el.id='rgc';el.setAttribute('role','dialog');el.setAttribute('aria-label',o.gift?'Cadeau':'Coffre du jour');
- const it=o.item&&SZI[o.item],how=it?{aura:'Elle brille sur ta créature pendant 7 jours, visible aussi dans le duel.',col:'Choisis-la en bas de ton dojo ou dans ta collection.',tal:'Rangé dans ta collection (menu ☰).',bonus:'Il s’applique tout seul.',defi:'Le défi s’affiche sur ton accueil jusqu’à minuit.'}[it.k]:'',rv=it?`<div class="szrv${it.r===2?' leg':''}"><small>✨ SURPRISE · ${SZ_TIER(o.item)}</small><div class="szri">${szIco(o.item,64)}</div><b>${esc(it.n)}</b><p>${esc(it.d)}</p><p class="szhow">${how}</p></div>`:'';
+ const it=o.item&&SZI[o.item],how=it?{aura:'Elle brille sur ta créature pendant 7 jours, visible aussi dans le duel.',col:'Choisis-la dans ta collection (bouton en bas de ton dojo).',tal:'Rangé dans ta collection (menu ☰).',bonus:'Il s’applique tout seul.',defi:'Le défi s’affiche sur ton accueil jusqu’à minuit.'}[it.k]:'',rv=it?`<div class="szrv${it.r===2?' leg':''}"><small>✨ SURPRISE · ${SZ_TIER(o.item)}</small><div class="szri">${szIco(o.item,64)}</div><b>${esc(it.n)}</b><p>${esc(it.d)}</p><p class="szhow">${how}</p></div>`:'';
  el.innerHTML=`<div class="rgcin"><div class="rgrays"></div><div class="rgstage">${rgChestSVG()}<div class="rgglow"></div>${Array.from({length:14},(_,i)=>`<i class="rgsp${i}" style="--a:${i*26}deg;--d:${(i%4)*.06}s"></i>`).join('')}</div>
  <div class="rgrw">${o.gift?`<div class="szgt">Un cadeau ${esc(o.from||'')}</div>${o.msg?`<p class="szmsg">« ${esc(o.msg)} »</p>`:''}`:`<div class="rgxp">+<span>0</span> XP</div><p>${esc(o.msg||'')}</p>`}${rv}<button class="btn gold" data-rg="close">${o.gift?'Merci !':'Merci maître'}</button></div></div>`;
  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('go'));

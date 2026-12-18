@@ -18,6 +18,8 @@ const DJ=APP==='gym'
 const DJC=[['#ff3d9a','Rose'],['#e53935','Rouge'],['#ff8a00','Orange'],['#f5c451','Or'],['#2bb673','Vert'],['#2f7bff','Bleu'],['#8e5cff','Violet'],['#2a2a2a','Noir'],['','Blanc']];
 const DJK=()=>LK+'_dojo';
 const djCol=()=>{try{const v=localStorage.getItem(DJK());return v===null?DJ.def:v}catch(e){return DJ.def}};
+/* la couleur se choisit une fois, à la première visite ; ensuite seulement via la collection */
+const djPick=()=>{if(VIEW)return false;try{return localStorage.getItem(DJK())===null&&localStorage.getItem(DJK()+'_seen')===null}catch(e){return false}};
 const djTint=c=>c?`<i class="djt" style="background:${c}"></i>`:'';
 (()=>{const st=document.createElement('style');st.textContent=`
 .panel.dj{background:#0b0709}.panel.dj .burst{display:none}
@@ -203,15 +205,15 @@ function dojoOpen(){let el=document.getElementById('dojo');if(!el){el=document.c
  el.innerHTML=`<div class="djblur" style="background-image:url(${DJ.img})"></div><div class="djst"><img src="${DJ.img}" alt="Dojo">${djTint(c)}${djWxTint()}
  ${kkHTML}${djDeco(c,'stage')}${djBusts()}${sprite(S.st.lvl,'','djspr')}${djWxFx()}${troHTML}</div>
  <div class="djtop"><div><h2>Dojo de ${esc(who)}</h2><small>${esc(CREA[S.st.lvl])} · LV ${L} · ${won.length}/${TRO.length} trophées${djWxLabel()?`<span class="djwl">${esc(djWxLabel())}</span>`:''}</small></div><button class="djx" data-dj="close" aria-label="Fermer">✕</button></div>${TV==='a'?`<div class="djtopA">${shelfA}</div>`:''}
- <div class="djbot"><p>${VIEW?'Couleur du dojo':'Choisis la couleur de ton dojo'}</p><div class="djsw">${DJC.map(([h,n])=>`<button class="${h===c?'on':''}${h?'':' wh'}" style="${h?'background:'+h:''}" data-dj="col" data-c="${h}" aria-label="${n}"></button>`).join('')}</div></div>`;
+ <div class="djbot">${djPick()?`<p>Choisis la couleur de ton dojo</p><div class="djsw">${DJC.map(([h,n])=>`<button class="${h===c?'on':''}${h?'':' wh'}" style="${h?'background:'+h:''}" data-dj="col" data-c="${h}" aria-label="${n}"></button>`).join('')}</div>`:''}</div>`;
  const sp=el.querySelector('.djspr');sp.style.width=DJ.w+'%';sp.style.bottom=DJ.feet+'%';
  const st=el.querySelector('.djst');const fit=()=>st.style.setProperty('--s',(st.clientWidth/100)+'px');
  el.classList.add('on');document.body.style.overflow='hidden';paintAll();fit();el._won=won}
-function dojoClose(){const el=document.getElementById('dojo');if(el)el.classList.remove('on');document.body.style.overflow=''}
+function dojoClose(){try{if(!VIEW)localStorage.setItem(DJK()+'_seen','1')}catch(e){}const el=document.getElementById('dojo');if(el)el.classList.remove('on');document.body.style.overflow=''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dj]');if(!b)return;const a=b.dataset.dj;
  if(a==='open'){e.preventDefault();e.stopPropagation();dojoOpen()}
  else if(a==='close')dojoClose();
- else if(a==='col'){if(VIEW){toast('Lecture seule.');return}try{localStorage.setItem(DJK(),b.dataset.c)}catch(x){}dojoOpen();const p=document.querySelector('#app .panel.dj');if(p){p.classList.remove('dj');p.querySelectorAll('.djbg,.djt,.djsh,.djgo,.djdeco,.djrugp,.djwx,.djfx').forEach(n=>n.remove());dojoPaint()}}
+ else if(a==='col'){if(VIEW){toast('Lecture seule.');return}try{localStorage.setItem(DJK(),b.dataset.c)}catch(x){}dojoOpen();toast('Couleur choisie. D’autres se débloquent dans le coffre.',3000);const p=document.querySelector('#app .panel.dj');if(p){p.classList.remove('dj');p.querySelectorAll('.djbg,.djt,.djsh,.djgo,.djdeco,.djrugp,.djwx,.djfx').forEach(n=>n.remove());dojoPaint()}}
  else if(a==='bust'){const k=b.dataset.k,r=djRecs(k),m=r.n>=6?2:r.n>=3?1:0,lab=(BUSTX.find(x=>x[0]===k)||[])[1]||k;toast(`Buste ${BMAT[m][0].toLowerCase()} · ${lab} : ${r.n} record${r.n>1?'s':''}${r.top?` · meilleure série ${fr(num(r.top.kg))} kg × ${num(r.top.reps)}`:''}${m<2?` · ${m?6:3} records pour le buste ${m?'en or':'en argent'}`:''}`,4200)}
  else if(a==='tro'){const w=(document.getElementById('dojo')._won||[])[+b.dataset.i];if(w)toast(`${w.t.ic} ${w.t.n} · ${w.t.sec?'secret':TIER[w.r.lv-1]} : ${w.t.d.toLowerCase()} (${w.r.v})`,3200)}
 },true);

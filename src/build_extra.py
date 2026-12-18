@@ -76,7 +76,14 @@ CARDIO_SP=[
 ]
 def cardio_speed(s):
     s=rep(s,CARDIO_SP)
-    i=s.find("const MACH=");return s[:i]+"const SPD=['Marche inclinée','Tapis','Course','Vélo','Elliptique'];"+s[i:]
+    s=rep(s,[("else if(f==='cl')cur.cardio[+el.dataset.j].lv=el.value;else if(f==='cs')cur.cardio[+el.dataset.j].sp=el.value;",
+      "else if(f==='cl'||f==='cs'){const cd=cur.cardio[+el.dataset.j];if(f==='cl')cd.lv=el.value;else cd.sp=el.value;"
+      "if(lvlOf(cd.m)==='allure'){const v=f==='cl'?paceKmh(el.value):kmhPace(el.value),o=el.parentNode.querySelector(f==='cl'?'[data-f=cs]':'[data-f=cl]');"
+      "if(v){if(f==='cl')cd.sp=v;else cd.lv=v;if(o)o.value=v}}}")])
+    i=s.find("const MACH=");return s[:i]+("const SPD=['Marche inclinée','Tapis','Course','Vélo','Elliptique'];"
+      "/* allure (min/km) <-> vitesse (km/h) : remplir l'une remplit l'autre */"
+      "const paceKmh=v=>{const m=String(v||'').trim().match(/^(\\d{1,2})\\s*[:'’h]\\s*(\\d{1,2})$/);if(!m)return '';const p=+m[1]+(+m[2])/60;return p>=2.5&&p<=15?String(Math.round(600/p)/10).replace('.',','):''};"
+      "const kmhPace=v=>{const k=parseFloat(String(v||'').replace(',','.'));if(!(k>=3&&k<=30))return '';const t=Math.round(3600/k),m=Math.floor(t/60),sec=t%60;return m+':'+String(sec).padStart(2,'0')};")+s[i:]
 def fre_uni(f):
     return rep(f,[("uni0:{n:'Split squat Smith, pied avant surélevé'","uni0:{n:'Split squat haltères, pied avant surélevé (total 2 haltères)'"),
       ("Le rail tient l’équilibre pour toi. Pied avant sur un step de 5-10 cm,","Un haltère dans chaque main, pied avant sur un step de 5-10 cm,"),

@@ -21,7 +21,7 @@
    LAYOUT: une colonne mobile, chips en haut, carte perso, onglets façon to-do, cartes illustrées, nav en bas */
 :root{color-scheme:dark;--bg:#120a10;--card:#1c1018;--card2:#26151f;--ink:#fbeaf2;--mut:#bd93a8;--line:#3b2333;--acc:#ff3d9a;--acc2:#ff8cc6;--gold:#f5c451;--ok:#7ee0a1}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg) radial-gradient(rgba(255,61,154,.07) 1px,transparent 1.5px) 0 0/9px 9px;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+body{margin:0;background:var(--bg) radial-gradient(rgba(255,61,154,.07) 1px,transparent 1.5px) 0 0/9px 9px;color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(150px + env(safe-area-inset-bottom,0px));padding-top:env(safe-area-inset-top,0px)}
 h1,h2,h3,.num,.it{font-family:Rubik,Inter,sans-serif;font-style:italic;font-weight:900;line-height:1;margin:0;letter-spacing:-.01em}
 h2{font-size:26px;margin:0 0 12px}h3{font-size:22px}
 .wrap{max-width:640px;margin:0 auto;padding:0 14px}
@@ -251,7 +251,7 @@ J4:{n:'Bonus — Pump + cardio',s:'Optionnel : léger + cardio tranquille',min:5
  {id:'abd2',v:['abd2','abd_cable'],t:'dp',sets:3,rr:[20,30],rpe:9,rest:45},
  {id:'lat2',v:['lat2','lat','lat_m'],t:'dp',sets:2,rr:[10,15],rpe:8,rest:60}]}};
 const TOPS=[[[10,7],[8,7.5],[8,8]],[[8,7.5],[6,8],[6,8.5]],[[6,8],[5,8.5],[5,9]]];
-const SPD=['Marche inclinée','Tapis','Course','Vélo','Elliptique'];const MACH=['Stairmaster','Marche inclinée','Tapis 10-20-30','Vélo','Elliptique','Sled','Rameur','Corde à sauter','Autre'];
+const SPD=['Marche inclinée','Tapis','Course','Vélo','Elliptique'];/* allure (min/km) <-> vitesse (km/h) : remplir l'une remplit l'autre */const paceKmh=v=>{const m=String(v||'').trim().match(/^(\d{1,2})\s*[:'’h]\s*(\d{1,2})$/);if(!m)return '';const p=+m[1]+(+m[2])/60;return p>=2.5&&p<=15?String(Math.round(600/p)/10).replace('.',','):''};const kmhPace=v=>{const k=parseFloat(String(v||'').replace(',','.'));if(!(k>=3&&k<=30))return '';const t=Math.round(3600/k),m=Math.floor(t/60),sec=t%60;return m+':'+String(sec).padStart(2,'0')};const MACH=['Stairmaster','Marche inclinée','Tapis 10-20-30','Vélo','Elliptique','Sled','Rameur','Corde à sauter','Autre'];
 const FIN={stair:{m:'Stairmaster',v:[8,10,12],dl:6},walk:{m:'Marche inclinée',v:[15,20,25],dl:15},sled:{m:'Sled',v:[6,8,8],dl:4},z2:{m:'Vélo',v:[25,30,35],dl:20}};
 /* nouveau cardio de Fré, introduit progressivement à partir de la semaine 5 (21 déc.) */
 const FH={stair0:'Rythme régulier (niveau 6). Nouveau : la dernière minute plus vite (niveau 8).',
@@ -733,7 +733,7 @@ async function saveQuest(k,v){const d=today();const q={...(S.quests[d]||{}),[k]:
 document.addEventListener('input',ev=>{const el=ev.target,f=el.dataset.f;if(!f||!S.cur||S.view!=='sess')return;const cur=S.cur;
  if(f==='pain'||f==='note')cur.fb[f]=el.value;else if(f==='alt')cur.ex[el.dataset.k].alt=el.value;
  else if(f==='xn')cur.extra[+el.dataset.j].n=el.value;else if(f==='xkg'||f==='xreps')cur.extra[+el.dataset.j].sets[+el.dataset.i][f==='xkg'?'kg':'reps']=num(el.value);
- else if(f==='cq')cur.cardio[+el.dataset.j].q=el.value;else if(f==='cl')cur.cardio[+el.dataset.j].lv=el.value;else if(f==='cs')cur.cardio[+el.dataset.j].sp=el.value;
+ else if(f==='cq')cur.cardio[+el.dataset.j].q=el.value;else if(f==='cl'||f==='cs'){const cd=cur.cardio[+el.dataset.j];if(f==='cl')cd.lv=el.value;else cd.sp=el.value;if(lvlOf(cd.m)==='allure'){const v=f==='cl'?paceKmh(el.value):kmhPace(el.value),o=el.parentNode.querySelector(f==='cl'?'[data-f=cs]':'[data-f=cl]');if(v){if(f==='cl')cd.sp=v;else cd.lv=v;if(o)o.value=v}}}
  else if(f==='kg'||f==='reps')cur.ex[el.dataset.k].sets[+el.dataset.i][f]=num(el.value);
  save();});
 document.addEventListener('change',async ev=>{const el=ev.target,f=el.dataset.f;
@@ -844,6 +844,20 @@ function bootPopup(){if(!VIEW)nextPopup()}
   if(seen!==lv)localStorage.setItem(K,lv);return}}catch(e){}
  if(n<60)setTimeout(tick,1500)};setTimeout(tick,2500)})();
 {const _ru=runEvo;runEvo=function(f,t){try{localStorage.setItem('fre_evo_seen',t)}catch(e){}return _ru.apply(this,arguments)}}
+
+/* ---------- durée de séance : quand le cardio grandit, des séries d'accessoires sautent ----------
+   On compare le cardio du jour au cardio d'avant le nouveau plan (semaine 5). Au-delà de 5 min en plus,
+   on retire une série aux accessoires (du dernier exo vers le premier, jamais sous 2 séries,
+   jamais l'exo lourd du jour), jusqu'à compenser. La durée affichée suit. */
+const FRE_MIN0={};Object.keys(P).forEach(d=>{FRE_MIN0[d]=P[d].min});
+const FRE_SLD=new Map();Object.keys(P).forEach(d=>P[d].ex.forEach(sl=>FRE_SLD.set(sl,d)));
+function freCuts(d,c){const day=P[d],z={cut:{},extra:0,saved:0};if(!day||!c||c.W<5)return z;
+ const o=FIN[day.fin]||FIN.walk,old=c.dl?o.dl:o.v[c.b-1],nw=+finOf(d,c).v||0,extra=Math.max(0,nw-old),need=extra-5;let saved=0;const cut={};
+ for(let pass=0;pass<2&&saved<need;pass++)for(const sl of [...day.ex].reverse()){if(saved>=need)break;if(sl.t!=='dp')continue;
+  const base=c.dl?sl.sets-1:sl.sets;if(base-(cut[sl.id]||0)<=2)continue;cut[sl.id]=(cut[sl.id]||0)+1;saved+=(45*(sl.uni?2:1)+(sl.rest||60))/60}
+ return {cut,extra,saved}}
+{const _pr=presc;presc=function(sl,c,soft){const r=_pr.apply(this,arguments);try{const d=FRE_SLD.get(sl);if(d&&r&&r.sets){const k=freCuts(d,c).cut[sl.id];if(k)r.sets=Math.max(2,r.sets-k)}}catch(e){}return r}}
+Object.keys(P).forEach(d=>{try{Object.defineProperty(P[d],'min',{configurable:true,get(){try{const r=freCuts(d,ctx());return Math.round(FRE_MIN0[d]+r.extra-r.saved)}catch(e){return FRE_MIN0[d]}}})}catch(e){}});
 
 /* ---------- qui est qui (Fré, Oli, Darli) ---------- */
 const PAIR={fre:'oli',oli:'fre',dar:'oli',gym:'ombre'},NAMEOF={fre:'Fré',oli:'Oli',dar:'Darli',gym:(typeof GN0!=='undefined'?GN0:'Toi'),ombre:'L’Ombre'},DEOF={fre:'de Fré',oli:'d’Oli',dar:'de Darli',gym:'Gymonsters'};
@@ -990,6 +1004,8 @@ const DJ=APP==='gym'
 const DJC=[['#ff3d9a','Rose'],['#e53935','Rouge'],['#ff8a00','Orange'],['#f5c451','Or'],['#2bb673','Vert'],['#2f7bff','Bleu'],['#8e5cff','Violet'],['#2a2a2a','Noir'],['','Blanc']];
 const DJK=()=>LK+'_dojo';
 const djCol=()=>{try{const v=localStorage.getItem(DJK());return v===null?DJ.def:v}catch(e){return DJ.def}};
+/* la couleur se choisit une fois, à la première visite ; ensuite seulement via la collection */
+const djPick=()=>{if(VIEW)return false;try{return localStorage.getItem(DJK())===null&&localStorage.getItem(DJK()+'_seen')===null}catch(e){return false}};
 const djTint=c=>c?`<i class="djt" style="background:${c}"></i>`:'';
 (()=>{const st=document.createElement('style');st.textContent=`
 .panel.dj{background:#0b0709}.panel.dj .burst{display:none}
@@ -1175,15 +1191,15 @@ function dojoOpen(){let el=document.getElementById('dojo');if(!el){el=document.c
  el.innerHTML=`<div class="djblur" style="background-image:url(${DJ.img})"></div><div class="djst"><img src="${DJ.img}" alt="Dojo">${djTint(c)}${djWxTint()}
  ${kkHTML}${djDeco(c,'stage')}${djBusts()}${sprite(S.st.lvl,'','djspr')}${djWxFx()}${troHTML}</div>
  <div class="djtop"><div><h2>Dojo de ${esc(who)}</h2><small>${esc(CREA[S.st.lvl])} · LV ${L} · ${won.length}/${TRO.length} trophées${djWxLabel()?`<span class="djwl">${esc(djWxLabel())}</span>`:''}</small></div><button class="djx" data-dj="close" aria-label="Fermer">✕</button></div>${TV==='a'?`<div class="djtopA">${shelfA}</div>`:''}
- <div class="djbot"><p>${VIEW?'Couleur du dojo':'Choisis la couleur de ton dojo'}</p><div class="djsw">${DJC.map(([h,n])=>`<button class="${h===c?'on':''}${h?'':' wh'}" style="${h?'background:'+h:''}" data-dj="col" data-c="${h}" aria-label="${n}"></button>`).join('')}</div></div>`;
+ <div class="djbot">${djPick()?`<p>Choisis la couleur de ton dojo</p><div class="djsw">${DJC.map(([h,n])=>`<button class="${h===c?'on':''}${h?'':' wh'}" style="${h?'background:'+h:''}" data-dj="col" data-c="${h}" aria-label="${n}"></button>`).join('')}</div>`:''}</div>`;
  const sp=el.querySelector('.djspr');sp.style.width=DJ.w+'%';sp.style.bottom=DJ.feet+'%';
  const st=el.querySelector('.djst');const fit=()=>st.style.setProperty('--s',(st.clientWidth/100)+'px');
  el.classList.add('on');document.body.style.overflow='hidden';paintAll();fit();el._won=won}
-function dojoClose(){const el=document.getElementById('dojo');if(el)el.classList.remove('on');document.body.style.overflow=''}
+function dojoClose(){try{if(!VIEW)localStorage.setItem(DJK()+'_seen','1')}catch(e){}const el=document.getElementById('dojo');if(el)el.classList.remove('on');document.body.style.overflow=''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dj]');if(!b)return;const a=b.dataset.dj;
  if(a==='open'){e.preventDefault();e.stopPropagation();dojoOpen()}
  else if(a==='close')dojoClose();
- else if(a==='col'){if(VIEW){toast('Lecture seule.');return}try{localStorage.setItem(DJK(),b.dataset.c)}catch(x){}dojoOpen();const p=document.querySelector('#app .panel.dj');if(p){p.classList.remove('dj');p.querySelectorAll('.djbg,.djt,.djsh,.djgo,.djdeco,.djrugp,.djwx,.djfx').forEach(n=>n.remove());dojoPaint()}}
+ else if(a==='col'){if(VIEW){toast('Lecture seule.');return}try{localStorage.setItem(DJK(),b.dataset.c)}catch(x){}dojoOpen();toast('Couleur choisie. D’autres se débloquent dans le coffre.',3000);const p=document.querySelector('#app .panel.dj');if(p){p.classList.remove('dj');p.querySelectorAll('.djbg,.djt,.djsh,.djgo,.djdeco,.djrugp,.djwx,.djfx').forEach(n=>n.remove());dojoPaint()}}
  else if(a==='bust'){const k=b.dataset.k,r=djRecs(k),m=r.n>=6?2:r.n>=3?1:0,lab=(BUSTX.find(x=>x[0]===k)||[])[1]||k;toast(`Buste ${BMAT[m][0].toLowerCase()} · ${lab} : ${r.n} record${r.n>1?'s':''}${r.top?` · meilleure série ${fr(num(r.top.kg))} kg × ${num(r.top.reps)}`:''}${m<2?` · ${m?6:3} records pour le buste ${m?'en or':'en argent'}`:''}`,4200)}
  else if(a==='tro'){const w=(document.getElementById('dojo')._won||[])[+b.dataset.i];if(w)toast(`${w.t.ic} ${w.t.n} · ${w.t.sec?'secret':TIER[w.r.lv-1]} : ${w.t.d.toLowerCase()} (${w.r.v})`,3200)}
 },true);
@@ -2203,7 +2219,7 @@ function szPaintVs(){document.querySelectorAll('.vs canvas,.vs img').forEach(n=>
 {const _o=dojoOpen;dojoOpen=function(){try{szSyncCols()}catch(e){}const r=_o.apply(this,arguments);try{szPaintAura();const b=document.querySelector('#dojo .djbot');if(b&&!VIEW&&!b.querySelector('.szcb')){const n=szOwned(),k=SZ_COLL.filter(i=>n.has(i)).length;b.insertAdjacentHTML('beforeend',`<button class="szcb" data-sz="coll">🎒 Ma collection · ${k}/${SZ_COLL.length}</button>`)}}catch(e){}return r}}
 /* ouverture du coffre (remplace le tirage au hasard simple) */
 function szModal(o){let el=document.getElementById('rgc');if(el)el.remove();el=document.createElement('div');el.id='rgc';el.setAttribute('role','dialog');el.setAttribute('aria-label',o.gift?'Cadeau':'Coffre du jour');
- const it=o.item&&SZI[o.item],how=it?{aura:'Elle brille sur ta créature pendant 7 jours, visible aussi dans le duel.',col:'Choisis-la en bas de ton dojo ou dans ta collection.',tal:'Rangé dans ta collection (menu ☰).',bonus:'Il s’applique tout seul.',defi:'Le défi s’affiche sur ton accueil jusqu’à minuit.'}[it.k]:'',rv=it?`<div class="szrv${it.r===2?' leg':''}"><small>✨ SURPRISE · ${SZ_TIER(o.item)}</small><div class="szri">${szIco(o.item,64)}</div><b>${esc(it.n)}</b><p>${esc(it.d)}</p><p class="szhow">${how}</p></div>`:'';
+ const it=o.item&&SZI[o.item],how=it?{aura:'Elle brille sur ta créature pendant 7 jours, visible aussi dans le duel.',col:'Choisis-la dans ta collection (bouton en bas de ton dojo).',tal:'Rangé dans ta collection (menu ☰).',bonus:'Il s’applique tout seul.',defi:'Le défi s’affiche sur ton accueil jusqu’à minuit.'}[it.k]:'',rv=it?`<div class="szrv${it.r===2?' leg':''}"><small>✨ SURPRISE · ${SZ_TIER(o.item)}</small><div class="szri">${szIco(o.item,64)}</div><b>${esc(it.n)}</b><p>${esc(it.d)}</p><p class="szhow">${how}</p></div>`:'';
  el.innerHTML=`<div class="rgcin"><div class="rgrays"></div><div class="rgstage">${rgChestSVG()}<div class="rgglow"></div>${Array.from({length:14},(_,i)=>`<i class="rgsp${i}" style="--a:${i*26}deg;--d:${(i%4)*.06}s"></i>`).join('')}</div>
  <div class="rgrw">${o.gift?`<div class="szgt">Un cadeau ${esc(o.from||'')}</div>${o.msg?`<p class="szmsg">« ${esc(o.msg)} »</p>`:''}`:`<div class="rgxp">+<span>0</span> XP</div><p>${esc(o.msg||'')}</p>`}${rv}<button class="btn gold" data-rg="close">${o.gift?'Merci !':'Merci maître'}</button></div></div>`;
  document.body.appendChild(el);requestAnimationFrame(()=>el.classList.add('go'));

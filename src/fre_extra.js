@@ -15,3 +15,17 @@ function bootPopup(){if(!VIEW)nextPopup()}
   if(seen!==lv)localStorage.setItem(K,lv);return}}catch(e){}
  if(n<60)setTimeout(tick,1500)};setTimeout(tick,2500)})();
 {const _ru=runEvo;runEvo=function(f,t){try{localStorage.setItem('fre_evo_seen',t)}catch(e){}return _ru.apply(this,arguments)}}
+
+/* ---------- durée de séance : quand le cardio grandit, des séries d'accessoires sautent ----------
+   On compare le cardio du jour au cardio d'avant le nouveau plan (semaine 5). Au-delà de 5 min en plus,
+   on retire une série aux accessoires (du dernier exo vers le premier, jamais sous 2 séries,
+   jamais l'exo lourd du jour), jusqu'à compenser. La durée affichée suit. */
+const FRE_MIN0={};Object.keys(P).forEach(d=>{FRE_MIN0[d]=P[d].min});
+const FRE_SLD=new Map();Object.keys(P).forEach(d=>P[d].ex.forEach(sl=>FRE_SLD.set(sl,d)));
+function freCuts(d,c){const day=P[d],z={cut:{},extra:0,saved:0};if(!day||!c||c.W<5)return z;
+ const o=FIN[day.fin]||FIN.walk,old=c.dl?o.dl:o.v[c.b-1],nw=+finOf(d,c).v||0,extra=Math.max(0,nw-old),need=extra-5;let saved=0;const cut={};
+ for(let pass=0;pass<2&&saved<need;pass++)for(const sl of [...day.ex].reverse()){if(saved>=need)break;if(sl.t!=='dp')continue;
+  const base=c.dl?sl.sets-1:sl.sets;if(base-(cut[sl.id]||0)<=2)continue;cut[sl.id]=(cut[sl.id]||0)+1;saved+=(45*(sl.uni?2:1)+(sl.rest||60))/60}
+ return {cut,extra,saved}}
+{const _pr=presc;presc=function(sl,c,soft){const r=_pr.apply(this,arguments);try{const d=FRE_SLD.get(sl);if(d&&r&&r.sets){const k=freCuts(d,c).cut[sl.id];if(k)r.sets=Math.max(2,r.sets-k)}}catch(e){}return r}}
+Object.keys(P).forEach(d=>{try{Object.defineProperty(P[d],'min',{configurable:true,get(){try{const r=freCuts(d,ctx());return Math.round(FRE_MIN0[d]+r.extra-r.saved)}catch(e){return FRE_MIN0[d]}}})}catch(e){}});
