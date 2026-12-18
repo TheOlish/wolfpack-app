@@ -614,8 +614,8 @@ function runEvo(from,to){
  const end=()=>{const g=$('#gbs');g.classList.add('flash');cv.dataset.spr=to;paintCanvas(cv,to,'');
   $('#evt').innerHTML=`Oli est devenu ${esc(CREA[to])} !<br>Statut ${esc(STATUS[to].n)}.`;
   g.insertAdjacentHTML('beforeend',`<button class="btn gold full" style="margin-top:10px" data-act="evoclose">Continuer</button>`)};
- if(reduce){end();return}
- let i=0;const steps=[500,450,400,350,300,250,200,170,140,120,100,90,80,70,60];
+ /* « Réduire les animations » sur iPhone : on garde l'évolution façon Game Boy, mais en plus lent, sans flash rapide */
+ let i=0;const steps=reduce?[700,650,600,550,500,450,420,400,380,360]:[500,450,400,350,300,250,200,170,140,120,100,90,80,70,60];
  const tick=()=>{if(i>=steps.length){end();return}paintCanvas(cv,i%2?to:from,'white');setTimeout(tick,steps[i++])};setTimeout(tick,1200);
 }
 

@@ -8,13 +8,13 @@ function setOpp(d,live){const prev=OPP_REV;
  if(S.view!=='sess')rerender()}
 function bootPopup(){if(!VIEW)nextPopup()}
 /* évolution validée depuis un autre appareil (ou par Oli) : l'animation façon Game Boy se joue à la prochaine ouverture */
-(()=>{const K='fre_evo_seen';let n=0;const tick=()=>{n++;try{
+(()=>{const K='fre_evo_seen2';let n=0;const tick=()=>{n++;try{
  if(S.mode==='cloud'&&S.view==='home'&&!$('#evo').classList.contains('on')&&!document.getElementById('vr')&&!document.getElementById('nz')){
   const lv=S.st.lvl|0;let seen=localStorage.getItem(K);seen=seen==null?lv-1:+seen;
   if(lv>seen&&lv>0){localStorage.setItem(K,lv);runEvo(Math.max(0,lv-1),lv);return}
   if(seen!==lv)localStorage.setItem(K,lv);return}}catch(e){}
  if(n<60)setTimeout(tick,1500)};setTimeout(tick,2500)})();
-{const _ru=runEvo;runEvo=function(f,t){try{localStorage.setItem('fre_evo_seen',t)}catch(e){}return _ru.apply(this,arguments)}}
+{const _ru=runEvo;runEvo=function(f,t){try{localStorage.setItem('fre_evo_seen2',t)}catch(e){}return _ru.apply(this,arguments)}}
 
 /* ---------- durée de séance : quand le cardio grandit, des séries d'accessoires sautent ----------
    On compare le cardio du jour au cardio d'avant le nouveau plan (semaine 5). Au-delà de 5 min en plus,
