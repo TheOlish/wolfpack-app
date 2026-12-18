@@ -1260,6 +1260,10 @@ const chWeekN=()=>Math.max(1,Math.round((new Date(wkStart(today())+'T12:00')-new
 const chWk=()=>wkStart(today());
 const chData=()=>((S.quests[chWk()]||{}).ch)||{};
 function chWeekLogs(){const a=chWk(),b=iso(new Date(new Date(a+'T12:00').getTime()+7*864e5));return doneLogs().filter(l=>l.date>=a&&l.date<b)}
+/* km d'un cardio course : vitesse (sp, km/h) ; sinon l'allure saisie dans lv : « 8:19 » = min/km, « 9,5 » = km/h */
+function chKm(c){const q=parseFloat(String(c.q||'').replace(',','.'))||0;if(!q)return 0;const sp=parseFloat(String(c.sp||'').replace(',','.'));if(sp>0)return q*sp/60;
+ const lv=String(c.lv||'').trim().replace(',','.'),m=lv.match(/^(\d{1,2})\s*[:'’h]\s*(\d{1,2})/);if(m){const p=+m[1]+(+m[2])/60;return p>=2.5&&p<=15?q/p:0}
+ const v=parseFloat(lv);return v>=3&&v<=30?q*v/60:0}
 function chRunTarget(n){let t=5,pk=5;for(let i=2;i<=n;i++){if(i%4===0)t=pk*.8;else{const was=pk;pk=Math.min(42.2,pk*1.1);if(was<21.1&&pk>21.1)pk=21.1;t=pk}}return t>=21.1&&(t===21.1||t===42.2)?t:Math.round(t*2)/2}
 const chRunGoal=t=>t>=42.2?'Marathon sur la semaine !':t>=21.1?'Semi-marathon sur la semaine ! Prochain cap : 42,2 km.':`Cap : semi-marathon sur la semaine (21,1 km), puis marathon (42,2 km).`;
 function chRecords(){const a=chWk(),b=iso(new Date(new Date(a+'T12:00').getTime()+7*864e5));let n=0;const seen=[];
@@ -1274,7 +1278,7 @@ const CHDEF=APP==='gym'?[
 ]:APP==='fre'?[
  {k:'veg',t:'Des légumes 5 jours sur 7',u:'jours',tgt:()=>5,val:d=>{const a=chWk();let n=0;for(let i=0;i<7;i++){const q=S.quests[iso(new Date(new Date(a+'T12:00').getTime()+i*864e5))];if(q&&q.vert)n++}return n},how:'Se remplit tout seul : coche ta quête « Manger du vert » chaque jour où il y a des légumes dans ton assiette.'},CHREC
 ]:[
- {k:'run',t:'Course de la semaine',u:'km',tgt:chRunTarget,val:d=>Math.round((chWeekLogs().reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m==='Tapis'||c.m==='Course').reduce((x,c)=>x+(num(c.q)||0)*(num(c.sp)||0)/60,0),0)+(num(d.runx)||0))*10)/10,runx:1,how:'Tapis et course en séance comptent tout seuls (durée × vitesse). Ajoute ici tes sorties hors séance.',goal:1},CHREC
+ {k:'run',t:'Course de la semaine',u:'km',tgt:chRunTarget,val:d=>Math.round((chWeekLogs().reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m==='Tapis'||c.m==='Course').reduce((x,c)=>x+chKm(c),0),0)+(num(d.runx)||0))*10)/10,runx:1,how:'Tapis et course en séance comptent tout seuls (durée × vitesse). Ajoute ici tes sorties hors séance.',goal:1},CHREC
 ];
 async function chSave(patch){const d=chWk();const q={...(S.quests[d]||{})};q.ch={...(q.ch||{}),...patch};S.quests={...S.quests,[d]:q};try{await put('quests',d,q)}catch(e){}}
 function chCheck(){if(VIEW)return;const d=chData(),n=chWeekN();for(const c of CHDEF){const v=c.val(d),t=c.tgt(n);if(v>=t&&!d['ok_'+c.k]){chSave({['ok_'+c.k]:today()});try{arcade(`<div style="display:flex;gap:12px;align-items:center"><img src="nz-content.webp" alt="" style="width:56px;height:56px;object-fit:contain"><div><div style="font-size:11px;letter-spacing:.12em;font-weight:900;color:var(--acc2)">CHALLENGE RÉUSSI</div><b style="font-size:18px">${esc(c.t)}</b><div style="font-size:12px;color:var(--mut)">+60 XP</div></div></div>`,1)}catch(e){}}}}
@@ -1320,7 +1324,7 @@ const vzInW=(d,ws)=>{const we=iso(new Date(new Date(ws+'T12:00').getTime()+7*864
 function vzWeekly(ty){const W=vzWeeks();return W.map(ws=>{const ls=doneLogs().filter(l=>vzInW(l.date,ws));
  if(ty==='sess')return {d:ws,v:ls.length};
  if(ty==='cardio')return {d:ws,v:ls.reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m!=='Sled').reduce((x,c)=>x+(num(c.q)||0),0),0)};
- if(ty==='run'){const ch=((S.quests[ws]||{}).ch)||{};return {d:ws,v:Math.round((ls.reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m==='Tapis'||c.m==='Course').reduce((x,c)=>x+(num(c.q)||0)*(num(c.sp)||0)/60,0),0)+(num(ch.runx)||0))*10)/10,tg:typeof chRunTarget==='function'?chRunTarget(Math.max(1,Math.round((new Date(ws+'T12:00')-new Date('2026-12-07T12:00'))/(7*864e5))+1)):null}}
+ if(ty==='run'){const ch=((S.quests[ws]||{}).ch)||{};return {d:ws,v:Math.round((ls.reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m==='Tapis'||c.m==='Course').reduce((x,c)=>x+chKm(c),0),0)+(num(ch.runx)||0))*10)/10,tg:typeof chRunTarget==='function'?chRunTarget(Math.max(1,Math.round((new Date(ws+'T12:00')-new Date('2026-12-07T12:00'))/(7*864e5))+1)):null}}
  if(ty==='duel'){const w=duelWeek(ws);const me=w.f||w.m;return {d:ws,v:me.t,o:w.o.t}}})}
 
 function vzTotal(){const K=['sq','dc','dl'],best={};let mx=0;const o=[];

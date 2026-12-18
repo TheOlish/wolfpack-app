@@ -15,7 +15,7 @@ const vzInW=(d,ws)=>{const we=iso(new Date(new Date(ws+'T12:00').getTime()+7*864
 function vzWeekly(ty){const W=vzWeeks();return W.map(ws=>{const ls=doneLogs().filter(l=>vzInW(l.date,ws));
  if(ty==='sess')return {d:ws,v:ls.length};
  if(ty==='cardio')return {d:ws,v:ls.reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m!=='Sled').reduce((x,c)=>x+(num(c.q)||0),0),0)};
- if(ty==='run'){const ch=((S.quests[ws]||{}).ch)||{};return {d:ws,v:Math.round((ls.reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m==='Tapis'||c.m==='Course').reduce((x,c)=>x+(num(c.q)||0)*(num(c.sp)||0)/60,0),0)+(num(ch.runx)||0))*10)/10,tg:typeof chRunTarget==='function'?chRunTarget(Math.max(1,Math.round((new Date(ws+'T12:00')-new Date('2026-12-07T12:00'))/(7*864e5))+1)):null}}
+ if(ty==='run'){const ch=((S.quests[ws]||{}).ch)||{};return {d:ws,v:Math.round((ls.reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m==='Tapis'||c.m==='Course').reduce((x,c)=>x+chKm(c),0),0)+(num(ch.runx)||0))*10)/10,tg:typeof chRunTarget==='function'?chRunTarget(Math.max(1,Math.round((new Date(ws+'T12:00')-new Date('2026-12-07T12:00'))/(7*864e5))+1)):null}}
  if(ty==='duel'){const w=duelWeek(ws);const me=w.f||w.m;return {d:ws,v:me.t,o:w.o.t}}})}
 
 function vzTotal(){const K=['sq','dc','dl'],best={};let mx=0;const o=[];
