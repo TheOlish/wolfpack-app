@@ -105,3 +105,10 @@ def oli_course(o):
 
 def duel_ch(s):
     return rep(s,[("['Bonus effort','x']];","['Bonus effort','x'],['Challenges (30)','ch']];")])
+
+def fre_kcal(f):
+    return rep(f,[("${SPD.includes(cd.m)?'<span>km/h</span>':''}</div>`).join('')}",
+      "${SPD.includes(cd.m)?'<span>km/h</span>':''}</div><div class=\"ckc\"><input inputmode=\"numeric\" data-f=\"ck\" data-j=\"${j}\" value=\"${esc(cd.kcal||'')}\" placeholder=\"kcal affichées par la machine (optionnel)\" aria-label=\"Calories brûlées\"></div>`).join('')}"),
+     ("else if(f==='cq')cur.cardio[+el.dataset.j].q=el.value;","else if(f==='cq')cur.cardio[+el.dataset.j].q=el.value;else if(f==='ck')cur.cardio[+el.dataset.j].kcal=el.value;"),
+     ("${c.sp?` à ${c.sp} km/h`:''}","${c.sp?` à ${c.sp} km/h`:''}${c.kcal?` · ${c.kcal} kcal`:''}"),
+     (".cardio.clab{margin-top:3px;font-size:11px;color:var(--mut);text-align:center}",".cardio.clab{margin-top:3px;font-size:11px;color:var(--mut);text-align:center}.ckc{margin-top:6px}.ckc input{width:100%}")])

@@ -1,7 +1,7 @@
 import re,sys
 from gym_build import gym_src as GSRC,gym_extra as GEX
 from darli_build import darli_src as DSRC,dar_extra as DEX
-from build_extra import duel_ch as DCH,oli_course as OCR,fre_ladder as FLD,no_timer as NTM,cardio_speed as CSP,fre_uni as FUN,oli_stats as STX,fre_j2 as J2X,fre as FX,oli as OX,xp as XX,quests_fre as QF,quests_oli as QO
+from build_extra import duel_ch as DCH,oli_course as OCR,fre_ladder as FLD,no_timer as NTM,cardio_speed as CSP,fre_kcal as FKC,fre_uni as FUN,oli_stats as STX,fre_j2 as J2X,fre as FX,oli as OX,xp as XX,quests_fre as QF,quests_oli as QO
 SUPA='<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>\n'
 shim=open('shim.js').read()
 LOGOUT=' · <button data-act="logout" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;padding:0;cursor:pointer">Se déconnecter</button>'
@@ -34,7 +34,7 @@ f=f.replace("function patchLocal(){}\n","")
 f=f.replace('<div class="vs" style="margin:0 auto">${WOLF}</div>','<div class="vs" style="margin:0 auto">${oppImg(\'oli\',OPP.lvl)}</div>')
 assert 'WOLF}' not in f
 f=f.replace('<li><b>Cardio</b> mieux noté','<li><b>Duel en direct</b> contre Oli : quand l’un finit sa séance, l’autre le voit tout de suite. Active les notifications pour être prévenue.</li>\n <li><b>Cardio</b> mieux noté',1)
-f=(NTM(FLD(FUN(CSP(J2X(QF(FX(f))))))))
+f=(NTM(FLD(FUN(FKC(CSP(J2X(QF(FX(f)))))))))
 f=common(f,open('fre_extra.js').read(),'6.2','fre')
 assert 'BASE_LOGS=[];' in f and "let OPP_REV=''" in f
 open('site/index.html','w').write(f)

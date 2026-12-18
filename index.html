@@ -100,7 +100,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:14px;margin-top:10px}
 .dcard .big{position:absolute;right:10px;top:-10px;font:900 italic 110px/1 Rubik;color:rgba(255,255,255,.06)}
 .dcard .in{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
 .dcard h3{font-size:24px}
-.cardio{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr);gap:6px;margin-top:8px}.cardio:has(input[data-f=cs]),.cardio.clab:has(span:nth-child(4)){grid-template-columns:minmax(0,1.25fr) minmax(0,.7fr) minmax(0,.85fr) minmax(0,.75fr)}.cardio.clab{margin-top:3px;font-size:11px;color:var(--mut);text-align:center}
+.cardio{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,1fr);gap:6px;margin-top:8px}.cardio:has(input[data-f=cs]),.cardio.clab:has(span:nth-child(4)){grid-template-columns:minmax(0,1.25fr) minmax(0,.7fr) minmax(0,.85fr) minmax(0,.75fr)}.cardio.clab{margin-top:3px;font-size:11px;color:var(--mut);text-align:center}.ckc{margin-top:6px}.ckc input{width:100%}
 nav{position:fixed;left:0;right:0;bottom:0;background:#170b13;border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding-bottom:env(safe-area-inset-bottom,0px);-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);will-change:transform;-webkit-backface-visibility:hidden}
 nav::after{content:"";position:absolute;left:0;right:0;top:100%;height:140px;background:inherit;pointer-events:none}
 nav button{flex:1;max-width:160px;min-height:58px;border:0;background:none;color:var(--mut);font:700 14px Inter;cursor:pointer}
@@ -251,7 +251,7 @@ J4:{n:'Bonus — Pump + cardio',s:'Optionnel : léger + cardio tranquille',min:5
  {id:'abd2',v:['abd2','abd_cable'],t:'dp',sets:3,rr:[20,30],rpe:9,rest:45},
  {id:'lat2',v:['lat2','lat','lat_m'],t:'dp',sets:2,rr:[10,15],rpe:8,rest:60}]}};
 const TOPS=[[[10,7],[8,7.5],[8,8]],[[8,7.5],[6,8],[6,8.5]],[[6,8],[5,8.5],[5,9]]];
-const SPD=['Marche inclinée','Tapis','Course','Vélo','Elliptique'];/* allure (min/km) <-> vitesse (km/h) : remplir l'une remplit l'autre */const paceKmh=v=>{const m=String(v||'').trim().match(/^(\d{1,2})\s*[:'’h]\s*(\d{1,2})$/);if(!m)return '';const p=+m[1]+(+m[2])/60;return p>=2.5&&p<=15?String(Math.round(600/p)/10).replace('.',','):''};const kmhPace=v=>{const k=parseFloat(String(v||'').replace(',','.'));if(!(k>=3&&k<=30))return '';const t=Math.round(3600/k),m=Math.floor(t/60),sec=t%60;return m+':'+String(sec).padStart(2,'0')};const MACH=['Stairmaster','Marche inclinée','Tapis 10-20-30','Vélo','Elliptique','Sled','Rameur','Corde à sauter','Autre'];
+const SPD=['Marche inclinée','Tapis','Course','Vélo','Elliptique'];/* allure (min/km) <-> vitesse (km/h) : remplir l'une remplit l'autre */const paceKmh=v=>{const m=String(v||'').trim().match(/^(\d{1,2})\s*[:'’h]\s*(\d{1,2})$/);if(!m)return '';const p=+m[1]+(+m[2])/60;return p>=2.5&&p<=15?String(Math.round(600/p)/10).replace('.',','):''};const kmhPace=v=>{const k=parseFloat(String(v||'').replace(',','.'));if(!(k>=3&&k<=30))return '';const t=Math.round(3600/k),m=Math.floor(t/60),sec=t%60;return m+':'+String(sec).padStart(2,'0')};const MACH=['Stairmaster','Marche inclinée','Tapis 10-20-30','Tapis','Vélo','Elliptique','Sled','Rameur','Corde à sauter','Autre'];
 const FIN={stair:{m:'Stairmaster',v:[8,10,12],dl:6},walk:{m:'Marche inclinée',v:[15,20,25],dl:15},sled:{m:'Sled',v:[6,8,8],dl:4},z2:{m:'Vélo',v:[25,30,35],dl:20}};
 /* nouveau cardio de Fré, introduit progressivement à partir de la semaine 5 (21 déc.) */
 const FH={stair0:'Rythme régulier (niveau 6). Nouveau : la dernière minute plus vite (niveau 8).',
@@ -259,7 +259,9 @@ const FH={stair0:'Rythme régulier (niveau 6). Nouveau : la dernière minute plu
  walk:'Pente 10 à 12 %, 5 à 5,5 km/h, sans te tenir aux barres. Quand ça devient facile, +1 % de pente (15 % max).',
  walk2:'Pente 10 à 12 %, 5 à 5,5 km/h, sans te tenir aux barres. Rythme tranquille : tu dois pouvoir parler.',
  bloc:'1 bloc = 5 fois de suite : 30 s de footing lent (7 à 8 km/h), 20 s de footing (9 à 10 km/h), 10 s de sprint (12 à 14 km/h, la vitesse la plus haute que tu tiens sans danger). Le tapis met quelques secondes à accélérer : appuie sur la vitesse du sprint dès la fin des 20 s.',
- hiit:'5 min de marche pour t’échauffer, puis les blocs, avec 2 min de marche entre deux blocs et 3 min de marche pour finir. '};
+ hiit:'5 min de marche pour t’échauffer, puis les blocs, avec 2 min de marche entre deux blocs et 3 min de marche pour finir. ',
+ velo:'Lance un programme de la machine (Colline, Intervalles ou Cardio). Règle le niveau pour transpirer tout en pouvant encore parler.',
+ tapis:'Lance un programme de la machine (Colline ou Intervalles), en marche rapide ou en footing léger. Sans te tenir aux barres.'};
 const dkFin=day=>Object.keys(P).find(k=>P[k]===day)||'J1';
 function finOf(d,c){const o=FIN[(P[d]||{}).fin]||FIN.walk,W=c.W,dl=c.dl;
  if(W<5)return {m:o.m,v:dl?o.dl:o.v[c.b-1]};
@@ -269,8 +271,8 @@ function finOf(d,c){const o=FIN[(P[d]||{}).fin]||FIN.walk,W=c.W,dl=c.dl;
   if(W<7)return {m:'Marche inclinée',v:25,how:FH.walk+' Puis, pour finir, un premier bloc de 10-20-30 : '+FH.bloc,lab:'20 min + 1 bloc de 10-20-30 pour finir'};
   const n=dl?1:W<9?2:W<11?3:4,mn={1:15,2:20,3:27,4:34}[n];
   return {m:'Tapis 10-20-30',v:mn,how:FH.hiit+FH.bloc,lab:`${n} bloc${n>1?'s':''}, environ ${mn} min${dl?' (semaine allégée)':''}`}}
- if(d==='J3'){if(W<6)return S('Sled',8,'');return S('Marche inclinée',W<7?15:W<9?20:25,FH.walk)}
- if(d==='J4'){if(W<7)return S('Vélo',30,'');return S('Marche inclinée',W<9?25:W<11?30:35,FH.walk2)}
+ if(d==='J3')return S('Marche inclinée',W<7?15:W<9?20:25,FH.walk);
+ if(d==='J4'){const v=W%2;return S(v?'Vélo':'Tapis',W<9?30:35,v?FH.velo:FH.tapis)}
  return {m:o.m,v:dl?o.dl:o.v[c.b-1]}}
 const unitOf=m=>m==='Sled'?'allers':'min';
 const lvlOf=m=>m==='Marche inclinée'?'pente %':m==='Sled'?'kg':m==='Tapis 10-20-30'?'km/h sprint':'niveau';
@@ -524,7 +526,7 @@ function vSess(){
  const f=finOf(dkFin(day),c),fv=f.v;
  h+=loveCard(CARDIO_PRE[seeded(cur.id+'c',CARDIO_PRE.length)]);
  h+=`<div class="card"><span class="badge go">XP × 2</span><h3 style="margin-top:8px">Cardio</h3><p class="pres">Objectif : ${f.m.toLowerCase()}, ${f.lab||fv+' '+unitOf(f.m)}</p>${f.how?`<p class="sm mut" style="margin:-2px 0 10px">${f.how}</p>`:''}
- ${cur.cardio.map((cd,j)=>`<div class="cardio"><select data-f="cm" data-j="${j}" aria-label="Machine">${MACH.map(m=>`<option${m===cd.m?' selected':''}>${m}</option>`).join('')}</select><input inputmode="decimal" data-f="cq" data-j="${j}" value="${esc(cd.q)}" placeholder="${unitOf(cd.m)}" aria-label="Durée"><input data-f="cl" data-j="${j}" value="${esc(cd.lv)}" placeholder="${lvlOf(cd.m)}" aria-label="Niveau">${SPD.includes(cd.m)?`<input inputmode="decimal" data-f="cs" data-j="${j}" value="${esc(cd.sp||'')}" placeholder="km/h" aria-label="Vitesse">`:''}</div><div class="cardio clab" aria-hidden="true"><span></span><span>${unitOf(cd.m)}</span><span>${lvlOf(cd.m)}</span>${SPD.includes(cd.m)?'<span>km/h</span>':''}</div>`).join('')}
+ ${cur.cardio.map((cd,j)=>`<div class="cardio"><select data-f="cm" data-j="${j}" aria-label="Machine">${MACH.map(m=>`<option${m===cd.m?' selected':''}>${m}</option>`).join('')}</select><input inputmode="decimal" data-f="cq" data-j="${j}" value="${esc(cd.q)}" placeholder="${unitOf(cd.m)}" aria-label="Durée"><input data-f="cl" data-j="${j}" value="${esc(cd.lv)}" placeholder="${lvlOf(cd.m)}" aria-label="Niveau">${SPD.includes(cd.m)?`<input inputmode="decimal" data-f="cs" data-j="${j}" value="${esc(cd.sp||'')}" placeholder="km/h" aria-label="Vitesse">`:''}</div><div class="cardio clab" aria-hidden="true"><span></span><span>${unitOf(cd.m)}</span><span>${lvlOf(cd.m)}</span>${SPD.includes(cd.m)?'<span>km/h</span>':''}</div><div class="ckc"><input inputmode="numeric" data-f="ck" data-j="${j}" value="${esc(cd.kcal||'')}" placeholder="kcal affichées par la machine (optionnel)" aria-label="Calories brûlées"></div>`).join('')}
  <button class="btn ghost full" style="margin-top:8px" data-act="cadd">+ un autre cardio</button></div>
  <div class="card"><h2>Ton ressenti</h2><p class="q">Ton énergie aujourd’hui</p><div class="chips">${NRJ.map((n,i)=>`<button data-act="nrj" data-v="${i+1}" class="${cur.fb.nrj==i+1?'on':''}">${n}</button>`).join('')}</div>
  <p class="q">Une douleur ou une gêne ?</p><input data-f="pain" value="${esc(cur.fb.pain)}" placeholder="Rien, ou : genou droit sur la presse…">
@@ -586,7 +588,7 @@ function vSuivi(){
  <button class="btn full" data-act="backup">Copier mon code de sauvegarde</button>${S.showCopy?`<textarea readonly style="margin-top:10px" onclick="this.select()">${esc(S.showCopy)}</textarea>`:''}</div><p class="ver">Version ${VERSION} · <button data-act="logout" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;padding:0;cursor:pointer">Se déconnecter</button></p></div>`;
 }
 function orderedKeys(l){const day=P[l.day];const ord=day?day.ex.map(sl=>keyIn(l,sl)).filter(Boolean):[];return ord.concat(Object.keys(l.ex||{}).filter(k=>!ord.includes(k)))}
-function cardioTxt(l){const cs=(l.cardio||[]).filter(c=>String(c.q||'').trim());if(cs.length)return cs.map(c=>`${c.m} ${c.q} ${unitOf(c.m)}${c.lv?` (${lvlOf(c.m)} ${c.lv})`:''}${c.sp?` à ${c.sp} km/h`:''}`).join(' + ');return l.fin&&l.fin.v?l.fin.v:''}
+function cardioTxt(l){const cs=(l.cardio||[]).filter(c=>String(c.q||'').trim());if(cs.length)return cs.map(c=>`${c.m} ${c.q} ${unitOf(c.m)}${c.lv?` (${lvlOf(c.m)} ${c.lv})`:''}${c.sp?` à ${c.sp} km/h`:''}${c.kcal?` · ${c.kcal} kcal`:''}`).join(' + ');return l.fin&&l.fin.v?l.fin.v:''}
 function recap(l){if(!l)return '';const day=P[l.day];const st=l.tf||l.t0;const m=l.doneAt&&st?Math.round((new Date(l.doneAt)-st)/6e4)+(l.tf?5:0):0;const mins='';
  let t=`GLUTE CLUB · ${l.day} ${day?day.n:''}\n${fmtD(l.date)} · semaine ${l.week}${mins?' · '+mins:''}${l.regles?'\nMode règles activé (charges allégées)':''}\n`;
  for(const k of orderedKeys(l)){const e=l.ex[k];const ss=doneSets(e);const nm=e.alt?`${e.alt} (à la place de ${e.n})`:e.n;if(ss.length)t+=`\n${nm} : `+ss.map(s=>fr(s.kg)+'×'+s.reps+(s.enc!==''&&s.enc!=null?' (+'+(s.enc==4?'4+':s.enc)+')':'')).join(', ');else if(e.alt)t+=`\n${nm}`}
@@ -733,7 +735,7 @@ async function saveQuest(k,v){const d=today();const q={...(S.quests[d]||{}),[k]:
 document.addEventListener('input',ev=>{const el=ev.target,f=el.dataset.f;if(!f||!S.cur||S.view!=='sess')return;const cur=S.cur;
  if(f==='pain'||f==='note')cur.fb[f]=el.value;else if(f==='alt')cur.ex[el.dataset.k].alt=el.value;
  else if(f==='xn')cur.extra[+el.dataset.j].n=el.value;else if(f==='xkg'||f==='xreps')cur.extra[+el.dataset.j].sets[+el.dataset.i][f==='xkg'?'kg':'reps']=num(el.value);
- else if(f==='cq')cur.cardio[+el.dataset.j].q=el.value;else if(f==='cl'||f==='cs'){const cd=cur.cardio[+el.dataset.j];if(f==='cl')cd.lv=el.value;else cd.sp=el.value;if(lvlOf(cd.m)==='allure'){const v=f==='cl'?paceKmh(el.value):kmhPace(el.value),o=el.parentNode.querySelector(f==='cl'?'[data-f=cs]':'[data-f=cl]');if(v){if(f==='cl')cd.sp=v;else cd.lv=v;if(o)o.value=v}}}
+ else if(f==='cq')cur.cardio[+el.dataset.j].q=el.value;else if(f==='ck')cur.cardio[+el.dataset.j].kcal=el.value;else if(f==='cl'||f==='cs'){const cd=cur.cardio[+el.dataset.j];if(f==='cl')cd.lv=el.value;else cd.sp=el.value;if(lvlOf(cd.m)==='allure'){const v=f==='cl'?paceKmh(el.value):kmhPace(el.value),o=el.parentNode.querySelector(f==='cl'?'[data-f=cs]':'[data-f=cl]');if(v){if(f==='cl')cd.sp=v;else cd.lv=v;if(o)o.value=v}}}
  else if(f==='kg'||f==='reps')cur.ex[el.dataset.k].sets[+el.dataset.i][f]=num(el.value);
  save();});
 document.addEventListener('change',async ev=>{const el=ev.target,f=el.dataset.f;

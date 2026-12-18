@@ -242,7 +242,7 @@ J4:{n:'Bonus — Pump + cardio',s:'Optionnel : léger + cardio tranquille',min:5
  {id:'abd2',v:['abd2','abd_cable'],t:'dp',sets:3,rr:[20,30],rpe:9,rest:45},
  {id:'lat2',v:['lat2','lat','lat_m'],t:'dp',sets:2,rr:[10,15],rpe:8,rest:60}]}};
 const TOPS=[[[10,7],[8,7.5],[8,8]],[[8,7.5],[6,8],[6,8.5]],[[6,8],[5,8.5],[5,9]]];
-const MACH=['Stairmaster','Marche inclinée','Tapis 10-20-30','Vélo','Elliptique','Sled','Rameur','Corde à sauter','Autre'];
+const MACH=['Stairmaster','Marche inclinée','Tapis 10-20-30','Tapis','Vélo','Elliptique','Sled','Rameur','Corde à sauter','Autre'];
 const FIN={stair:{m:'Stairmaster',v:[8,10,12],dl:6},walk:{m:'Marche inclinée',v:[15,20,25],dl:15},sled:{m:'Sled',v:[6,8,8],dl:4},z2:{m:'Vélo',v:[25,30,35],dl:20}};
 /* nouveau cardio de Fré, introduit progressivement à partir de la semaine 5 (21 déc.) */
 const FH={stair0:'Rythme régulier (niveau 6). Nouveau : la dernière minute plus vite (niveau 8).',
@@ -250,7 +250,9 @@ const FH={stair0:'Rythme régulier (niveau 6). Nouveau : la dernière minute plu
  walk:'Pente 10 à 12 %, 5 à 5,5 km/h, sans te tenir aux barres. Quand ça devient facile, +1 % de pente (15 % max).',
  walk2:'Pente 10 à 12 %, 5 à 5,5 km/h, sans te tenir aux barres. Rythme tranquille : tu dois pouvoir parler.',
  bloc:'1 bloc = 5 fois de suite : 30 s de footing lent (7 à 8 km/h), 20 s de footing (9 à 10 km/h), 10 s de sprint (12 à 14 km/h, la vitesse la plus haute que tu tiens sans danger). Le tapis met quelques secondes à accélérer : appuie sur la vitesse du sprint dès la fin des 20 s.',
- hiit:'5 min de marche pour t’échauffer, puis les blocs, avec 2 min de marche entre deux blocs et 3 min de marche pour finir. '};
+ hiit:'5 min de marche pour t’échauffer, puis les blocs, avec 2 min de marche entre deux blocs et 3 min de marche pour finir. ',
+ velo:'Lance un programme de la machine (Colline, Intervalles ou Cardio). Règle le niveau pour transpirer tout en pouvant encore parler.',
+ tapis:'Lance un programme de la machine (Colline ou Intervalles), en marche rapide ou en footing léger. Sans te tenir aux barres.'};
 const dkFin=day=>Object.keys(P).find(k=>P[k]===day)||'J1';
 function finOf(d,c){const o=FIN[(P[d]||{}).fin]||FIN.walk,W=c.W,dl=c.dl;
  if(W<5)return {m:o.m,v:dl?o.dl:o.v[c.b-1]};
@@ -260,8 +262,8 @@ function finOf(d,c){const o=FIN[(P[d]||{}).fin]||FIN.walk,W=c.W,dl=c.dl;
   if(W<7)return {m:'Marche inclinée',v:25,how:FH.walk+' Puis, pour finir, un premier bloc de 10-20-30 : '+FH.bloc,lab:'20 min + 1 bloc de 10-20-30 pour finir'};
   const n=dl?1:W<9?2:W<11?3:4,mn={1:15,2:20,3:27,4:34}[n];
   return {m:'Tapis 10-20-30',v:mn,how:FH.hiit+FH.bloc,lab:`${n} bloc${n>1?'s':''}, environ ${mn} min${dl?' (semaine allégée)':''}`}}
- if(d==='J3'){if(W<6)return S('Sled',8,'');return S('Marche inclinée',W<7?15:W<9?20:25,FH.walk)}
- if(d==='J4'){if(W<7)return S('Vélo',30,'');return S('Marche inclinée',W<9?25:W<11?30:35,FH.walk2)}
+ if(d==='J3')return S('Marche inclinée',W<7?15:W<9?20:25,FH.walk);
+ if(d==='J4'){const v=W%2;return S(v?'Vélo':'Tapis',W<9?30:35,v?FH.velo:FH.tapis)}
  return {m:o.m,v:dl?o.dl:o.v[c.b-1]}}
 const unitOf=m=>m==='Sled'?'allers':'min';
 const lvlOf=m=>m==='Marche inclinée'?'pente %':m==='Sled'?'kg':m==='Tapis 10-20-30'?'km/h sprint':'niveau';
