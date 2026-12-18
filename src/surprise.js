@@ -180,10 +180,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!
  else if(a==='sclose'){const el=document.getElementById('szs');if(el)el.remove()}
  else if(a==='post')szPost(b)},true);
 (()=>{const st=document.createElement('style');st.textContent=`
-.sprbox canvas.szau,.sprbox img.szau,#dojo .djspr.szau{filter:drop-shadow(0 6px 0 rgba(0,0,0,.45)) drop-shadow(0 0 10px var(--au)) drop-shadow(0 0 22px var(--au));animation:szpulse 2.6s ease-in-out infinite}
-@keyframes szpulse{50%{filter:drop-shadow(0 6px 0 rgba(0,0,0,.45)) drop-shadow(0 0 16px var(--au)) drop-shadow(0 0 36px var(--au))}}
-.sprbox .szau.szleg,#dojo .szau.szleg{animation:szgold 2s ease-in-out infinite}@keyframes szgold{0%,100%{filter:drop-shadow(0 6px 0 rgba(0,0,0,.45)) drop-shadow(0 0 10px #ffd34d) drop-shadow(0 0 24px #ff9d00)}50%{filter:drop-shadow(0 6px 0 rgba(0,0,0,.45)) drop-shadow(0 0 18px #fff2b0) drop-shadow(0 0 40px #ffd34d)}}
-.sprbox .szau.szzap,#dojo .szau.szzap{animation:szzap 1.7s steps(1) infinite}@keyframes szzap{0%,100%{filter:drop-shadow(0 6px 0 rgba(0,0,0,.45)) drop-shadow(0 0 8px #fff35c) drop-shadow(0 0 18px #ffe600)}40%{filter:drop-shadow(0 6px 0 rgba(0,0,0,.45)) drop-shadow(0 0 3px #fff) drop-shadow(0 0 30px #fff35c)}44%{filter:drop-shadow(0 6px 0 rgba(0,0,0,.45)) drop-shadow(0 0 14px #fff35c) drop-shadow(0 0 22px #ffe600)}}
+.sprbox canvas.szau,.sprbox img.szau,#dojo .djspr.szau{filter:drop-shadow(0 0 2px var(--au)) drop-shadow(0 0 6px var(--au));animation:szpulse 2.6s ease-in-out infinite}
+@keyframes szpulse{50%{filter:drop-shadow(0 0 3px var(--au)) drop-shadow(0 0 10px var(--au))}}
+.sprbox .szau.szleg,#dojo .szau.szleg{animation:szgold 2s ease-in-out infinite}@keyframes szgold{0%,100%{filter:drop-shadow(0 0 2px #ffd34d) drop-shadow(0 0 7px #ff9d00)}50%{filter:drop-shadow(0 0 3px #fff2b0) drop-shadow(0 0 11px #ffd34d)}}
+.sprbox .szau.szzap,#dojo .szau.szzap{animation:szzap 1.7s steps(1) infinite}@keyframes szzap{0%,100%{filter:drop-shadow(0 0 2px #fff35c) drop-shadow(0 0 6px #ffe600)}40%{filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 10px #fff35c)}44%{filter:drop-shadow(0 0 3px #fff35c) drop-shadow(0 0 8px #ffe600)}}
 .szrv{margin:6px auto 14px;padding:12px 14px 10px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(245,196,81,.45);animation:szin .6s 1.9s both;max-width:300px}
 .szrv.leg{border-color:#ffd34d;box-shadow:0 0 26px rgba(255,211,77,.45)}.szrv small{display:block;font:900 10.5px Inter,sans-serif;letter-spacing:.14em;color:#f5c451}
 .szrv .szri{margin:6px auto 2px;width:64px;height:64px;animation:szspin 1.2s 2s ease-out both}.szrv b{display:block;color:#fff;font-size:17px}.szrv p{margin:2px 0 0!important;font-size:13px;color:#e7dcc8!important}
@@ -203,7 +203,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-sz]');if(!
 .szhow{margin-top:6px!important;font-size:12px!important;color:#f5c451!important;font-weight:700}.btn.szsee{width:auto;padding:8px 14px;flex:none}
 .szcl{position:relative}.szdl{font-style:normal;font-size:10px;font-weight:800;color:#f5c451}.szcl.exp{opacity:.5}.szcl.exp .szdl{color:var(--mut)}
 .szinfo{min-height:18px;margin:8px 0 0;font-size:13px;font-weight:700;color:#f5c451}.szinfo.flash{animation:szin .35s both}
-.vs .szau{filter:drop-shadow(0 0 5px var(--au)) drop-shadow(0 0 12px var(--au));animation:szvs 2.6s ease-in-out infinite}@keyframes szvs{50%{filter:drop-shadow(0 0 8px var(--au)) drop-shadow(0 0 18px var(--au))}}
+.vs .szau{filter:drop-shadow(0 0 2px var(--au)) drop-shadow(0 0 5px var(--au));animation:szvs 2.6s ease-in-out infinite}@keyframes szvs{50%{filter:drop-shadow(0 0 3px var(--au)) drop-shadow(0 0 8px var(--au))}}
 .szhalo{position:absolute;pointer-events:none;z-index:0;left:50%;bottom:-6%;width:min(120%,240px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--au) 85%,#fff) 0%,var(--au) 35%,transparent 100%);opacity:.6;animation:szhalo 2.6s ease-in-out infinite}
 #dojo .szhalo{transform:none;bottom:auto;aspect-ratio:auto}.szhalo.leg{opacity:.75}
 @keyframes szhalo{50%{opacity:1;transform:translateX(-50%) scale(1.06)}}#dojo .szhalo{animation-name:szhalo2}@keyframes szhalo2{50%{opacity:1}}

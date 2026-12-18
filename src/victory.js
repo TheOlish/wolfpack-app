@@ -20,7 +20,7 @@ function vrCup(c){return `<svg viewBox="0 0 80 210" class="vrpil" aria-hidden="t
  <path d="M10 66 h60 v12 h-60z" fill="#d9d2c3" stroke="#1b1410" stroke-width="3"/><path d="M16 78 h48 v104 h-48z" fill="#e8e1d2" stroke="#1b1410" stroke-width="3"/>
  <path d="M26 82 v96 M40 82 v96 M54 82 v96" stroke="#b9ae98" stroke-width="3"/><path d="M8 182 h64 v14 h-64z" fill="#d9d2c3" stroke="#1b1410" stroke-width="3"/><path d="M4 196 h72 v10 h-72z" fill="#bfb6a3" stroke="#1b1410" stroke-width="3"/>
  <rect x="18" y="116" width="44" height="28" rx="3" fill="${c}" stroke="#1b1410" stroke-width="2.5"/><text x="40" y="135" text-anchor="middle" font-family="Inter,sans-serif" font-weight="900" font-size="13" fill="#1b1410">VVV</text></svg>`}
-const VR_POS={fre:[25,10],oli:[25,10],dar:[25,10],gym:[25,10]};
+const VR_POS={fre:[25,10],oli:[22,16],dar:[25,10],gym:[25,10]};
 function vrPillar(){const r=vrRec();if(!r.v)return '';const t=VRT[vrTier(r.v)],[x,b]=VR_POS[APP]||[30,9];
  return `<button class="vrtro" data-vr="tro" style="left:${x}%;bottom:${b}%" aria-label="Trophée de duel ${t[0]}, ${r.v} victoire${r.v>1?'s':''}">${vrCup(t[1]).replace('>VVV<',`>${r.v}<`)}<em>DUELS</em></button>`}
 {const _db=djBusts;djBusts=function(){let h=_db.apply(this,arguments);try{h+=vrPillar()}catch(e){}return h}}
@@ -49,7 +49,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vr]');if(!
 .pill.vrp{background:rgba(245,196,81,.16);border-color:rgba(245,196,81,.5);color:#f5c451}
 .rgduel .vrrec{display:block;margin-top:4px;font-size:12px;color:var(--mut)}.rgduel .vrrec b{color:#f5c451}
 #evo .vrline{margin:6px 0 0;font:700 14px Inter,sans-serif;color:#f5c451}
-.vrtro{position:absolute;width:12%;transform:translateX(-50%);background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 6px 5px rgba(0,0,0,.45));z-index:2}
+.vrtro{position:absolute;width:12%;transform:translateX(-50%);background:none;border:0;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 6px 5px rgba(0,0,0,.45));z-index:1}
 .vrtro .vrpil{width:100%;display:block}.vrtro em{font:900 8px Inter,sans-serif;font-style:normal;letter-spacing:.06em;color:#fff;background:rgba(0,0,0,.55);padding:2px 5px;border-radius:4px;margin-top:2px}
 .vrtip{position:absolute;left:50%;top:14%;transform:translateX(-50%);max-width:84%;background:rgba(0,0,0,.8);color:#fff;font:700 12.5px Inter,sans-serif;padding:8px 12px;border-radius:10px;text-align:center;z-index:5;animation:vrfade .25s both}
 @keyframes vrfade{from{opacity:0;transform:translate(-50%,6px)}}
