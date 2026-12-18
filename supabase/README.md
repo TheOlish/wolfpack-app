@@ -38,3 +38,8 @@ where e.key = 'errlog' order by x->>'t' desc limit 50;
 Les réponses de `testeurs.html` arrivent dans la table `survey` (envoi seulement, aucune lecture possible depuis le site).
 Pour les lire, dans l'éditeur SQL : `select created_at, data from public.survey order by created_at desc;`
 Table à supprimer après la version test (promesse faite aux testeurs).
+
+## Copie de test (lot 2)
+- Projet Supabase « gymonsters-test » (réf. lnazmxpgwizptkyvbiet), même schéma que la production (14 règles, 12 fonctions, 3 déclencheurs, 10 tables), relevé et appliqué le 18/12/2026. Aucune vraie donnée.
+- Différences voulues : `notify_duel` ne fait rien (aucune notification depuis la copie), pas de tâche `pg_cron`, pas de fonction Edge.
+- Applis de test : `/test/index.html`, `/test/oli.html`, `/test/gym.html` (badge rouge TEST). Elles utilisent les fichiers de la racine (`<base href="../">`) et un stockage local séparé (préfixe `T_`), pour ne jamais toucher aux données des vraies applis sur le même téléphone.

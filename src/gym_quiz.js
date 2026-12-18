@@ -68,7 +68,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!
 #qz .mini{display:block;margin:14px auto 0;background:none;border:0;color:#b9a888;font:600 13px Inter,sans-serif;cursor:pointer}`;document.head.appendChild(st)})();
 /* le quiz passe avant la création du compte ; la visite de Nezumi et le popup du duel attendent */
 /* un joueur qui a déjà un compte (nouveau téléphone, icône d'écran d'accueil) retrouve son programme au lieu de refaire le quiz */
-const gzSess=()=>{try{return Object.keys(localStorage).some(k=>/^sb-.*-auth-token$/.test(k))}catch(e){return false}};
+const gzSess=()=>{try{return !!localStorage.getItem('sb-'+SB_URL.split('//')[1].split('.')[0]+'-auth-token')}catch(e){return false}};
 let gzCloud=0;
 (()=>{let n=0;const go=()=>{n++;if(!qzWait())return;
  let hold=false;try{hold=sessionStorage.getItem('gz_have')==='1'||gzSess()}catch(e){}

@@ -70,3 +70,16 @@ g=g.replace('<div class="vs" style="margin:0 auto">${FREI}</div>','<div class="v
 assert 'FREI}' not in g
 open('site/gym.html','w').write(g)
 print(len(f),len(o),len(d))
+
+# ---- copie de test : mêmes applis, branchées sur le projet Supabase « gymonsters-test », stockage local séparé ----
+import os as _os
+_os.makedirs('site/test',exist_ok=True)
+TEST_URL='https://lnazmxpgwizptkyvbiet.supabase.co';TEST_KEY='sb_publishable_MLCbob_8007tEik0QzsIGA_RqzqUqt5'
+_HEAD="""<base href="../"><script>(function(){var P='T_',S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)}})();</script><style>#tstb{position:fixed;left:6px;bottom:6px;z-index:2147483647;background:#ff3b30;color:#fff;font:700 10px/1 system-ui;padding:4px 6px;border-radius:6px;pointer-events:none;letter-spacing:.5px}</style>"""
+for _n in ['index','oli','gym']:
+    _h=open('site/%s.html'%_n).read()
+    _u=_re2.search(r"SB_URL='([^']+)',SB_KEY='([^']+)'",_h)
+    assert _u,_n
+    _h=_h.replace(_u.group(0),"SB_URL='%s',SB_KEY='%s'"%(TEST_URL,TEST_KEY))
+    _h=_h.replace('<head>','<head>'+_HEAD,1).replace('<body>','<body><div id="tstb">TEST</div>',1)
+    open('site/test/%s.html'%_n,'w').write(_h)
