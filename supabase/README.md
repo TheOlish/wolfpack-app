@@ -43,3 +43,7 @@ Table à supprimer après la version test (promesse faite aux testeurs).
 - Projet Supabase « gymonsters-test » (réf. lnazmxpgwizptkyvbiet), même schéma que la production (14 règles, 12 fonctions, 3 déclencheurs, 10 tables), relevé et appliqué le 18/12/2026. Aucune vraie donnée.
 - Différences voulues : `notify_duel` ne fait rien (aucune notification depuis la copie), pas de tâche `pg_cron`, pas de fonction Edge.
 - Applis de test : `/test/index.html`, `/test/oli.html`, `/test/gym.html` (badge rouge TEST). Elles utilisent les fichiers de la racine (`<base href="../">`) et un stockage local séparé (préfixe `T_`), pour ne jamais toucher aux données des vraies applis sur le même téléphone.
+
+## Mesure d'usage
+Table `events` (`sql/40_events.sql`), en production et dans la copie de test. Écrite par `src/metrics.js` (Gymonsters seulement) : `open` (une fois par jour), `quiz_done`, `session_start`, `session_done`, `chest_open`.
+Lecture : `select name, count(*), count(distinct owner) from public.events group by 1 order by 2 desc;`

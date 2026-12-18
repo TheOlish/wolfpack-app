@@ -6,7 +6,7 @@ Q.prototype.select=function(){return this};Q.prototype.eq=function(k,v){this.f.p
 Q.prototype.maybeSingle=function(){this.single=true;return this};
 Q.prototype.upsert=function(r){this.op='upsert';this.r=r;return this};Q.prototype.insert=function(r){this.op='insert';this.r=r;return this};
 Q.prototype.delete=function(){this.op='delete';return this};Q.prototype.or=function(x){const m=x.match(/a\.eq\.([^,]+),b\.eq\.([^)]+)/);if(m){const A=m[1],B=m[2];this.f.push(['__or',[A,B]])}return this};
-Q.prototype.then=function(res,rej){const T=DB[this.t];const m=x=>this.f.every(([k,v])=>k==='__or'?((x.a===v[0]&&x.b===v[1])||(x.a===v[1]&&x.b===v[0])):x[k]===v);let out={data:null,error:null};
+Q.prototype.then=function(res,rej){if(Array.isArray(this.r)&&(this.op==='insert')){const T0=DB[this.t]||(DB[this.t]=[]);this.r.forEach(r=>{T0.push({...r,owner:r.owner||sess.user.id});window.__LOG&&window.__LOG.push([this.t,r])});return Promise.resolve({data:null,error:null}).then(res,rej)}const T=DB[this.t]||(DB[this.t]=[]);const m=x=>this.f.every(([k,v])=>k==='__or'?((x.a===v[0]&&x.b===v[1])||(x.a===v[1]&&x.b===v[0])):x[k]===v);let out={data:null,error:null};
  if(this.op==='select'){const d=T.filter(m);out.data=this.single?(d[0]||null):d}
  else if(this.op==='upsert'||this.op==='insert'){const r={...this.r};if(this.t!=='members'&&!r.owner)r.owner=sess.user.id;const i=T.findIndex(x=>pk[this.t].every(k=>x[k]===r[k]));
   if(this.op==='insert'&&(i>=0||(this.t==='members'&&(r.app!=='gym'&&(T.length>=3||T.some(x=>x.app===r.app))))))out.error={message:'duplicate'};else{if(i>=0)T[i]=r;else T.push(r);window.__LOG&&window.__LOG.push([this.t,r])}}

@@ -1092,6 +1092,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!
  if(act==='go'){const prog=(document.getElementById('gzprog')||{}).value||GZ.a.prog;
   const cfg={...GDEF,...GZ.a,prog,crea:GZ.crea,start:today(),at:Date.now()};delete cfg.style;
   try{localStorage.setItem('gym_cfg',JSON.stringify(cfg));if(!ME)localStorage.setItem('gz_anon','1')}catch(_){}
+  try{mtr('quiz_done',{prog:cfg.prog,lvl:cfg.lvl,lieu:cfg.lieu,days:cfg.days})}catch(_){}
   document.getElementById('qz').innerHTML=`<div class="qzbox" style="text-align:center"><img src="dojo-${GZ.crea}.jpg" alt="" style="width:100%;border-radius:12px;max-height:46vh;object-fit:cover"><h2 style="margin:14px 0 4px">Ton dojo est prêt !</h2><p class="sm">Dernière étape : créer ton compte, pour garder ta progression.</p></div>`;
   setTimeout(()=>location.reload(),1600)}},true);
 (()=>{const st=document.createElement('style');st.textContent=`#qz{position:fixed;inset:0;z-index:99000;background:radial-gradient(circle at 50% 0%,#2a2140,#0b0a10 70%);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);color:#f6efe2}
@@ -1115,6 +1116,23 @@ let gzCloud=0;
  if(hold){if(!(ME&&S.mode==='cloud'&&window.GSYNCED)){if(n<900)setTimeout(go,700);return}if(++gzCloud<5){setTimeout(go,700);return}}
  if(!document.getElementById('acc')&&!document.getElementById('ob'))gzShow();else if(n<900)setTimeout(go,700)};setTimeout(go,900)})();
 {const _bp=bootPopup;bootPopup=function(){if(qzWait())return;return _bp()}}
+
+/* mesure d'usage (lot 2) : quelques étapes clés du parcours, sans contenu personnel.
+   Les évènements attendent dans le téléphone et partent dans la table « events » une fois connecté. */
+const MQK='gm_evq';
+function mtr(name,data){try{const q=JSON.parse(localStorage.getItem(MQK)||'[]');q.push({name,at:new Date().toISOString(),app:APP,v:VERSION,data:data||{}});localStorage.setItem(MQK,JSON.stringify(q.slice(-200)))}catch(e){}mtrSoon()}
+let mtrT=0;function mtrSoon(){clearTimeout(mtrT);mtrT=setTimeout(mtrFlush,4000)}
+async function mtrFlush(){try{if(!ME||typeof SB==='undefined'||!SB)return;const q=JSON.parse(localStorage.getItem(MQK)||'[]');if(!q.length)return;
+ const {error}=await SB.from('events').insert(q.map(e=>({app:e.app,name:e.name,at:e.at,data:{...e.data,v:e.v}})));if(!error)localStorage.setItem(MQK,'[]')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')mtrFlush()});
+setInterval(mtrFlush,30000);
+/* retour : une fois par jour */
+(()=>{const k='gm_evday',t=new Date().toISOString().slice(0,10);try{if(localStorage.getItem(k)!==t){localStorage.setItem(k,t);mtr('open')}}catch(e){}})();
+{const _p=put;put=async function(col,id,data){const r=await _p.apply(this,arguments);try{
+ if(col==='logs'&&data&&data.status==='done'&&!(mtrDone[id])){mtrDone[id]=1;mtr('session_done',{n:doneLogs().length,act:!!data.act})}
+ else if(col==='logs'&&data&&data.status==='draft'&&!mtrStart[id]){mtrStart[id]=1;mtr('session_start',{day:data.day||''})}}catch(e){}return r}}
+const mtrDone={},mtrStart={};
+{const _c=rgOpenChest;rgOpenChest=async function(){const r=await _c.apply(this,arguments);try{mtr('chest_open')}catch(e){}return r}}
 
 /* ---------- qui est qui (Fré, Oli, Darli) ---------- */
 const PAIR={fre:'oli',oli:'fre',dar:'oli',gym:'ombre'},NAMEOF={fre:'Fré',oli:'Oli',dar:'Darli',gym:(typeof GN0!=='undefined'?GN0:'Toi'),ombre:'L’Ombre'},DEOF={fre:'de Fré',oli:'d’Oli',dar:'de Darli',gym:'Gymonsters'};
