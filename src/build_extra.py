@@ -18,7 +18,7 @@ def oli(o):
     return rep(o,[(" dips:{n:'Dips lestés (lest ajouté)',g:'DI',f:1,inc:2.5}"," dips:{n:'Dips lestés (lest ajouté)',g:'DI',f:1,inc:2.5},\n dips_bw:{n:'Dips poids de corps',g:'DB0',f:0,inc:0}"),
      ("{id:'dips',v:['dips','dips_m'],t:'dp',sets:3,rr:[8,12]","{id:'dips',v:['dips_bw','dips','dips_m'],t:'dp',sets:3,rr:[10,15]"),
      ("row_c:{n:'Rowing poulie basse',g:'U',f:.9,inc:2.5}","row_c:{n:'Rowing poulie basse',g:'U',f:.9,inc:2.5},row_sup:{n:'Rowing barre prise supination',g:'U',f:.95,inc:2.5}"),
-     ("{id:'row_c',v:['row_c','row_m','row_db'],t:'dp',sets:3,rr:[10,12],rpe:8,rest:75,c:'Serre les omoplates, tire avec les coudes.'}","{id:'row_c',v:['pull_c','row_db','row_sup','row_c'],t:'dp',sets:3,rr:[12,15],rpe:8,rest:60,c:'Bras presque tendus, descends la barre jusqu’aux cuisses en serrant les dorsaux.'}"),
+     ("{id:'row_c',v:['row_c','row_m','row_db'],t:'dp',sets:3,rr:[10,12],rpe:8,rest:75,c:'Serre les omoplates, tire avec les coudes.'}","{id:'row_c',v:['pull_c','row_db','row_sup','row_c'],t:'dp',sets:2,rr:[12,15],rpe:8,rest:60,c:'Bras presque tendus, descends la barre jusqu’aux cuisses en serrant les dorsaux.'}"),
      ("row_sup:{n:'Rowing barre prise supination',g:'U',f:.95,inc:2.5}","row_sup:{n:'Rowing barre prise supination',g:'U',f:.95,inc:2.5},pull_c:{n:'Pull-over poulie haute (bras tendus)',g:'U',f:.26,inc:2.5}"),
      ("{id:'pullup',v:['pullup','pullup_bw']","{id:'pullup',v:['pullup_bw','pullup']")])
 def xp(s):
