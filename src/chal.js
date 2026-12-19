@@ -22,14 +22,15 @@ const CHDEF=APP==='gym'?[
 ]:APP==='fre'?[
  {k:'veg',t:'Des légumes 5 jours sur 7',u:'jours',tgt:()=>5,val:d=>{const a=chWk();let n=0;for(let i=0;i<7;i++){const q=S.quests[iso(new Date(new Date(a+'T12:00').getTime()+i*864e5))];if(q&&q.vert)n++}return n},how:'Se remplit tout seul : coche ta quête « Manger du vert » chaque jour où il y a des légumes dans ton assiette.'},CHREC
 ]:[
- {k:'run',t:'Course de la semaine',u:'km',tgt:chRunTarget,val:d=>Math.round((chWeekLogs().reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m==='Tapis'||c.m==='Course').reduce((x,c)=>x+chKm(c),0),0)+(num(d.runx)||0))*10)/10,runx:1,how:'Tapis et course en séance comptent tout seuls (durée × vitesse). Ajoute ici tes sorties hors séance.',goal:1},CHREC
+ {k:'run',t:'Course de la semaine',u:'km',tgt:chRunTarget,val:d=>Math.round((chWeekLogs().reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m==='Tapis'||c.m==='Course').reduce((x,c)=>x+chKm(c),0),0)+(num(d.runx)||0))*10)/10,runx:1,how:'Tapis et course en séance comptent tout seuls (durée × vitesse). Ajoute ici tes sorties hors séance.',goal:1},CHREC,
+ {k:'vege',t:'Une journée 100 % végétale',u:'jour',tgt:()=>1,val:d=>d.vege||0,man:1,nd:1,how:'Aucun produit d’origine animale de la journée : ni viande, ni poisson, ni œufs, ni produits laitiers, ni miel. Appuie sur le bouton le soir venu. +60 XP, hors duel.'}
 ];
 async function chSave(patch){const d=chWk();const q={...(S.quests[d]||{})};q.ch={...(q.ch||{}),...patch};S.quests={...S.quests,[d]:q};try{await put('quests',d,q)}catch(e){}}
 function chCheck(){if(VIEW)return;const d=chData(),n=chWeekN();for(const c of CHDEF){const v=c.val(d),t=c.tgt(n);if(v>=t&&!d['ok_'+c.k]){chSave({['ok_'+c.k]:today()});try{arcade(`<div style="display:flex;gap:12px;align-items:center"><img src="nz-content.webp" alt="" style="width:56px;height:56px;object-fit:contain"><div><div style="font-size:11px;letter-spacing:.12em;font-weight:900;color:var(--acc2)">CHALLENGE RÉUSSI</div><b style="font-size:18px">${esc(c.t)}</b><div style="font-size:12px;color:var(--mut)">+60 XP</div></div></div>`,1)}catch(e){}}}}
 function chHTML(){const d=chData(),n=chWeekN();
- return `<div class="chsec"><div class="chhd"><span>CHALLENGES DE LA SEMAINE</span><small>Remise à zéro lundi · +60 XP et +30 pts de duel chacun</small></div>${CHDEF.map(c=>{const v=c.val(d),t=c.tgt(n),ok=v>=t,p=Math.min(100,Math.round(v/t*100));
+ return `<div class="chsec"><div class="chhd"><span>CHALLENGES DE LA SEMAINE</span><small>Remise à zéro lundi · +60 XP${CHDEF.some(c=>!c.nd)?' et +30 pts de duel':''} chacun${CHDEF.some(c=>c.nd)?' (sauf hors duel)':''}</small></div>${CHDEF.map(c=>{const v=c.val(d),t=c.tgt(n),ok=v>=t,p=Math.min(100,Math.round(v/t*100));
   return `<div class="chcard${ok?' ok':''}"><div class="chtop"><h3>${esc(c.t)}</h3><b>${fr(v)}<span>/${fr(t)} ${c.u}</span></b></div><div class="chbar"><i style="width:${p}%"></i></div><p>${ok?'Réussi ✓'+(c.k==='rec'?' '+esc(chRecords().seen.slice(0,2).join(', ')):''):esc(c.how)}</p>${c.goal?`<p class="chgoal">${esc(chRunGoal(t))}</p>`:''}
-  ${c.man&&!VIEW?`<div class="chctl"><button data-ch="minus" data-k="${c.k}" aria-label="Retirer un">−</button><button data-ch="plus" data-k="${c.k}">+ 1 ${c.u==='repas'?'repas':'séance'}</button></div>`:''}
+  ${c.man&&!VIEW&&!ok?`<div class="chctl"><button data-ch="minus" data-k="${c.k}" aria-label="Retirer un">−</button><button data-ch="plus" data-k="${c.k}">${c.u==='jour'?'Journée végé faite ✓':'+ 1 '+(c.u==='repas'?'repas':'séance')}</button></div>`:''}
   ${c.runx&&!VIEW?`<div class="chctl"><input inputmode="decimal" data-ch="runx" value="${esc(d.runx||'')}" placeholder="km hors séance" aria-label="Kilomètres courus hors séance"></div>`:''}</div>`}).join('')}</div>`}
 (()=>{const st=document.createElement('style');st.textContent=`
 .chsec{margin:10px 0 14px}.chhd{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 2px 8px}.chhd span{font:900 12px Inter,sans-serif;letter-spacing:.12em;color:#f5c451}.chhd small{font-size:11px;color:var(--mut)}
@@ -46,7 +47,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-ch]'
  if(b.dataset.ch==='plus')await chSave({[k]:(d[k]||0)+1});else if(b.dataset.ch==='minus')await chSave({[k]:Math.max(0,(d[k]||0)-1)});rerender()});
 document.addEventListener('change',async e=>{const el=e.target;if(el.dataset.ch!=='runx'||VIEW)return;await chSave({runx:num(el.value)||0});rerender()});
 
-function chWeeksDone(){const o={};for(const [dt,q] of Object.entries(S.quests||{})){const ch=(q&&q.ch)||{};const n=CHDEF.filter(c=>ch['ok_'+c.k]).length;if(n)o[dt]=n}return o}
+function chWeeksDone(){const o={};for(const [dt,q] of Object.entries(S.quests||{})){const ch=(q&&q.ch)||{};const n=CHDEF.filter(c=>!c.nd&&ch['ok_'+c.k]).length;if(n)o[dt]=n}return o}
 {const _dm=duelMine;duelMine=function(){const r=_dm();try{r.ch=chWeeksDone()}catch(e){}try{const w0=wkStart(today()),w1=iso(new Date(new Date(w0+'T12:00').getTime()-7*864e5));r.wk={};for(const ws of [w1,w0]){const w=duelWeek(ws);r.wk[ws]=(w.f||w.m).t}}catch(e){window.__wkErr=String(e&&e.stack||e)}try{r.pr=BUSTX.reduce((a,[k])=>a+djRecs(k).n,0)}catch(e){}return r}}
 {const _so=setOpp;setOpp=function(d,live){OPP.ch=(d&&d.ch)||{};return _so(d,live)}}
 {const _dw=duelWeek;duelWeek=function(ws){const w=_dw(ws);try{const me=w.f||w.m,add=(r,n)=>{r.ch=30*Math.min(2,(+n)||0);r.t+=r.ch};add(me,chWeeksDone()[ws]);add(w.o,(OPP.ch||{})[ws])}catch(e){}return w}}
