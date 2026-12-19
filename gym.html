@@ -122,14 +122,19 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 @media (prefers-reduced-motion:no-preference){.sprbox canvas{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px)}}}
 </style>
 </head>
-<body><style>#ld{position:fixed;inset:0;z-index:100001;background:radial-gradient(circle at 50% 38%,#2a2140,#0b0a10 72%);display:flex;align-items:center;justify-content:center;transition:opacity .45s}#ld.out{opacity:0;pointer-events:none}#ld.evil{background:radial-gradient(circle at 50% 38%,#3d0f1c,#0b0a10 72%)}.ldin{position:relative;width:min(76vw,330px);text-align:center}#ldnz{width:100%;display:block;animation:ldb 4s ease-in-out infinite}@keyframes ldb{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}#ldtx{color:#f6efe2;font:600 17px/1.45 system-ui,-apple-system,sans-serif;margin:24px 12px 0;opacity:.9;min-height:50px;letter-spacing:.2px}@media (prefers-reduced-motion:reduce){#ldnz{animation:none}}</style>
-<div id="ld" role="status" aria-label="Chargement"><div class="ldin"><img id="ldnz" src="nz-medit.webp" alt=""><p id="ldtx"></p></div></div>
-<script>(function(){var d=document.getElementById('ld');try{var c=JSON.parse(localStorage.getItem('gym_cfg')||'null'),f=+(localStorage.getItem('gym_form')||0),n=localStorage.getItem('gym_fname')||'',l=localStorage.getItem('gym_last'),K=["paresseux", "gorille", "panthere", "lapin", "taureau", "requin", "loup", "aigle", "serpent", "kangourou", "chimpanze", "araignee"];
-var evil=!!l&&(Date.now()-new Date(l+'T12:00:00').getTime())>7*864e5;
-if(evil){document.getElementById('ldnz').src='nz-medit-evil.webp';d.className='evil'}
-var P=evil?['Sept jours sans toi… Je commence à perdre patience.','Reviens au dojo. Une séance, et je redeviens moi-même.','Le dojo prend la poussière. Et moi, je perds mon calme.']:['Respire. Ta séance t’attend.',(n?n+' grandit':'Ta créature grandit')+' à chaque séance.','La régularité bat la motivation.','Le premier qui s’entraîne prend la tête du duel.','Un coffre t’attend peut-être aujourd’hui.','Une petite séance vaut mieux qu’aucune séance.'];
-document.getElementById('ldtx').textContent=P[Math.floor(Math.random()*P.length)]}catch(e){}
-window.ldHide=function(){if(!d||d.classList.contains('out'))return;d.classList.add('out');setTimeout(function(){d.remove()},500)};setTimeout(window.ldHide,4000)})();</script>
+<body><style>#ld{position:fixed;inset:0;z-index:100001;background:#0b0a10 url(ld-day.webp) center bottom/cover no-repeat;transition:opacity .45s}#ld.out{opacity:0;pointer-events:none}#ld.evil{background-image:url(ld-evil.webp);background-color:#1a0710}
+.ldin{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 22vh);text-align:center;padding:0 24px}
+#ldt{margin:0;font:700 clamp(40px,12vw,64px)/1 Oswald,'Arial Narrow',Impact,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#fff;text-shadow:0 3px 0 #1b2440,0 0 24px rgba(10,20,50,.55)}
+#ld.evil #ldt{text-shadow:0 3px 0 #2a0610,0 0 24px rgba(255,40,40,.45)}
+#ldtx{margin:18px auto 0;max-width:320px;min-height:2.8em;font:600 16px/1.4 Inter,system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);transition:opacity .25s}#ldtx.fd{opacity:0}</style>
+<div id="ld" role="status" aria-label="Chargement"><div class="ldin"><h1 id="ldt">Gymonsters</h1><p id="ldtx"></p></div></div>
+<script>(function(){var d=document.getElementById('ld'),tx=document.getElementById('ldtx'),tm;try{var n=localStorage.getItem('gym_fname')||'',l=localStorage.getItem('gym_last'),K=["paresseux", "gorille", "panthere", "lapin", "taureau", "requin", "loup", "aigle", "serpent", "kangourou", "chimpanze", "araignee"];
+var evil=!!l&&(Date.now()-new Date(l+'T12:00:00').getTime())>7*864e5;if(evil)d.className='evil';
+var P=evil?['Les haltères prennent la poussière…',(n||'Ta créature')+' a oublié ton prénom…','Le banc t’attendait. Longtemps.','Ton rival a fait 3 séances, lui…','Nezumi a fermé le dojo à clé…','Les lanternes se sont éteintes une à une…']
+:['Échauffement des articulations…','Calcul de ta charge idéale…','Les haltères se remettent en place…',(n||'Ta créature')+' fait ses étirements…','Nezumi range les tatamis…','Ajout de disques sur la barre…','Remplissage de la gourde…','Le coffre secret se prépare…','Recherche du banc libre…',(n||'Ta créature')+' compte tes séances…','Polissage des trophées…','Laçage des baskets…','Le dojo allume ses lanternes…','Une évolution se prépare quelque part…','Ton rival termine sa série…','Pesée des protéines…','Réveil des muscles endormis…','Les créatures sauvages s’échauffent…','Chargement de la motivation…','Dernière gorgée d’eau avant l’effort…'];
+var i=Math.floor(Math.random()*P.length);tx.textContent=P[i];
+tm=setInterval(function(){tx.classList.add('fd');setTimeout(function(){i=(i+1+Math.floor(Math.random()*(P.length-1)))%P.length;tx.textContent=P[i];tx.classList.remove('fd')},250)},1400)}catch(e){}
+window.ldHide=function(){if(!d||d.classList.contains('out'))return;clearInterval(tm);d.classList.add('out');setTimeout(function(){d.remove()},500)};setTimeout(window.ldHide,4000)})();</script>
 
 <div id="app"><div class="wrap"><p class="mut" style="padding-top:30px">Chargement…</p></div></div>
 <div id="timer"><div class="in"><div><span class="xs" id="tlab">Repos</span><div class="num" id="tnum">0:00</div><div class="tbar"><i id="tfill"></i></div></div><button data-act="t30">+30 s</button><button data-act="tskip">Passer</button></div></div>
