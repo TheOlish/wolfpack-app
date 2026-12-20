@@ -953,12 +953,13 @@ setTimeout(()=>{if(elRead().length)elFlush()},8000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fix,200)});
 })();
 
-/* ---------- fond habillé : halos de la couleur de l'appli, fixes derrière le contenu ---------- */
-(()=>{const st=document.createElement('style');st.textContent=`
+/* ---------- fond habillé : le dojo de ta créature, flouté et assombri, fixe derrière le contenu ---------- */
+(()=>{let k='lapin';try{const p=location.pathname;if(/oli(\.html)?$/.test(p))k='loup';else if(/darli/.test(p))k='paresseux';else if(/gym|visite/.test(p)){const c=JSON.parse(localStorage.getItem('gym_cfg')||'null');if(c&&c.crea)k=c.crea}else k='taureau'}catch(e){}
+ const st=document.createElement('style');st.textContent=`
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-background:radial-gradient(110% 55% at 0% -5%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 62%),
-radial-gradient(90% 45% at 105% 40%,color-mix(in srgb,var(--acc2) 10%,transparent),transparent 70%),
-radial-gradient(120% 50% at 50% 115%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 65%)}`;document.head.appendChild(st)})();
+background:radial-gradient(110% 55% at 0% -5%,color-mix(in srgb,var(--acc) 30%,transparent),transparent 62%),
+linear-gradient(180deg,rgba(8,8,12,.50) 0%,rgba(8,8,12,.72) 45%,rgba(8,8,12,.86) 100%),
+url(bg-${k}.jpg) center top/cover no-repeat,#0a0a0b}`;document.head.appendChild(st)})();
 
 function vPrev(){
  const d=S.prevDay,day=P[d],c=ctx(),tmp=build(d);
@@ -1145,7 +1146,7 @@ const GQZ=[
  {k:'dur',q:'Combien de temps par séance ?',o:[['30 min',30],['45 min',45],['1 h',60],['Plus d’1 h',75]]},
  {k:'pains',q:'Une douleur ou une blessure à ménager ?',multi:9,o:[['Aucune',''],['Genou','genou'],['Dos','dos'],['Épaule','epaule'],['Nuque ou cou','nuque'],['Coude','coude'],['Poignet','poignet'],['Hanche','hanche'],['Cheville ou pied','cheville'],['Autre zone','autre']]},
  {k:'cardio',q:'Tes cardios préférés ? (3 maximum)',multi:3,o:[['Tapis','Tapis'],['Vélo','Vélo'],['Rameur','Rameur'],['Elliptique','Elliptique'],['Marche rapide','Marche rapide'],['Course dehors','Course dehors'],['Corde à sauter','Corde à sauter']]},
- {k:'quests',q:'Choisis 3 quêtes du quotidien',multi:3,fam:1,o:GQFAM.flatMap(([f,ks])=>ks.filter(k=>GQ[k]).map(k=>[GQ[k].t,k]))},
+ {k:'quests',q:'Choisis tes quêtes du quotidien (3 à 10)',multi:10,fam:1,o:GQFAM.flatMap(([f,ks])=>ks.filter(k=>GQ[k]).map(k=>[GQ[k].t,k]))},
  {k:'suivi',q:'Ton suivi idéal ?',o:[['Complet : charges, séries, progression','complet'],['Simple : l’essentiel, sans prise de tête','simple']]},
  {k:'style',q:'Ton style ?',o:[['Calme et régulier','calme'],['Explosif','explo'],['Compétiteur','compet'],['À mon rythme','rythme'],['Je repousse souvent à demain','repousse']]}];
 const GANI={paresseux:{n:'Le Paresseux',t:'Lent mais inarrêtable.'},gorille:{n:'Le Gorille',t:'La masse et la puissance.'},loup:{n:'Le Loup',t:'La force brute.'},lapin:{n:'Le Lapin',t:'Remise en forme et régularité.'},panthere:{n:'La Panthère',t:'Explosive et agile.'},aigle:{n:'L’Aigle',t:'L’endurance, voir loin.'},requin:{n:'Le Requin',t:'Infatigable, toujours en mouvement.'},taureau:{n:'Le Taureau',t:'Des jambes et des fessiers en acier.'},serpent:{n:'Le Serpent',t:'Souple, fluide, insaisissable.'},kangourou:{n:'Le Kangourou',t:'Les poings, les appuis et le souffle.'},chimpanze:{n:'Le Chimpanzé',t:'Maître de la barre et du poids du corps.'},araignee:{n:'L’Araignée',t:'Agile, touche-à-tout, elle grimpe partout.'}};
@@ -1163,7 +1164,7 @@ const qzWait=()=>{try{return !localStorage.getItem('gym_cfg')}catch(e){return fa
 function gzShow(){if(document.getElementById('qz'))return;const el=document.createElement('div');el.id='qz';el.setAttribute('role','dialog');el.setAttribute('aria-label','Bienvenue dans Gymonsters');document.body.appendChild(el);gzStep()}
 function gzHead(img,txt){return `<div class="qzhd"><img src="${img}" alt=""><div><span class="nzname">MAÎTRE NEZUMI</span><p>${txt}</p></div></div>`}
 function gzStep(){const el=document.getElementById('qz');if(!el)return;const Q=GQZ[GZ.i];
- if(Q){const intro=GZ.i===0?'Bienvenue au dojo ! Quelques questions pour construire TON programme et trouver ta créature. ':Q.k==='prog'?'D’après tes objectifs, voici le programme que je te conseille. ':Q.k==='sport'?'Si tu pratiques déjà un sport, ton programme le complétera. ':'';
+ if(Q){const intro=GZ.i===0?'Bienvenue au dojo ! Quelques questions pour construire TON programme et trouver ta créature. ':Q.k==='prog'?'D’après tes objectifs, voici le programme que je te conseille. ':Q.k==='sport'?'Si tu pratiques déjà un sport, ton programme le complétera. ':Q.k==='quests'?'Marcher et boire ton eau sont déjà offerts. 5 quêtes validées par jour suffisent pour le plein de points. ':'';
   const cur=GZ.a[Q.k];
   el.innerHTML=`<div class="qzbox">${gzHead(GZ.i?'nz-pense.webp':'nz-montre.webp',`${intro}Question ${GZ.i+1} sur ${GQZ.length}.`)}<h2>${esc(Q.q)}</h2>
   ${Q.type==='text'?`<input id="gzname" maxlength="18" placeholder="${esc(Q.ph)}" value="${esc(cur||'')}" style="width:100%;font-size:17px;padding:14px;border-radius:12px"><button class="btn full" style="margin-top:12px" data-gz="next">Continuer</button>`
@@ -1192,7 +1193,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!
   if(Q.multi){{const t=document.getElementById('gzpain');if(t)GZ.a.painTxt=t.value}let cur=GZ.a[Q.k]||[];if(v===''){cur=[]}else{cur=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v];if(Q.multi>1&&cur.length>Q.multi)cur=cur.slice(-Q.multi)}GZ.a[Q.k]=cur;return gzStep()}
   GZ.a[Q.k]=v;GZ.i++;return gzStep()}
  if(act==='next'){if(Q&&Q.type==='text'){const v=(document.getElementById('gzname').value||'').trim();if(!v){toast('Écris ton prénom ou ton pseudo.');return}GZ.a.name=v}
-  if(Q&&Q.k==='quests'&&(GZ.a.quests||[]).length<3){toast('Choisis 3 quêtes.');return}
+  if(Q&&Q.k==='quests'&&(GZ.a.quests||[]).length<3){toast('Choisis au moins 3 quêtes.');return}
   if(Q&&Q.k==='goals'&&!(GZ.a.goals||[]).length){toast('Choisis au moins un objectif.');return}
   if(Q&&Q.k==='cardio'&&!(GZ.a.cardio||[]).length){toast('Choisis au moins un cardio.');return}
   if(Q&&Q.k==='pains'){GZ.a.pains=GZ.a.pains||[];const t=document.getElementById('gzpain');GZ.a.painTxt=t?(t.value||'').trim().slice(0,60):'';if(!GZ.a.pains.includes('autre'))GZ.a.painTxt=''}
@@ -2149,15 +2150,27 @@ const LG={rows:null,at:0,busy:0};
 async function lgLoad(force){if(typeof SB==='undefined'||!SB||!ME||LG.busy)return;if(!force&&Date.now()-LG.at<60e3)return;LG.busy=1;
  try{const {data,error}=await SB.rpc('league');if(!error&&Array.isArray(data)){LG.rows=data;LG.at=Date.now();if(S.view==='duel')rerender()}}catch(e){}LG.busy=0}
 function lgMine(ws){try{const w=duelWeek(ws);return (w.f||w.m).t}catch(e){return 0}}
+/* dès le lundi 21 décembre : une seule ligue, tous les joueurs (Gymonsters + Fré et Oli), score sur 1000 */
+const LG_ALL='2026-12-21';
+const lgPts=(r,ws)=>{const w=r.wk||{};return r.app==='gym'?w[ws]:w['k:'+ws]};
 function lgHTML(){
- if(!LG.rows){setTimeout(()=>lgLoad(),30);return ''}const GRP=APP==='gym'?['gym']:['fre','oli','dar'];const rows0=LG.rows.filter(r=>GRP.includes(r.app));if(rows0.length<(APP==='gym'?1:3))return APP==='gym'?`<div class="card lgcard"><h2>Ligue Gymonsters</h2><p class="sm" style="margin:0">La ligue se remplit : dès qu’un autre testeur arrive, vous êtes classés ensemble chaque semaine.</p></div>`:'';
- const ws=wkStart(today()),lw=addD(ws,-7),me=VIEW?'':APP;const isMe=r=>APP==='gym'?r.name===GN0:r.app===me;
- const R=rows0.map(r=>({...r,pts:isMe(r)?lgMine(ws):+((r.wk||{})[ws]||0),last:(r.wk||{})[lw]})).sort((a,b)=>b.pts-a.pts||a.name.localeCompare(b.name));
+ if(!LG.rows){setTimeout(()=>lgLoad(),30);return ''}
+ const ws=wkStart(today()),lw=addD(ws,-7),all=ws>=LG_ALL;
+ if(all&&APP==='dar')return '';
+ const GRP=all?['gym','fre','oli']:APP==='gym'?['gym']:['fre','oli','dar'];
+ const rows0=LG.rows.filter(r=>GRP.includes(r.app));
+ if(!all&&rows0.length<(APP==='gym'?1:3))return '';
+ const me=VIEW?'':APP;const isMe=r=>APP==='gym'?(r.app==='gym'&&r.name===GN0):r.app===me;
+ const mine=w=>{try{if(APP==='gym')return lgMine(w);if(all){const k=typeof k1Week==='function'?k1Week(w):null;return k?k.t:0}return lgMine(w)}catch(e){return 0}};
+ const R=rows0.map(r=>{const p=isMe(r)?mine(ws):(all?lgPts(r,ws):(r.wk||{})[ws]);const l=all?(isMe(r)&&APP!=='gym'?(lw>=LG_ALL?mine(lw):undefined):(lw>=LG_ALL||r.app==='gym'?lgPts(r,lw):undefined)):(r.wk||{})[lw];return {...r,pts:+(p||0),last:l}}).sort((a,b)=>b.pts-a.pts||String(a.name).localeCompare(String(b.name)));
  const md=['🥇','🥈','🥉'];
- const lastOk=R.every(r=>typeof r.last==='number'),lastW=lastOk?R.slice().sort((a,b)=>b.last-a.last)[0]:null;
- return `<div class="card lgcard"><h2>${APP==='gym'?'Ligue Gymonsters':'Ligue'} · semaine du ${fmtD(ws)}</h2>${R.map((r,i)=>`<div class="lgrow${isMe(r)?' me':''}"><span class="lgm">${md[i]||i+1}</span><span class="lgi">${r.app==='gym'&&typeof gRowImg==='function'?`<img src="${gRowImg(r.crea,r.lvl)}" alt="" style="width:100%;height:100%;object-fit:contain">`:oppImg(r.app,r.lvl)}</span><span class="lgn"><b>${esc(r.name)}${isMe(r)?' <small>(toi)</small>':''}</b><small>${esc(r.crea||'')}${r.status?' · '+esc(r.status):''}</small></span><b class="lgp">${r.pts}</b></div>`).join('')}
+ const lastOk=R.length>1&&R.every(r=>typeof r.last==='number'),lastW=lastOk?R.slice().sort((a,b)=>b.last-a.last)[0]:null;
+ const img=r=>r.app==='gym'?(typeof gRowImg==='function'?`<img src="${gRowImg(r.crea,r.lvl)}" alt="" style="width:100%;height:100%;object-fit:contain">`:''):oppImg(r.app,r.lvl);
+ const title=all||APP==='gym'?'Ligue Gymonsters':'Ligue';
+ return `<div class="card lgcard"><h2>${title} · semaine du ${fmtD(ws)}</h2>${R.map((r,i)=>`<div class="lgrow${isMe(r)?' me':''}"><span class="lgm">${md[i]||i+1}</span><span class="lgi">${img(r)}</span><span class="lgn"><b>${esc(r.name||'')}${isMe(r)?' <small>(toi)</small>':''}</b><small>${esc(typeof r.crea==='string'?r.crea:'')}${r.status?' · '+esc(r.status):''}</small></span><b class="lgp">${r.pts}</b></div>`).join('')}
  ${lastW&&lastW.last>0?`<p class="xs mut" style="margin:10px 0 0">Semaine dernière : ${esc(lastW.name)} en tête avec ${lastW.last} pts.</p>`:''}
- ${APP==='gym'&&R.length<10?`<p class="xs mut" style="margin:10px 0 0">Tous les joueurs Gymonsters sont classés ensemble. Invite tes potes avec ton code : plus vous êtes, plus la ligue est chaude.</p>`:''}<p class="xs mut" style="margin:6px 0 0">Mêmes points que le duel. Les scores des autres se mettent à jour quand ils ouvrent leur appli.</p></div>`}
+ ${all||APP==='gym'?`<p class="xs mut" style="margin:10px 0 0">Tous les joueurs sont classés ensemble, avec le score sur 1000 : chacun est jugé sur son propre objectif.${R.length<10?' Invite tes potes avec ton code : plus vous êtes, plus la ligue est chaude.':''}</p>`:''}
+ <p class="xs mut" style="margin:6px 0 0">${all&&APP!=='gym'?'Ce score sert à la ligue. Votre duel Fré/Oli garde ses points habituels.':'Mêmes points que le duel.'} Les scores des autres se mettent à jour quand ils ouvrent leur appli.</p></div>`}
 /* 2e duel d'Oli */
 const OPP2={name:'Darli',lvl:0,crea:'',status:'',logs:[],chk:[],quests:{},ch:{}};let OPP2_ID=null,OPP2_ON=false;
 function withOpp(O,fn){const keep={...OPP};Object.assign(OPP,O);try{return fn()}finally{Object.assign(OPP,keep)}}
@@ -2710,6 +2723,8 @@ const GR_CH={15:2,25:3,40:5,75:10};
  r.all=Math.max(0,r.all);r.day=Math.max(0,r.day)}catch(e){}return r}}
 /* nombre de quêtes du jour (remplacé par le catalogue à 5 quêtes) */
 let grQN=()=>4;
+/* score et défi : 5 quêtes validées suffisent pour le plein de points, même si tu en suis jusqu'à 12 */
+const grQS=()=>Math.min(5,grQN());
 /* textes des récompenses */
 {const _d=rgDay;rgDay=function(c,q,qd,nq){let h=_d.apply(this,arguments);if(today()<GR_FROM)return h;const N=grQN();
  return h.replace('Journée bouclée ! +30 XP de bonus.','Journée bouclée ! +3 XP de bonus.').replace(/Boucle tes \d+ quêtes du jour : \+30 XP de bonus\./,`Boucle tes ${N} quêtes du jour : +3 XP de bonus.`)}}
@@ -2725,12 +2740,12 @@ const grWkLogs=ws=>{const we=addD(ws,6),c=grCounted();return doneLogs().filter(l
 const grCMin=ws=>{const we=addD(ws,6);let m=0;for(const l of grWkLogs(ws))for(const c of (l.cardio||[]))m+=num(c.q)||0;try{for(const x of ACTS())if(x.date>=ws&&x.date<=we&&actCardio(x))m+=x.min|0}catch(e){}return Math.round(m)};
 const grCObj=()=>{try{const c=ctx(),O=grO(),f=FIN[(P.J1||{}).fin];return Math.max(20,O*((f&&f.v&&f.v[c.b-1])||10))}catch(e){return 30}};
 let grO=()=>Math.max(2,Math.min(7,GCFG.days|0||3));
-const grFullDays=ws=>{let n=0;const c=ctx();for(let i=0;i<7;i++){const q=S.quests[addD(ws,i)];if(!q)continue;try{if(Object.values(qDone(q,c)).filter(Boolean).length>=grQN())n++}catch(e){}}return n};
+const grFullDays=ws=>{let n=0;const c=ctx();for(let i=0;i<7;i++){const q=S.quests[addD(ws,i)];if(!q)continue;try{if(Object.values(qDone(q,c)).filter(Boolean).length>=grQS())n++}catch(e){}}return n};
 const GR_DEF={
  early:{k:'early',t:'Ta première séance avant mercredi',u:'séance',tgt:()=>1,val:()=>grWkLogs(chWk()).some(l=>l.date<=addD(chWk(),2))?1:0,how:'Lance la semaine tôt : une séance terminée lundi, mardi ou mercredi.'},
  rec:{...CHREC},
  cardio:{k:'cardio',t:'20 min de cardio en plus de ton objectif',u:'min',tgt:()=>20,val:()=>Math.max(0,grCMin(chWk())-grCObj()),how:'Se remplit tout seul : le cardio de tes séances et tes activités, au-delà de ton objectif de la semaine.'},
- quests:{k:'quests',t:'4 journées de quêtes complètes',u:'jours',tgt:()=>4,val:()=>grFullDays(chWk()),how:'Boucle toutes tes quêtes du jour, 4 jours dans la semaine.'}};
+ quests:{k:'quests',t:'4 journées de quêtes complètes',u:'jours',tgt:()=>4,val:()=>grFullDays(chWk()),how:'Valide au moins 5 quêtes dans la journée (ou toutes si tu en as moins), 4 jours dans la semaine.'}};
 const GR_PAIRS=[['early','rec'],['cardio','quests'],['rec','cardio'],['early','quests']];
 if(today()>=GR_FROM){const n=Math.round((new Date(chWk()+'T12:00')-new Date(GR_FROM+'T12:00'))/(7*864e5));const pr=GR_PAIRS[((n%4)+4)%4];CHDEF.splice(0,CHDEF.length,...pr.map(k=>GR_DEF[k]))}
 {const _h=chHTML;chHTML=function(){let h=_h.apply(this,arguments);if(today()>=GR_FROM)h=h.replace(/CHALLENGES DE LA SEMAINE/,'DÉFIS DE LA SEMAINE').replace(/Remise à zéro lundi · \+60 XP et \+30 pts de duel chacun/,'Nouveaux défis chaque lundi · +60 points et +10 XP chacun').replace(/CHALLENGE RÉUSSI/g,'DÉFI RÉUSSI');return h}}
@@ -2741,7 +2756,7 @@ function grWeek(ws){const O=grO(),ss=grWkLogs(ws),we=addD(ws,6),cnt=grCounted();
  const a=Math.round(290*Math.min(S7,O)/O),v=S7>O?(O>=7?90:Math.round(90*(S7-O)/(7-O))):(O>=7&&S7>=7?90:0);
  const recs=ss.filter(l=>{if(l.pr)return true;const g=grPlan(l);return g.p>0&&g.d>=g.p}).length,pg=Math.min(210,Math.round(210*recs/O));
  const cm=grCMin(ws),co=grCObj(),c=Math.round(100*Math.min(1,cm/co)+50*Math.min(1,Math.max(0,cm-co)/co));
- let q=0;const cx=ctx();for(let i=0;i<7;i++){const d=addD(ws,i),qq=S.quests[d];if(!qq)continue;let n=0;try{n=Object.values(qDone(qq,cx)).filter(Boolean).length}catch(e){}q+=Math.min(1,n/grQN())*80/7}q=Math.round(q);
+ let q=0;const cx=ctx();for(let i=0;i<7;i++){const d=addD(ws,i),qq=S.quests[d];if(!qq)continue;let n=0;try{n=Object.values(qDone(qq,cx)).filter(Boolean).length}catch(e){}q+=Math.min(1,n/grQS())*80/7}q=Math.round(q);
  const bil=S.checkins.some(b=>b.date>=ws&&b.date<=addD(ws,6))?60:0;let df=0;try{const ch=((S.quests[ws]||{}).ch)||{};df=Math.min(2,Object.keys(ch).filter(k=>/^ok_/.test(k)&&ch[k]).length)*60}catch(e){}
  const h=bil+df;return {s:a,x:v,ch:pg,c,q,b:h,duo:0,t:a+v+pg+c+q+h,n:S7}}
 /* duo : +25 par jour où les deux ont une séance comptée, 5 jours au maximum */
@@ -2764,8 +2779,8 @@ if(today()>=GR_FROM){
    .replace(/<b>\+\d+<\/b><\/div>/g,'</div>')}}}
 
 /* ---------- 5 quêtes par jour : marcher et boire (fixes) + 3 habitudes choisies dans un catalogue de 20, en 4 familles ---------- */
-if(today()>=GR_FROM){GQMAX=()=>3;grQN=()=>2+GQK().length;
- try{const cur=(GCFG.quests||[]).filter(k=>GQ[k]);if(cur.length<3){const add=['etire','dehors','fruit','journal'].filter(k=>!cur.includes(k)).slice(0,3-cur.length);GCFG.quests=[...cur,...add];GCFG.at=Date.now();localStorage.setItem('gym_cfg',JSON.stringify(GCFG));setTimeout(()=>{try{if(ME&&SB&&!VIEW)put('state','gymcfg',GCFG)}catch(e){}},4000)}}catch(e){}
+if(today()>=GR_FROM){GQMAX=()=>10;grQN=()=>2+GQK().length;
+ try{const cur=(GCFG.quests||[]).filter(k=>GQ[k]);if(cur.length<3&&localStorage.getItem('gym_cfg')){const add=['etire','dehors','fruit','journal'].filter(k=>!cur.includes(k)).slice(0,3-cur.length);GCFG.quests=[...cur,...add];GCFG.at=Date.now();localStorage.setItem('gym_cfg',JSON.stringify(GCFG));setTimeout(()=>{try{if(ME&&SB&&!VIEW)put('state','gymcfg',GCFG)}catch(e){}},4000)}}catch(e){}
  rgDay=function(c,q,qd,nq){const N=grQN(),o=201*(1-Math.min(1,nq/N)),full=nq>=N;
   return `<div class="card rgday"><div class="rgdh"><div class="rgring"><svg width="70" height="70" viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="38" cy="38" r="32" fill="none" stroke="${full?'#2bb673':'var(--acc)'}" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="${o}" transform="rotate(-90 38 38)"/></svg><b>${nq}/${N}</b></div>
   <div><h3>Ta journée</h3><p class="sm mut" style="margin:2px 0 0">${full?'Journée bouclée ! +3 XP de bonus.':`Boucle tes ${N} quêtes du jour : +3 XP de bonus.`}</p></div></div></div>${vQuests(c,q,qd)}`};
@@ -2773,20 +2788,20 @@ if(today()>=GR_FROM){GQMAX=()=>3;grQN=()=>2+GQK().length;
 /* changer ses 3 habitudes : une fois par semaine, le lundi (ou tant qu'on n'a jamais choisi les 3) */
 const gqCanChange=()=>{const d=new Date(today()+'T12:00').getDay();return d===1||!GCFG.qpick};
 function gqCard(){if(VIEW||today()<GR_FROM)return '';const ks=GQK();
- return `<div class="card gqcard"><h2>Tes habitudes</h2><p class="sm mut" style="margin:0 0 8px">${ks.map(k=>esc(GQ[k].t)).join(' · ')}</p>${gqCanChange()?'<button class="btn ghost full" data-act="gqopen">Changer mes 3 habitudes</button>':'<p class="xs mut" style="margin:0">Tu pourras les changer lundi.</p>'}</div>`}
+ return `<div class="card gqcard"><h2>Tes quêtes</h2><p class="sm mut" style="margin:0 0 8px">${ks.map(k=>esc(GQ[k].t)).join(' · ')}</p>${gqCanChange()?'<button class="btn ghost full" data-act="gqopen">Changer mes quêtes</button>':'<p class="xs mut" style="margin:0">Tu pourras les changer lundi.</p>'}</div>`}
 {const _vz=vzHTML;vzHTML=function(){let h=_vz.apply(this,arguments);try{const c=gqCard();const k=h.indexOf('<div class="card accard">');h=k>0?h.slice(0,k)+c+h.slice(k):h+c}catch(e){}return h}}
 function gqOpen(){const sel=new Set(GQK());const ov=$('#evo');
- const draw=()=>{ov.innerHTML=`<div class="news"><span class="badge go">QUÊTES</span><h2 style="margin:10px 0 4px">Choisis 3 habitudes</h2><p class="sm mut" style="margin:0 0 10px">Marcher et boire ton eau restent chaque jour. ${sel.size}/3 choisies.</p>
+ const draw=()=>{ov.innerHTML=`<div class="news"><span class="badge go">QUÊTES</span><h2 style="margin:10px 0 4px">Choisis tes quêtes (3 à 10)</h2><p class="sm mut" style="margin:0 0 10px">Marcher et boire ton eau restent chaque jour. ${sel.size} choisie${sel.size>1?'s':''}. 5 quêtes validées par jour suffisent pour le plein de points : en suivre plus, c’est plus de chances, pas plus de pression.</p>
   ${GQFAM.map(([f,ks])=>`<p class="xs" style="margin:10px 0 6px;letter-spacing:.08em;font-weight:800;opacity:.75">${f.toUpperCase()}</p><div class="qctl" style="margin:0;flex-wrap:wrap">${ks.map(k=>`<button data-act="gqtog" data-k="${k}" style="${sel.has(k)?'background:var(--acc);border-color:var(--acc);color:#fff':''}">${GQ[k].ic||''} ${esc(GQ[k].t)}</button>`).join('')}</div>`).join('')}
-  <button class="btn full" data-act="gqsave" style="margin-top:14px"${sel.size===3?'':' disabled'}>Valider</button><button class="btn ghost full" data-act="gqclose" style="margin-top:8px">Annuler</button></div>`;ov.classList.add('on')};
+  <button class="btn full" data-act="gqsave" style="margin-top:14px"${sel.size>=3&&sel.size<=10?'':' disabled'}>Valider</button><button class="btn ghost full" data-act="gqclose" style="margin-top:8px">Annuler</button></div>`;ov.classList.add('on')};
  gqOpen.sel=sel;gqOpen.draw=draw;draw()}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act=gqopen],[data-act=gqtog],[data-act=gqsave],[data-act=gqclose]');if(!b||VIEW)return;ev.stopPropagation();const a=b.dataset.act;
  if(a==='gqopen'){if(gqCanChange())gqOpen();return}
  if(a==='gqclose'){$('#evo').classList.remove('on');$('#evo').innerHTML='';return}
  const sel=gqOpen.sel;if(!sel)return;
- if(a==='gqtog'){const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<3)sel.add(k);else{toast('3 habitudes maximum : retire-en une d’abord.');return}gqOpen.draw();return}
- if(a==='gqsave'&&sel.size===3){GCFG.quests=[...sel];GCFG.qpick=today();GCFG.at=Date.now();try{localStorage.setItem('gym_cfg',JSON.stringify(GCFG));if(ME&&SB)put('state','gymcfg',GCFG)}catch(e){}try{mtr('quests_pick',{q:GCFG.quests})}catch(e){}
-  $('#evo').classList.remove('on');$('#evo').innerHTML='';toast('Habitudes enregistrées. À toi de jouer !');rerender()}},true);
+ if(a==='gqtog'){const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<10)sel.add(k);else{toast('10 quêtes maximum : retire-en une d’abord.');return}gqOpen.draw();return}
+ if(a==='gqsave'&&sel.size>=3&&sel.size<=10){GCFG.quests=[...sel];GCFG.qpick=today();GCFG.at=Date.now();try{localStorage.setItem('gym_cfg',JSON.stringify(GCFG));if(ME&&SB)put('state','gymcfg',GCFG)}catch(e){}try{mtr('quests_pick',{q:GCFG.quests})}catch(e){}
+  $('#evo').classList.remove('on');$('#evo').innerHTML='';toast('Quêtes enregistrées. À toi de jouer !');rerender()}},true);
 /* popup de défi réussi */
 {const _a=arcade;arcade=function(h){if(typeof h==='string'&&today()>=GR_FROM)h=h.replace('CHALLENGE RÉUSSI','DÉFI RÉUSSI').replace('+60 XP','+10 XP · +60 points');h=h.replace('Tout est dans « Ma semaine ».','Tout est dans Progrès, sur ton mur des trophées.');return _a.apply(this,arguments)}}
 
@@ -3354,7 +3369,7 @@ const R=[
   const n=V('#gzname');if(n)return empty(n)?{el:n,t:'Écris ton prénom ou ton pseudo.',s:'Maître Nezumi va t’appeler comme ça.'}:{el:V('#qz [data-gz=next]'),t:'Continue.'};
   const go=V('#qz [data-gz=go]');if(go)return {el:go,t:'Ton programme est prêt.',s:'Touche pour entrer dans le jeu.'};
   const cr=V('#qz [data-gz=crea]');if(cr)return {el:cr,t:'Choisis ta créature.',s:'Elle grandit et évolue à chaque séance.'};
-  const nx=V('#qz [data-gz=next]'),sel=V('#qz .qzo.on');const tt=[...document.querySelectorAll('#qz h1,#qz h2,#qz h3')].map(h=>h.textContent).join(' '),mn=(tt.match(/Choisis (\d+)/)||[])[1]|0;if(mn&&document.querySelectorAll('#qz .qzo.on').length<mn){const o=[...document.querySelectorAll('#qz .qzo')].find(x=>!x.classList.contains('on')&&vis(x));if(o)return {el:o,t:'Choisis-en '+mn+'.',s:'Touche plusieurs réponses, puis Continuer.'}}if(nx&&(sel||window.__vgQ===qkey()))return {el:nx,t:'Valide tes choix.'};
+  const nx=V('#qz [data-gz=next]'),sel=V('#qz .qzo.on');const tt=[...document.querySelectorAll('#qz h1,#qz h2,#qz h3')].map(h=>h.textContent).join(' '),mn=((tt.match(/Choisis (\d+)/)||tt.match(/\((\d+) à \d+\)/)||[])[1])|0;if(mn&&document.querySelectorAll('#qz .qzo.on').length<mn){const o=[...document.querySelectorAll('#qz .qzo')].find(x=>!x.classList.contains('on')&&vis(x));if(o)return {el:o,t:'Choisis-en '+mn+'.',s:'Touche plusieurs réponses, puis Continuer.'}}if(nx&&(sel||window.__vgQ===qkey()))return {el:nx,t:'Valide tes choix.'};
   const o=V('#qz .qzo.rec')||V('#qz .qzo');if(o)return {el:o,t:'Réponds comme tu veux : 13 questions pour construire TON programme.',s:'Le premier choix est souvent celui conseillé.'};
   return nx?{el:nx,t:'Continue.'}:null},
  ()=>{const b=V('#enter');return b&&{el:b,t:'Bienvenue dans Gymonsters !',s:'Touche ENTRER pour commencer.'}},

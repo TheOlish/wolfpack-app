@@ -758,12 +758,13 @@ setTimeout(()=>{if(elRead().length)elFlush()},8000);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fix,200)});
 })();
 
-/* ---------- fond habillé : halos de la couleur de l'appli, fixes derrière le contenu ---------- */
-(()=>{const st=document.createElement('style');st.textContent=`
+/* ---------- fond habillé : le dojo de ta créature, flouté et assombri, fixe derrière le contenu ---------- */
+(()=>{let k='lapin';try{const p=location.pathname;if(/oli(\.html)?$/.test(p))k='loup';else if(/darli/.test(p))k='paresseux';else if(/gym|visite/.test(p)){const c=JSON.parse(localStorage.getItem('gym_cfg')||'null');if(c&&c.crea)k=c.crea}else k='taureau'}catch(e){}
+ const st=document.createElement('style');st.textContent=`
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-background:radial-gradient(110% 55% at 0% -5%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 62%),
-radial-gradient(90% 45% at 105% 40%,color-mix(in srgb,var(--acc2) 10%,transparent),transparent 70%),
-radial-gradient(120% 50% at 50% 115%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 65%)}`;document.head.appendChild(st)})();
+background:radial-gradient(110% 55% at 0% -5%,color-mix(in srgb,var(--acc) 30%,transparent),transparent 62%),
+linear-gradient(180deg,rgba(8,8,12,.50) 0%,rgba(8,8,12,.72) 45%,rgba(8,8,12,.86) 100%),
+url(bg-${k}.jpg) center top/cover no-repeat,#0a0a0b}`;document.head.appendChild(st)})();
 
 function vPrev(){
  const d=S.prevDay,day=P[d],c=ctx(),tmp=build(d);
@@ -1742,15 +1743,27 @@ const LG={rows:null,at:0,busy:0};
 async function lgLoad(force){if(typeof SB==='undefined'||!SB||!ME||LG.busy)return;if(!force&&Date.now()-LG.at<60e3)return;LG.busy=1;
  try{const {data,error}=await SB.rpc('league');if(!error&&Array.isArray(data)){LG.rows=data;LG.at=Date.now();if(S.view==='duel')rerender()}}catch(e){}LG.busy=0}
 function lgMine(ws){try{const w=duelWeek(ws);return (w.f||w.m).t}catch(e){return 0}}
+/* dès le lundi 21 décembre : une seule ligue, tous les joueurs (Gymonsters + Fré et Oli), score sur 1000 */
+const LG_ALL='2026-12-21';
+const lgPts=(r,ws)=>{const w=r.wk||{};return r.app==='gym'?w[ws]:w['k:'+ws]};
 function lgHTML(){
- if(!LG.rows){setTimeout(()=>lgLoad(),30);return ''}const GRP=APP==='gym'?['gym']:['fre','oli','dar'];const rows0=LG.rows.filter(r=>GRP.includes(r.app));if(rows0.length<(APP==='gym'?1:3))return APP==='gym'?`<div class="card lgcard"><h2>Ligue Gymonsters</h2><p class="sm" style="margin:0">La ligue se remplit : dès qu’un autre testeur arrive, vous êtes classés ensemble chaque semaine.</p></div>`:'';
- const ws=wkStart(today()),lw=addD(ws,-7),me=VIEW?'':APP;const isMe=r=>APP==='gym'?r.name===GN0:r.app===me;
- const R=rows0.map(r=>({...r,pts:isMe(r)?lgMine(ws):+((r.wk||{})[ws]||0),last:(r.wk||{})[lw]})).sort((a,b)=>b.pts-a.pts||a.name.localeCompare(b.name));
+ if(!LG.rows){setTimeout(()=>lgLoad(),30);return ''}
+ const ws=wkStart(today()),lw=addD(ws,-7),all=ws>=LG_ALL;
+ if(all&&APP==='dar')return '';
+ const GRP=all?['gym','fre','oli']:APP==='gym'?['gym']:['fre','oli','dar'];
+ const rows0=LG.rows.filter(r=>GRP.includes(r.app));
+ if(!all&&rows0.length<(APP==='gym'?1:3))return '';
+ const me=VIEW?'':APP;const isMe=r=>APP==='gym'?(r.app==='gym'&&r.name===GN0):r.app===me;
+ const mine=w=>{try{if(APP==='gym')return lgMine(w);if(all){const k=typeof k1Week==='function'?k1Week(w):null;return k?k.t:0}return lgMine(w)}catch(e){return 0}};
+ const R=rows0.map(r=>{const p=isMe(r)?mine(ws):(all?lgPts(r,ws):(r.wk||{})[ws]);const l=all?(isMe(r)&&APP!=='gym'?(lw>=LG_ALL?mine(lw):undefined):(lw>=LG_ALL||r.app==='gym'?lgPts(r,lw):undefined)):(r.wk||{})[lw];return {...r,pts:+(p||0),last:l}}).sort((a,b)=>b.pts-a.pts||String(a.name).localeCompare(String(b.name)));
  const md=['🥇','🥈','🥉'];
- const lastOk=R.every(r=>typeof r.last==='number'),lastW=lastOk?R.slice().sort((a,b)=>b.last-a.last)[0]:null;
- return `<div class="card lgcard"><h2>${APP==='gym'?'Ligue Gymonsters':'Ligue'} · semaine du ${fmtD(ws)}</h2>${R.map((r,i)=>`<div class="lgrow${isMe(r)?' me':''}"><span class="lgm">${md[i]||i+1}</span><span class="lgi">${r.app==='gym'&&typeof gRowImg==='function'?`<img src="${gRowImg(r.crea,r.lvl)}" alt="" style="width:100%;height:100%;object-fit:contain">`:oppImg(r.app,r.lvl)}</span><span class="lgn"><b>${esc(r.name)}${isMe(r)?' <small>(toi)</small>':''}</b><small>${esc(r.crea||'')}${r.status?' · '+esc(r.status):''}</small></span><b class="lgp">${r.pts}</b></div>`).join('')}
+ const lastOk=R.length>1&&R.every(r=>typeof r.last==='number'),lastW=lastOk?R.slice().sort((a,b)=>b.last-a.last)[0]:null;
+ const img=r=>r.app==='gym'?(typeof gRowImg==='function'?`<img src="${gRowImg(r.crea,r.lvl)}" alt="" style="width:100%;height:100%;object-fit:contain">`:''):oppImg(r.app,r.lvl);
+ const title=all||APP==='gym'?'Ligue Gymonsters':'Ligue';
+ return `<div class="card lgcard"><h2>${title} · semaine du ${fmtD(ws)}</h2>${R.map((r,i)=>`<div class="lgrow${isMe(r)?' me':''}"><span class="lgm">${md[i]||i+1}</span><span class="lgi">${img(r)}</span><span class="lgn"><b>${esc(r.name||'')}${isMe(r)?' <small>(toi)</small>':''}</b><small>${esc(typeof r.crea==='string'?r.crea:'')}${r.status?' · '+esc(r.status):''}</small></span><b class="lgp">${r.pts}</b></div>`).join('')}
  ${lastW&&lastW.last>0?`<p class="xs mut" style="margin:10px 0 0">Semaine dernière : ${esc(lastW.name)} en tête avec ${lastW.last} pts.</p>`:''}
- ${APP==='gym'&&R.length<10?`<p class="xs mut" style="margin:10px 0 0">Tous les joueurs Gymonsters sont classés ensemble. Invite tes potes avec ton code : plus vous êtes, plus la ligue est chaude.</p>`:''}<p class="xs mut" style="margin:6px 0 0">Mêmes points que le duel. Les scores des autres se mettent à jour quand ils ouvrent leur appli.</p></div>`}
+ ${all||APP==='gym'?`<p class="xs mut" style="margin:10px 0 0">Tous les joueurs sont classés ensemble, avec le score sur 1000 : chacun est jugé sur son propre objectif.${R.length<10?' Invite tes potes avec ton code : plus vous êtes, plus la ligue est chaude.':''}</p>`:''}
+ <p class="xs mut" style="margin:6px 0 0">${all&&APP!=='gym'?'Ce score sert à la ligue. Votre duel Fré/Oli garde ses points habituels.':'Mêmes points que le duel.'} Les scores des autres se mettent à jour quand ils ouvrent leur appli.</p></div>`}
 /* 2e duel d'Oli */
 const OPP2={name:'Darli',lvl:0,crea:'',status:'',logs:[],chk:[],quests:{},ch:{}};let OPP2_ID=null,OPP2_ON=false;
 function withOpp(O,fn){const keep={...OPP};Object.assign(OPP,O);try{return fn()}finally{Object.assign(OPP,keep)}}
@@ -1973,6 +1986,40 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.view==='duel')frLoad(true)});
 }
 
+/* ---------- Fré et Oli dans la ligue Gymonsters : score de la semaine sur 1000, dès le lundi 21 décembre ----------
+   Calculé avec les mêmes règles que Gymonsters, uniquement pour la ligue. Le duel Fré/Oli ne change pas.
+   Publié dans le résumé de duel sous la clé « k:<lundi> » (les anciens points restent intacts). */
+const K1_FROM='2026-12-21';
+const k1Min=l=>{const a=+l.t0||0,b=Date.parse(l.doneAt||'')||+l.tf||0;return a&&b&&b>a?(b-a)/60000:null};
+function k1Counted(){const out=new Set(),per={},wk={},it=[];
+ for(const l of doneLogs()){if(l.date<K1_FROM)continue;const m=k1Min(l);if(m!=null&&m<10)continue;it.push({id:l.id,date:l.date,k:(l.doneAt||'')||String(l.t0||'')})}
+ try{for(const x of ACTS()){if(x.date<K1_FROM||(x.min|0)<30)continue;it.push({id:x.id,date:x.date,k:x.at?new Date(x.at).toISOString():''})}}catch(e){}
+ it.sort((a,b)=>(a.date+a.k).localeCompare(b.date+b.k));
+ for(const x of it){if((per[x.date]||0)>=2)continue;const w=wkStart(x.date);if((wk[w]||0)>=7)continue;per[x.date]=(per[x.date]||0)+1;wk[w]=(wk[w]||0)+1;out.add(x.id)}
+ return out}
+const k1O=()=>{try{return Math.max(2,Math.min(7,Object.entries(P).filter(([k,d])=>/^J\d+$/.test(k)&&d&&!d.opt).length))}catch(e){return 3}};
+const k1Plan=l=>{let p=0,d=0;for(const e of Object.values(l.ex||{})){if(!e||e.stop)continue;for(const st of (e.sets||[])){p++;if(num(st.reps)!=='')d++}}return {p,d}};
+function k1Week(ws){if(ws<K1_FROM)return null;const O=k1O(),we=addD(ws,6),cnt=k1Counted();
+ const ss=doneLogs().filter(l=>cnt.has(l.id)&&l.date>=ws&&l.date<=we);let na=0,cm=0;
+ try{for(const x of ACTS())if(x.date>=ws&&x.date<=we&&cnt.has(x.id)){na++;if(actCardio(x))cm+=x.min|0}}catch(e){}
+ for(const l of ss)for(const c of (l.cardio||[]))cm+=num(c.q)||0;
+ const S7=Math.min(7,ss.length+na);
+ const a=Math.round(290*Math.min(S7,O)/O),v=S7>O?(O>=7?90:Math.round(90*(S7-O)/(7-O))):0;
+ const recs=ss.filter(l=>{if(l.pr)return true;const g=k1Plan(l);return g.p>0&&g.d>=g.p}).length,pg=Math.min(210,Math.round(210*recs/O));
+ let co=30;try{const c=ctx(),f=FIN[(P.J1||{}).fin];co=Math.max(20,O*((f&&f.v&&f.v[c.b-1])||10))}catch(e){}
+ const c=Math.round(100*Math.min(1,cm/co)+50*Math.min(1,Math.max(0,cm-co)/co));
+ let q=0;const cx=ctx();let N=5;try{N=Math.min(5,Object.keys(qDone({},cx)).length)}catch(e){}
+ for(let i=0;i<7;i++){const qq=S.quests[addD(ws,i)];if(!qq)continue;let n=0;try{n=Object.values(qDone(qq,cx)).filter(Boolean).length}catch(e){}q+=Math.min(1,n/N)*80/7}q=Math.round(q);
+ const bil=S.checkins.some(b=>b.date>=ws&&b.date<=we)?60:0;let df=0;try{const ch=((S.quests[ws]||{}).ch)||{};df=Math.min(2,Object.keys(ch).filter(k=>/^ok_/.test(k)&&ch[k]).length)*60}catch(e){}
+ return {s:a,x:v,ch:pg,c,q,b:bil+df,t:a+v+pg+c+q+bil+df,n:S7}}
+{const _dm=duelMine;duelMine=function(){const r=_dm();try{const w0=wkStart(today());r.wk={...(r.wk||{})};for(const ws of [addD(w0,-7),w0]){const w=k1Week(ws);if(w)r.wk['k:'+ws]=w.t}}catch(e){}return r}}
+
+const GLINE={paresseux:['Flemmi','Lambinou','Griffelent','Kaïzen','Mékazen'],gorille:['Bananou','Poingo','Mékagor','Titanback','Kongros'],panthere:['Nuitine','Félyx','Néonyx','Lamenoire','Nyxaros'],lapin:['Pompon','Sprinty','Lapitek','Cyblapin','Lapocalypse'],taureau:['Taurette','Mécataure','Cybotaure','Minotaure','Super Minotaure'],requin:['Ailerin','Squalo','Mékasquale','Marteaulame','Mégalodroïde'],loup:['Louvi','Ombrelou','Voltacroc','Spectrocroc','Fenrir'],aigle:['Plumichon','Aquilor','Aérotek','Volcair','Tempestor'],serpent:['Zigzi','Souplo','Ondatek','Vertébrax','Ouroboros'],kangourou:['Pochou','Swingo','Kangatek','Crochetron','Kangarok'],chimpanze:['Chimpi','Barro','Mékachimp','Simiotron','Primatox'],araignee:['Fifil','Grimpo','Arachnotek','Filacier','Tarantox']};
+const GLNEW={};
+const GANIN={serpent:'serpent',kangourou:'kangourou',chimpanze:'chimpanzé',araignee:'araignée',paresseux:'paresseux',gorille:'gorille',panthere:'panthère',loup:'loup',taureau:'taureau',aigle:'aigle',requin:'requin',lapin:'lapin'};
+const gLine=a=>GLINE[a]||GLNEW[a]||['Bébé '+GANIN[a],'Jeune '+GANIN[a],GANIN[a][0].toUpperCase()+GANIN[a].slice(1)+' cyber',GANIN[a][0].toUpperCase()+GANIN[a].slice(1)+' cyborg','Titan '+GANIN[a]];
+const gImgs=a=>GLINE[a]?[0,1,2,3,4].map(i=>'creatures/'+a+i+'.png'):Array(5).fill('oeuf.png');
+function gRowImg(crea,lvl){for(const [a,ns] of Object.entries(GANIN)){const L=gLine(a);if(L.includes(crea))return gImgs(a)[L.indexOf(crea)]}return 'oeuf.png'}
 /* ---------- fiches techniques : une fiche par famille de mouvement, une illustration par groupe musculaire ---------- */
 const FAM={
  squat:{img:'quadriceps',mus:'Quadriceps · fessiers · adducteurs · gainage',k:['Pieds largeur d’épaules, pointes légèrement ouvertes.','Descends en poussant les hanches en arrière, genoux dans l’axe des pieds.','Remonte en poussant le sol, buste gainé, regard devant.'],e:['Genoux qui rentrent vers l’intérieur.','Talons qui décollent ou dos qui s’arrondit en bas.']},

@@ -27,6 +27,8 @@ const GR_CH={15:2,25:3,40:5,75:10};
  r.all=Math.max(0,r.all);r.day=Math.max(0,r.day)}catch(e){}return r}}
 /* nombre de quêtes du jour (remplacé par le catalogue à 5 quêtes) */
 let grQN=()=>4;
+/* score et défi : 5 quêtes validées suffisent pour le plein de points, même si tu en suis jusqu'à 12 */
+const grQS=()=>Math.min(5,grQN());
 /* textes des récompenses */
 {const _d=rgDay;rgDay=function(c,q,qd,nq){let h=_d.apply(this,arguments);if(today()<GR_FROM)return h;const N=grQN();
  return h.replace('Journée bouclée ! +30 XP de bonus.','Journée bouclée ! +3 XP de bonus.').replace(/Boucle tes \d+ quêtes du jour : \+30 XP de bonus\./,`Boucle tes ${N} quêtes du jour : +3 XP de bonus.`)}}
@@ -42,12 +44,12 @@ const grWkLogs=ws=>{const we=addD(ws,6),c=grCounted();return doneLogs().filter(l
 const grCMin=ws=>{const we=addD(ws,6);let m=0;for(const l of grWkLogs(ws))for(const c of (l.cardio||[]))m+=num(c.q)||0;try{for(const x of ACTS())if(x.date>=ws&&x.date<=we&&actCardio(x))m+=x.min|0}catch(e){}return Math.round(m)};
 const grCObj=()=>{try{const c=ctx(),O=grO(),f=FIN[(P.J1||{}).fin];return Math.max(20,O*((f&&f.v&&f.v[c.b-1])||10))}catch(e){return 30}};
 let grO=()=>Math.max(2,Math.min(7,GCFG.days|0||3));
-const grFullDays=ws=>{let n=0;const c=ctx();for(let i=0;i<7;i++){const q=S.quests[addD(ws,i)];if(!q)continue;try{if(Object.values(qDone(q,c)).filter(Boolean).length>=grQN())n++}catch(e){}}return n};
+const grFullDays=ws=>{let n=0;const c=ctx();for(let i=0;i<7;i++){const q=S.quests[addD(ws,i)];if(!q)continue;try{if(Object.values(qDone(q,c)).filter(Boolean).length>=grQS())n++}catch(e){}}return n};
 const GR_DEF={
  early:{k:'early',t:'Ta première séance avant mercredi',u:'séance',tgt:()=>1,val:()=>grWkLogs(chWk()).some(l=>l.date<=addD(chWk(),2))?1:0,how:'Lance la semaine tôt : une séance terminée lundi, mardi ou mercredi.'},
  rec:{...CHREC},
  cardio:{k:'cardio',t:'20 min de cardio en plus de ton objectif',u:'min',tgt:()=>20,val:()=>Math.max(0,grCMin(chWk())-grCObj()),how:'Se remplit tout seul : le cardio de tes séances et tes activités, au-delà de ton objectif de la semaine.'},
- quests:{k:'quests',t:'4 journées de quêtes complètes',u:'jours',tgt:()=>4,val:()=>grFullDays(chWk()),how:'Boucle toutes tes quêtes du jour, 4 jours dans la semaine.'}};
+ quests:{k:'quests',t:'4 journées de quêtes complètes',u:'jours',tgt:()=>4,val:()=>grFullDays(chWk()),how:'Valide au moins 5 quêtes dans la journée (ou toutes si tu en as moins), 4 jours dans la semaine.'}};
 const GR_PAIRS=[['early','rec'],['cardio','quests'],['rec','cardio'],['early','quests']];
 if(today()>=GR_FROM){const n=Math.round((new Date(chWk()+'T12:00')-new Date(GR_FROM+'T12:00'))/(7*864e5));const pr=GR_PAIRS[((n%4)+4)%4];CHDEF.splice(0,CHDEF.length,...pr.map(k=>GR_DEF[k]))}
 {const _h=chHTML;chHTML=function(){let h=_h.apply(this,arguments);if(today()>=GR_FROM)h=h.replace(/CHALLENGES DE LA SEMAINE/,'DÉFIS DE LA SEMAINE').replace(/Remise à zéro lundi · \+60 XP et \+30 pts de duel chacun/,'Nouveaux défis chaque lundi · +60 points et +10 XP chacun').replace(/CHALLENGE RÉUSSI/g,'DÉFI RÉUSSI');return h}}
@@ -58,7 +60,7 @@ function grWeek(ws){const O=grO(),ss=grWkLogs(ws),we=addD(ws,6),cnt=grCounted();
  const a=Math.round(290*Math.min(S7,O)/O),v=S7>O?(O>=7?90:Math.round(90*(S7-O)/(7-O))):(O>=7&&S7>=7?90:0);
  const recs=ss.filter(l=>{if(l.pr)return true;const g=grPlan(l);return g.p>0&&g.d>=g.p}).length,pg=Math.min(210,Math.round(210*recs/O));
  const cm=grCMin(ws),co=grCObj(),c=Math.round(100*Math.min(1,cm/co)+50*Math.min(1,Math.max(0,cm-co)/co));
- let q=0;const cx=ctx();for(let i=0;i<7;i++){const d=addD(ws,i),qq=S.quests[d];if(!qq)continue;let n=0;try{n=Object.values(qDone(qq,cx)).filter(Boolean).length}catch(e){}q+=Math.min(1,n/grQN())*80/7}q=Math.round(q);
+ let q=0;const cx=ctx();for(let i=0;i<7;i++){const d=addD(ws,i),qq=S.quests[d];if(!qq)continue;let n=0;try{n=Object.values(qDone(qq,cx)).filter(Boolean).length}catch(e){}q+=Math.min(1,n/grQS())*80/7}q=Math.round(q);
  const bil=S.checkins.some(b=>b.date>=ws&&b.date<=addD(ws,6))?60:0;let df=0;try{const ch=((S.quests[ws]||{}).ch)||{};df=Math.min(2,Object.keys(ch).filter(k=>/^ok_/.test(k)&&ch[k]).length)*60}catch(e){}
  const h=bil+df;return {s:a,x:v,ch:pg,c,q,b:h,duo:0,t:a+v+pg+c+q+h,n:S7}}
 /* duo : +25 par jour où les deux ont une séance comptée, 5 jours au maximum */
@@ -81,8 +83,8 @@ if(today()>=GR_FROM){
    .replace(/<b>\+\d+<\/b><\/div>/g,'</div>')}}}
 
 /* ---------- 5 quêtes par jour : marcher et boire (fixes) + 3 habitudes choisies dans un catalogue de 20, en 4 familles ---------- */
-if(today()>=GR_FROM){GQMAX=()=>3;grQN=()=>2+GQK().length;
- try{const cur=(GCFG.quests||[]).filter(k=>GQ[k]);if(cur.length<3){const add=['etire','dehors','fruit','journal'].filter(k=>!cur.includes(k)).slice(0,3-cur.length);GCFG.quests=[...cur,...add];GCFG.at=Date.now();localStorage.setItem('gym_cfg',JSON.stringify(GCFG));setTimeout(()=>{try{if(ME&&SB&&!VIEW)put('state','gymcfg',GCFG)}catch(e){}},4000)}}catch(e){}
+if(today()>=GR_FROM){GQMAX=()=>10;grQN=()=>2+GQK().length;
+ try{const cur=(GCFG.quests||[]).filter(k=>GQ[k]);if(cur.length<3&&localStorage.getItem('gym_cfg')){const add=['etire','dehors','fruit','journal'].filter(k=>!cur.includes(k)).slice(0,3-cur.length);GCFG.quests=[...cur,...add];GCFG.at=Date.now();localStorage.setItem('gym_cfg',JSON.stringify(GCFG));setTimeout(()=>{try{if(ME&&SB&&!VIEW)put('state','gymcfg',GCFG)}catch(e){}},4000)}}catch(e){}
  rgDay=function(c,q,qd,nq){const N=grQN(),o=201*(1-Math.min(1,nq/N)),full=nq>=N;
   return `<div class="card rgday"><div class="rgdh"><div class="rgring"><svg width="70" height="70" viewBox="0 0 76 76"><circle cx="38" cy="38" r="32" fill="none" stroke="var(--line)" stroke-width="8"/><circle cx="38" cy="38" r="32" fill="none" stroke="${full?'#2bb673':'var(--acc)'}" stroke-width="8" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="${o}" transform="rotate(-90 38 38)"/></svg><b>${nq}/${N}</b></div>
   <div><h3>Ta journée</h3><p class="sm mut" style="margin:2px 0 0">${full?'Journée bouclée ! +3 XP de bonus.':`Boucle tes ${N} quêtes du jour : +3 XP de bonus.`}</p></div></div></div>${vQuests(c,q,qd)}`};
@@ -90,20 +92,20 @@ if(today()>=GR_FROM){GQMAX=()=>3;grQN=()=>2+GQK().length;
 /* changer ses 3 habitudes : une fois par semaine, le lundi (ou tant qu'on n'a jamais choisi les 3) */
 const gqCanChange=()=>{const d=new Date(today()+'T12:00').getDay();return d===1||!GCFG.qpick};
 function gqCard(){if(VIEW||today()<GR_FROM)return '';const ks=GQK();
- return `<div class="card gqcard"><h2>Tes habitudes</h2><p class="sm mut" style="margin:0 0 8px">${ks.map(k=>esc(GQ[k].t)).join(' · ')}</p>${gqCanChange()?'<button class="btn ghost full" data-act="gqopen">Changer mes 3 habitudes</button>':'<p class="xs mut" style="margin:0">Tu pourras les changer lundi.</p>'}</div>`}
+ return `<div class="card gqcard"><h2>Tes quêtes</h2><p class="sm mut" style="margin:0 0 8px">${ks.map(k=>esc(GQ[k].t)).join(' · ')}</p>${gqCanChange()?'<button class="btn ghost full" data-act="gqopen">Changer mes quêtes</button>':'<p class="xs mut" style="margin:0">Tu pourras les changer lundi.</p>'}</div>`}
 {const _vz=vzHTML;vzHTML=function(){let h=_vz.apply(this,arguments);try{const c=gqCard();const k=h.indexOf('<div class="card accard">');h=k>0?h.slice(0,k)+c+h.slice(k):h+c}catch(e){}return h}}
 function gqOpen(){const sel=new Set(GQK());const ov=$('#evo');
- const draw=()=>{ov.innerHTML=`<div class="news"><span class="badge go">QUÊTES</span><h2 style="margin:10px 0 4px">Choisis 3 habitudes</h2><p class="sm mut" style="margin:0 0 10px">Marcher et boire ton eau restent chaque jour. ${sel.size}/3 choisies.</p>
+ const draw=()=>{ov.innerHTML=`<div class="news"><span class="badge go">QUÊTES</span><h2 style="margin:10px 0 4px">Choisis tes quêtes (3 à 10)</h2><p class="sm mut" style="margin:0 0 10px">Marcher et boire ton eau restent chaque jour. ${sel.size} choisie${sel.size>1?'s':''}. 5 quêtes validées par jour suffisent pour le plein de points : en suivre plus, c’est plus de chances, pas plus de pression.</p>
   ${GQFAM.map(([f,ks])=>`<p class="xs" style="margin:10px 0 6px;letter-spacing:.08em;font-weight:800;opacity:.75">${f.toUpperCase()}</p><div class="qctl" style="margin:0;flex-wrap:wrap">${ks.map(k=>`<button data-act="gqtog" data-k="${k}" style="${sel.has(k)?'background:var(--acc);border-color:var(--acc);color:#fff':''}">${GQ[k].ic||''} ${esc(GQ[k].t)}</button>`).join('')}</div>`).join('')}
-  <button class="btn full" data-act="gqsave" style="margin-top:14px"${sel.size===3?'':' disabled'}>Valider</button><button class="btn ghost full" data-act="gqclose" style="margin-top:8px">Annuler</button></div>`;ov.classList.add('on')};
+  <button class="btn full" data-act="gqsave" style="margin-top:14px"${sel.size>=3&&sel.size<=10?'':' disabled'}>Valider</button><button class="btn ghost full" data-act="gqclose" style="margin-top:8px">Annuler</button></div>`;ov.classList.add('on')};
  gqOpen.sel=sel;gqOpen.draw=draw;draw()}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act=gqopen],[data-act=gqtog],[data-act=gqsave],[data-act=gqclose]');if(!b||VIEW)return;ev.stopPropagation();const a=b.dataset.act;
  if(a==='gqopen'){if(gqCanChange())gqOpen();return}
  if(a==='gqclose'){$('#evo').classList.remove('on');$('#evo').innerHTML='';return}
  const sel=gqOpen.sel;if(!sel)return;
- if(a==='gqtog'){const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<3)sel.add(k);else{toast('3 habitudes maximum : retire-en une d’abord.');return}gqOpen.draw();return}
- if(a==='gqsave'&&sel.size===3){GCFG.quests=[...sel];GCFG.qpick=today();GCFG.at=Date.now();try{localStorage.setItem('gym_cfg',JSON.stringify(GCFG));if(ME&&SB)put('state','gymcfg',GCFG)}catch(e){}try{mtr('quests_pick',{q:GCFG.quests})}catch(e){}
-  $('#evo').classList.remove('on');$('#evo').innerHTML='';toast('Habitudes enregistrées. À toi de jouer !');rerender()}},true);
+ if(a==='gqtog'){const k=b.dataset.k;if(sel.has(k))sel.delete(k);else if(sel.size<10)sel.add(k);else{toast('10 quêtes maximum : retire-en une d’abord.');return}gqOpen.draw();return}
+ if(a==='gqsave'&&sel.size>=3&&sel.size<=10){GCFG.quests=[...sel];GCFG.qpick=today();GCFG.at=Date.now();try{localStorage.setItem('gym_cfg',JSON.stringify(GCFG));if(ME&&SB)put('state','gymcfg',GCFG)}catch(e){}try{mtr('quests_pick',{q:GCFG.quests})}catch(e){}
+  $('#evo').classList.remove('on');$('#evo').innerHTML='';toast('Quêtes enregistrées. À toi de jouer !');rerender()}},true);
 /* popup de défi réussi */
 {const _a=arcade;arcade=function(h){if(typeof h==='string'&&today()>=GR_FROM)h=h.replace('CHALLENGE RÉUSSI','DÉFI RÉUSSI').replace('+60 XP','+10 XP · +60 points');h=h.replace('Tout est dans « Ma semaine ».','Tout est dans Progrès, sur ton mur des trophées.');return _a.apply(this,arguments)}}
 

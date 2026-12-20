@@ -5,6 +5,8 @@ from build_extra import duel_ch as DCH,oli_course as OCR,fre_ladder as FLD,no_ti
 SUPA='<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>\n'
 shim=open('shim.js').read()
 LOGOUT=' · <button data-act="logout" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;padding:0;cursor:pointer">Se déconnecter</button>'
+import gym_build as _gb
+GLINE_LITE="\n".join(l for l in _gb.GLINE.split("\n") if l.startswith(("const GLINE=","const GLNEW=","const GANIN=","const gLine=","const gImgs=","function gRowImg")))
 def common(s,extra,ver,app):
     t='Gymonsters'
     ic='gym' if app in ('fre','oli') else app
@@ -19,7 +21,7 @@ def common(s,extra,ver,app):
     s=s[:a]+s[b:]
     # boot
     a=s.index("/* ---------- démarrage ---------- */");b=s.index("})();",a)+5
-    s=s[:a]+open('errlog.js').read()+"\n"+open('kbd.js').read()+"\n"+open('fond.js').read()+"\n"+extra+"\n"+open('names.js').read()+"\n"+open('arcade.js').read()+"\n"+open('xmas.js').read()+"\n"+open('dojo.js').read()+"\n"+open('nezumi.js').read()+"\n"+open('remind.js').read()+"\n"+open('chal.js').read()+"\n"+open('charts.js').read()+"\n"+open('reorg.js').read()+"\n"+open('onboard.js').read()+"\n"+open('accueil.js').read()+"\n"+open('league.js').read()+"\n"+(open('acts.js').read()+"\n" if app in ('oli','gym','dar','fre') else '')+(open('friends.js').read()+"\n" if app in ('oli','gym') else '')+open('fiches.js').read()+"\n"+open('account.js').read()+"\n"+(open('pause.js').read()+"\n"+open('pain.js').read()+"\n"+open('decouverte.js').read()+"\n"+open('consent.js').read()+"\n"+open('regles.js').read()+"\n"+open('invite.js').read()+"\n" if app=='gym' else '')+open('surprise.js').read()+"\n"+open('victory.js').read()+"\n"+shim+s[b:]
+    s=s[:a]+open('errlog.js').read()+"\n"+open('kbd.js').read()+"\n"+open('fond.js').read()+"\n"+extra+"\n"+open('names.js').read()+"\n"+open('arcade.js').read()+"\n"+open('xmas.js').read()+"\n"+open('dojo.js').read()+"\n"+open('nezumi.js').read()+"\n"+open('remind.js').read()+"\n"+open('chal.js').read()+"\n"+open('charts.js').read()+"\n"+open('reorg.js').read()+"\n"+open('onboard.js').read()+"\n"+open('accueil.js').read()+"\n"+open('league.js').read()+"\n"+(open('acts.js').read()+"\n" if app in ('oli','gym','dar','fre') else '')+(open('friends.js').read()+"\n" if app in ('oli','gym') else '')+(open('score1000.js').read()+"\n"+GLINE_LITE+"\n" if app in ('oli','fre') else '')+open('fiches.js').read()+"\n"+open('account.js').read()+"\n"+(open('pause.js').read()+"\n"+open('pain.js').read()+"\n"+open('decouverte.js').read()+"\n"+open('consent.js').read()+"\n"+open('regles.js').read()+"\n"+open('invite.js').read()+"\n" if app=='gym' else '')+open('surprise.js').read()+"\n"+open('victory.js').read()+"\n"+shim+s[b:]
     s=re.sub(r"const VERSION='[^']*'","const VERSION='%s'"%ver,s,1)
     s=s.replace('Version ${VERSION}</p>','Version ${VERSION}'+LOGOUT+'</p>')
     i=s.index('<script>');s=s[:i]+SUPA+s[i:]

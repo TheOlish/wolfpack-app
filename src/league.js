@@ -3,15 +3,27 @@ const LG={rows:null,at:0,busy:0};
 async function lgLoad(force){if(typeof SB==='undefined'||!SB||!ME||LG.busy)return;if(!force&&Date.now()-LG.at<60e3)return;LG.busy=1;
  try{const {data,error}=await SB.rpc('league');if(!error&&Array.isArray(data)){LG.rows=data;LG.at=Date.now();if(S.view==='duel')rerender()}}catch(e){}LG.busy=0}
 function lgMine(ws){try{const w=duelWeek(ws);return (w.f||w.m).t}catch(e){return 0}}
+/* dès le lundi 21 décembre : une seule ligue, tous les joueurs (Gymonsters + Fré et Oli), score sur 1000 */
+const LG_ALL='2026-12-21';
+const lgPts=(r,ws)=>{const w=r.wk||{};return r.app==='gym'?w[ws]:w['k:'+ws]};
 function lgHTML(){
- if(!LG.rows){setTimeout(()=>lgLoad(),30);return ''}const GRP=APP==='gym'?['gym']:['fre','oli','dar'];const rows0=LG.rows.filter(r=>GRP.includes(r.app));if(rows0.length<(APP==='gym'?1:3))return APP==='gym'?`<div class="card lgcard"><h2>Ligue Gymonsters</h2><p class="sm" style="margin:0">La ligue se remplit : dès qu’un autre testeur arrive, vous êtes classés ensemble chaque semaine.</p></div>`:'';
- const ws=wkStart(today()),lw=addD(ws,-7),me=VIEW?'':APP;const isMe=r=>APP==='gym'?r.name===GN0:r.app===me;
- const R=rows0.map(r=>({...r,pts:isMe(r)?lgMine(ws):+((r.wk||{})[ws]||0),last:(r.wk||{})[lw]})).sort((a,b)=>b.pts-a.pts||a.name.localeCompare(b.name));
+ if(!LG.rows){setTimeout(()=>lgLoad(),30);return ''}
+ const ws=wkStart(today()),lw=addD(ws,-7),all=ws>=LG_ALL;
+ if(all&&APP==='dar')return '';
+ const GRP=all?['gym','fre','oli']:APP==='gym'?['gym']:['fre','oli','dar'];
+ const rows0=LG.rows.filter(r=>GRP.includes(r.app));
+ if(!all&&rows0.length<(APP==='gym'?1:3))return '';
+ const me=VIEW?'':APP;const isMe=r=>APP==='gym'?(r.app==='gym'&&r.name===GN0):r.app===me;
+ const mine=w=>{try{if(APP==='gym')return lgMine(w);if(all){const k=typeof k1Week==='function'?k1Week(w):null;return k?k.t:0}return lgMine(w)}catch(e){return 0}};
+ const R=rows0.map(r=>{const p=isMe(r)?mine(ws):(all?lgPts(r,ws):(r.wk||{})[ws]);const l=all?(isMe(r)&&APP!=='gym'?(lw>=LG_ALL?mine(lw):undefined):(lw>=LG_ALL||r.app==='gym'?lgPts(r,lw):undefined)):(r.wk||{})[lw];return {...r,pts:+(p||0),last:l}}).sort((a,b)=>b.pts-a.pts||String(a.name).localeCompare(String(b.name)));
  const md=['🥇','🥈','🥉'];
- const lastOk=R.every(r=>typeof r.last==='number'),lastW=lastOk?R.slice().sort((a,b)=>b.last-a.last)[0]:null;
- return `<div class="card lgcard"><h2>${APP==='gym'?'Ligue Gymonsters':'Ligue'} · semaine du ${fmtD(ws)}</h2>${R.map((r,i)=>`<div class="lgrow${isMe(r)?' me':''}"><span class="lgm">${md[i]||i+1}</span><span class="lgi">${r.app==='gym'&&typeof gRowImg==='function'?`<img src="${gRowImg(r.crea,r.lvl)}" alt="" style="width:100%;height:100%;object-fit:contain">`:oppImg(r.app,r.lvl)}</span><span class="lgn"><b>${esc(r.name)}${isMe(r)?' <small>(toi)</small>':''}</b><small>${esc(r.crea||'')}${r.status?' · '+esc(r.status):''}</small></span><b class="lgp">${r.pts}</b></div>`).join('')}
+ const lastOk=R.length>1&&R.every(r=>typeof r.last==='number'),lastW=lastOk?R.slice().sort((a,b)=>b.last-a.last)[0]:null;
+ const img=r=>r.app==='gym'?(typeof gRowImg==='function'?`<img src="${gRowImg(r.crea,r.lvl)}" alt="" style="width:100%;height:100%;object-fit:contain">`:''):oppImg(r.app,r.lvl);
+ const title=all||APP==='gym'?'Ligue Gymonsters':'Ligue';
+ return `<div class="card lgcard"><h2>${title} · semaine du ${fmtD(ws)}</h2>${R.map((r,i)=>`<div class="lgrow${isMe(r)?' me':''}"><span class="lgm">${md[i]||i+1}</span><span class="lgi">${img(r)}</span><span class="lgn"><b>${esc(r.name||'')}${isMe(r)?' <small>(toi)</small>':''}</b><small>${esc(typeof r.crea==='string'?r.crea:'')}${r.status?' · '+esc(r.status):''}</small></span><b class="lgp">${r.pts}</b></div>`).join('')}
  ${lastW&&lastW.last>0?`<p class="xs mut" style="margin:10px 0 0">Semaine dernière : ${esc(lastW.name)} en tête avec ${lastW.last} pts.</p>`:''}
- ${APP==='gym'&&R.length<10?`<p class="xs mut" style="margin:10px 0 0">Tous les joueurs Gymonsters sont classés ensemble. Invite tes potes avec ton code : plus vous êtes, plus la ligue est chaude.</p>`:''}<p class="xs mut" style="margin:6px 0 0">Mêmes points que le duel. Les scores des autres se mettent à jour quand ils ouvrent leur appli.</p></div>`}
+ ${all||APP==='gym'?`<p class="xs mut" style="margin:10px 0 0">Tous les joueurs sont classés ensemble, avec le score sur 1000 : chacun est jugé sur son propre objectif.${R.length<10?' Invite tes potes avec ton code : plus vous êtes, plus la ligue est chaude.':''}</p>`:''}
+ <p class="xs mut" style="margin:6px 0 0">${all&&APP!=='gym'?'Ce score sert à la ligue. Votre duel Fré/Oli garde ses points habituels.':'Mêmes points que le duel.'} Les scores des autres se mettent à jour quand ils ouvrent leur appli.</p></div>`}
 /* 2e duel d'Oli */
 const OPP2={name:'Darli',lvl:0,crea:'',status:'',logs:[],chk:[],quests:{},ch:{}};let OPP2_ID=null,OPP2_ON=false;
 function withOpp(O,fn){const keep={...OPP};Object.assign(OPP,O);try{return fn()}finally{Object.assign(OPP,keep)}}
