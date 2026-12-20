@@ -1911,7 +1911,7 @@ async function frLoad(force){if(VIEW||typeof SB==='undefined'||!SB||!ME||FR.busy
 function frPts(sess,chk,quests,ws,other,tgt,ch){const r=duelPts(sess||[],chk||[],quests||{},ws,other||[]);const k=Math.max(1,Math.min(4,(tgt|0)||4));
  if(k<4){const we=addD(ws,6),ss=(sess||[]).filter(x=>x.date>=ws&&x.date<=we).slice(0,k);r.t-=r.s+r.c;r.s=Math.round(ss.length*400/k);r.c=Math.round(Math.min(k,ss.filter(x=>x.cardio).length)*200/k);r.t+=r.s+r.c}
  r.ch=30*Math.min(2,(+((ch||{})[ws]))||0);r.t+=r.ch;return r}
-function frWeek(f,ws){const d=FR.data[f.uid]||{},ms=typeof mySessAll==='function'?mySessAll():mySess(),ol=typeof actMerge==='function'?actMerge(d.logs,d.act):d.logs;let mc={};try{mc=chWeeksDone()}catch(e){}
+function frWeek(f,ws){if(APP==='gym'&&window.GSC&&ws>=(window.GSC_FROM||'9'))return window.GSC(FR.data[f.uid]||{},ws,mySess());const d=FR.data[f.uid]||{},ms=typeof mySessAll==='function'?mySessAll():mySess(),ol=typeof actMerge==='function'?actMerge(d.logs,d.act):d.logs;let mc={};try{mc=chWeeksDone()}catch(e){}
  return {m:frPts(ms,S.checkins,myQ(),ws,(ol||[]).map(x=>x.date),FTGT(),mc),o:frPts(ol,d.chk,d.quests,ws,ms.map(x=>x.date),d.tgt||4,d.ch)}}
 const frImg=(f,d)=>{const l=Math.max(0,Math.min(f.app==='fre'?5:4,(d&&d.lvl)|0)),a=f.app==='gym'?(d&&d.anim):FANIM[f.app];const za=d&&typeof d.aura==='string'&&/^a_[a-z]+$/.test(d.aura)?d.aura:'',ze=d&&+d.auraEnd||0;return `<img data-sza="${za}" data-sze="${ze}" src="${f.app!=='gym'?f.app+l+'.png':a?'creatures/'+a+l+'.png':'oeuf.png'}" onerror="this.onerror=null;this.src='oeuf.png'" alt="" style="width:100%;height:100%;object-fit:contain">`};
 function frCard(f){const n=f.name||'Ton ami',d=FR.data[f.uid];
@@ -1919,13 +1919,14 @@ function frCard(f){const n=f.name||'Ton ami',d=FR.data[f.uid];
  if(!d)return `<div class="card d2card"><h2>Duel ami · ${esc(n)}</h2><p class="sm" style="margin:0 0 8px">Vous êtes liés. Le score s’affiche dès que ${esc(n)} ouvre son appli.</p>${quit}</div>`;
  const ws=wkStart(today()),w=frWeek(f,ws),a=w.m.t,b=w.o.t,T=Math.max(1,a+b),p=Math.round(a/T*100),dd=a-b;
  const C1=ME_C,C2=(COLOF[f.app]&&COLOF[f.app]!==ME_C)?COLOF[f.app]:'#ffb020';
- const line=!a&&!b?`Nouvelle semaine contre ${n}. Le premier qui s’entraîne prend la tête.`:dd>0?`Tu mènes de ${dd} points contre ${n}.`:dd<0?`${n} mène de ${-dd} points. À toi de jouer.`:`Égalité parfaite avec ${n}.`;
- const rows=[['Séances','s'],['Cardio','c'],['Quêtes','q'],['Bilan','b'],['Même jour','duo'],['Challenges','ch']];
+ const opz=Array.isArray(d.pz)?d.pz.find(x=>x.f<=today()&&today()<x.t):null;
+ const line=opz?`${n} est en pause jusqu’au ${fmtD(opz.t)}. Cette semaine ne comptera pas dans votre bilan si la pause dure.`:!a&&!b?`Nouvelle semaine contre ${n}. Le premier qui s’entraîne prend la tête.`:dd>0?`Tu mènes de ${dd} points contre ${n}.`:dd<0?`${n} mène de ${-dd} points. À toi de jouer.`:`Égalité parfaite avec ${n}.`;
+ const g1k=APP==='gym'&&window.GSC&&ws>=(window.GSC_FROM||'9');const rows=g1k?[['Assiduité','s'],['Volume','x'],['Progression','ch'],['Cardio et activités','c'],['Quêtes','q'],['Bilan et défis','b'],['Duo','duo']]:[['Séances','s'],['Cardio','c'],['Quêtes','q'],['Bilan','b'],['Même jour','duo'],['Challenges','ch']];
  const tg=d.tgt||4,mt=FTGT();
  return `<div class="card d2card"><h2>Duel ami · contre ${esc(n)}</h2><div class="d2"><div><span class="vs">${sprite(S.st.lvl,'','')}</span><b style="color:${C1}">${a}</b><small>Toi</small></div><span class="it" style="font-size:22px;color:var(--gold)">VS</span><div><span class="vs">${frImg(f,d)}</span><b style="color:${C2}">${b}</b><small>${esc(n)}</small></div></div>
  <div class="d2bar" style="background:${C2}"><i style="width:${p}%;background:${C1}"></i></div><p class="sm" style="margin:8px 0 6px">${esc(line)}</p>
  ${rows.map(([t,k])=>`<div class="bar"><div><span>${t}</span><b><span style="color:${C1}">${w.m[k]||0}</span> · <span style="color:${C2}">${w.o[k]||0}</span></b></div></div>`).join('')}
- <p class="xs mut" style="margin:8px 0">Score équilibré : 4 séances par semaine comptent au maximum. Avec un objectif plus petit, chaque séance vaut plus${Math.min(tg,mt)<4?` (objectif à ${Math.min(tg,mt)} : ${Math.round(400/Math.min(tg,mt))} pts la séance)`:''}.</p>${quit}</div>`}
+ ${g1k?'<p class="xs mut" style="margin:8px 0">Score sur 1000, chacun jugé sur son propre objectif. +25 pour chacun par jour où vous vous entraînez tous les deux (5 max).</p>':`<p class="xs mut" style="margin:8px 0">Score équilibré : 4 séances par semaine comptent au maximum. Avec un objectif plus petit, chaque séance vaut plus${Math.min(tg,mt)<4?` (objectif à ${Math.min(tg,mt)} : ${Math.round(400/Math.min(tg,mt))} pts la séance)`:''}.</p>`}${quit}</div>`}
 function frInvite(){const n=(FR.list||[]).length;if(n>=3)return '';
  return `<div class="card frinv"><h2>${n?'Défier un autre ami':'Défie un ami'}</h2><p class="sm" style="margin:0 0 10px">Envoie ton code à un pote, ou entre le sien. Vous vous affrontez chaque semaine, avec un score équilibré selon l’objectif de chacun.</p>
  <div class="frcode"><div><small>Ton code</small><b>${FR.code||'······'}</b></div><button class="btn" data-act="frshare"${FR.code?'':' disabled'}>Partager</button></div>
