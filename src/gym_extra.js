@@ -64,3 +64,19 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 {const _d=dpSugg;dpSugg=function(sl,key,pr,excl){const r=_d.apply(this,arguments);try{
  if(r&&r.up&&num(r.kg)===r.up&&(GPROG[GCFG.prog]||{}).bw)r.tag=`Ajoute ${fr(r.up)} kg de lest (ceinture, gilet ou sac à dos) : tu as tout réussi la dernière fois`;
  else if(r&&/^\+0 kg/.test(r.tag||'')){r.tag='Tout réussi la dernière fois : vise 2 reps de plus, ou passe à la version plus dure dans le menu';r.kg=0;delete r.up;r.rep=1}}catch(e){}return r}}
+/* saisie en un toucher (suivi simple) : un bouton « Fait » par série, objectif déjà affiché ; « Saisir le détail » rouvre kg / reps / marge */
+const G1=()=>GCFG.suivi==='simple'&&S.cur&&!S.cur.det;
+(()=>{const st=document.createElement('style');st.textContent=`.wrap.g1 .sets .row{grid-template-columns:22px minmax(0,1fr) auto}.wrap.g1 .sets .row input,.wrap.g1 .sets .row select,.wrap.g1 .sets .row.head span:nth-child(n+3){display:none}
+.b1{min-width:86px;min-height:44px;border-radius:12px;border:1px solid var(--line,#333);background:transparent;color:inherit;font:700 15px/1 inherit;padding:0 12px;cursor:pointer}.b1.on{background:var(--acc,#2f7bff);border-color:var(--acc,#2f7bff);color:#fff}.wrap:not(.g1) .b1{display:none}
+.g1lnk{background:none;border:0;color:inherit;opacity:.7;text-decoration:underline;font:inherit;font-size:13px;padding:6px 0;cursor:pointer}`;document.head.appendChild(st)})();
+{const _v=vSess;vSess=function(){let h=_v.apply(this,arguments);try{if(GCFG.suivi!=='simple'||!S.cur)return h;const cur=S.cur;
+ if(cur.det){return h.replace('<p class="sm mut" style="margin:0 0 10px">',`<p class="sm mut" style="margin:0 0 10px"><button class="g1lnk" data-act="g1det">Revenir au mode « Fait » en un toucher</button><br>`)}
+ h=h.replace('<div class="wrap">','<div class="wrap g1">').replace(/<p class="sm mut" style="margin:0 0 10px">À gauche[^<]*<\/p>/,`<p class="sm mut" style="margin:0 0 10px">Fais la série prévue, puis appuie sur <b>Fait</b>. C’est tout. <button class="g1lnk" data-act="g1det">Saisir le détail (kg, reps)</button></p>`);
+ h=h.replace(/<select aria-label="reps encore possibles" data-f="enc" data-k="([^"]+)" data-i="(\d+)">/g,(m,k,i)=>{const s=((cur.ex[k]||{}).sets||[])[+i];const ok=s&&num(s.reps)!=='';return `<button class="b1${ok?' on':''}" data-act="set1" data-k="${k}" data-i="${i}" aria-pressed="${ok}">${ok?'Fait ✓':'Fait'}</button>`+m})}catch(e){}return h}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act=set1],[data-act=g1det]');if(!b||!S.cur||S.view!=='sess')return;ev.stopPropagation();const cur=S.cur;
+ if(b.dataset.act==='g1det'){cur.det=cur.det?0:1;rerender();save();return}
+ const key=b.dataset.k,i=+b.dataset.i,s=((cur.ex[key]||{}).sets||[])[i];if(!s)return;
+ if(num(s.reps)!==''){s.reps='';s.kg='';s.enc='';s.rpe=''}
+ else{const lo=num(String(s.tr).split('-')[0]);s.reps=lo===''?'':lo;s.kg=s.tkg!==''?s.tkg:'';s.enc='2';s.rpe=8;if(!cur.tf)cur.tf=Date.now();
+  const sl=P[cur.day].ex.find(x=>(x.slot||x.id)===cur.ex[key].slot);if(sl&&sl.rest)try{tStart(sl.rest)}catch(e){}}
+ try{if(i===0&&s.k==='top')refreshBO(key)}catch(e){}rerender();save()},true);
