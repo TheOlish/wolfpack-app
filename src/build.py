@@ -6,8 +6,9 @@ SUPA='<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dis
 shim=open('shim.js').read()
 LOGOUT=' · <button data-act="logout" style="background:none;border:0;color:inherit;text-decoration:underline;font:inherit;padding:0;cursor:pointer">Se déconnecter</button>'
 def common(s,extra,ver,app):
-    t={'fre':'Glute Club','oli':'Wolfpack','dar':'Gymonsters','gym':'Gymonsters'}[app]
-    head=f'<link rel="manifest" href="manifest-{app}.json">\n<link rel="apple-touch-icon" href="{app}-180.png">\n<link rel="icon" href="{app}-192.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="{t}">\n'
+    t='Gymonsters'
+    ic='gym' if app in ('fre','oli') else app
+    head=f'<link rel="manifest" href="manifest-{app}.json">\n<link rel="apple-touch-icon" href="{ic}-180.png">\n<link rel="icon" href="{ic}-192.png">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">\n<meta name="apple-mobile-web-app-title" content="{t}">\n'
     s=s.replace('<meta name="viewport"',head+'<meta name="viewport"',1)
     a="$('#nav').innerHTML=navH();paintAll();"
     assert a in s
@@ -23,6 +24,30 @@ def common(s,extra,ver,app):
     s=s.replace('Version ${VERSION}</p>','Version ${VERSION}'+LOGOUT+'</p>')
     i=s.index('<script>');s=s[:i]+SUPA+s[i:]
     s=XX(s)
+    if app in ('fre','oli'):
+        s=GZB(s,app)
+    return s
+def GZB(s,app):
+    import json as _j,re as _r
+    from gym_build import GLINE as _G
+    who={'fre':'Fré','oli':'Oli'}[app]
+    s=_r.sub(r'<title>[^<]*</title>','<title>%s · Gymonsters</title>'%who,s,1)
+    for a,b in [("APP_TITLE='Fré · Glute Club'","APP_TITLE='Fré · Gymonsters'"),("APP_TITLE='Oli · Wolfpack'","APP_TITLE='Oli · Gymonsters'"),
+                ("sub:'Oli · Wolfpack'","sub:'Oli · Gymonsters'"),("sub:'Fré · Glute Club'","sub:'Fré · Gymonsters'"),
+                ('<small id="sub">Oli · Wolfpack</small>','<small id="sub">Gymonsters</small>'),
+                ('Wolfpack · version ${VERSION}','Gymonsters · version ${VERSION}')]:
+        s=s.replace(a,b)
+    keys=_r.findall(r"(\w+):\[",_G.split('const GLNEW')[0].split('const GLINE={',1)[1])
+    s=s.replace('<body>','<body>'+open('gym_splash.html').read().replace('__GLINE_KEYS__',_j.dumps(keys)).replace('__LDK__','ld_'+app),1)
+    hook="""/* écran de chargement Gymonsters (fondateurs) */
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(S.mode&&S.mode!=='pending'&&S.mode!=='loading'&&window.ldHide)ldHide();
+ localStorage.setItem('ld_%s_fname',CREA[Math.max(0,Math.min(CREA.length-1,(S.st&&S.st.lvl)|0))]||'');
+ const ds=(S.logs||[]).filter(l=>l.status==='done').map(l=>l.date).sort();if(ds.length)localStorage.setItem('ld_%s_last',ds[ds.length-1])}catch(e){}return x}}
+{const _l=loginView;loginView=function(){try{window.ldHide&&ldHide()}catch(e){}return _l.apply(this,arguments)}}
+"""%(app,app)
+    k='window.__app={get S(){return S},get VIEW(){return VIEW}};'
+    assert s.count(k)==1
+    s=s.replace(k,k+'\n'+hook)
     return s
 # ---- Fré
 f=open('glute/index.html').read()
@@ -65,7 +90,7 @@ g=common(g,GEX(open('oli_prev.js').read()+open('oli_extra.js').read())+"\n"+open
 import re as _re2,json as _js2
 from gym_build import GLINE as _GL
 _keys=_re2.findall(r"(\w+):\[",_GL.split('const GLNEW')[0].split('const GLINE={',1)[1])
-g=g.replace('<body>','<body>'+open('gym_splash.html').read().replace('__GLINE_KEYS__',_js2.dumps(_keys)),1)
+g=g.replace('<body>','<body>'+open('gym_splash.html').read().replace('__GLINE_KEYS__',_js2.dumps(_keys)).replace('__LDK__','gym'),1)
 g=g.replace('<div class="vs" style="margin:0 auto">${FREI}</div>','<div class="vs" style="margin:0 auto">${ombreImg(OPP.lvl)}</div>')
 assert 'FREI}' not in g
 open('site/gym.html','w').write(g)
