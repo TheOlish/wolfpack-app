@@ -74,7 +74,7 @@ if(today()>=GR_FROM){
  window.GSC=function(d,ws,mySessions){/* duel ami : chacun publie son score, le duo se calcule des deux côtés */
   const mine=grWeek(ws),his=(d&&d.sk&&d.sk[ws])?{...d.sk[ws]}:{s:0,x:0,ch:0,c:0,q:0,b:0,t:0};const duo=grDuo(ws,mySessions,(d&&d.logs)||[]);
   mine.duo=duo;mine.t+=duo;his.duo=duo;his.t=(his.t||0)+duo;return {m:mine,o:his}};
- {const _dm=duelMine;duelMine=function(){const r=_dm();try{const w0=wkStart(today());r.sk={};for(const ws of [addD(w0,-7),w0])if(ws>=GR_FROM){const w=grWeek(ws);r.sk[ws]={s:w.s,x:w.x,ch:w.ch,c:w.c,q:w.q,b:w.b,t:w.t}}}catch(e){}return r}}
+ {const _dm=duelMine;duelMine=function(){const r=_dm();try{r.qn=grQN()}catch(e){}try{const w0=wkStart(today());r.sk={};for(const ws of [addD(w0,-7),w0])if(ws>=GR_FROM){const w=grWeek(ws);r.sk[ws]={s:w.s,x:w.x,ch:w.ch,c:w.c,q:w.q,b:w.b,t:w.t}}}catch(e){}return r}}
  {const _v=vDuel;vDuel=function(){let h=_v.apply(this,arguments);if(wkStart(today())<GR_FROM)return h;
   return h.replace('Séances (100)','Assiduité (250)').replace('Cardio (50)','Cardio et activités (150)').replace('Quêtes (10)','Quêtes du jour (120)').replace('Bilan (30)','Bilan et défis (180)').replace('Séance duo (40)','Duo').replace('Bonus effort','Volume (90)').replace('Challenges (30)','Progression (210)')
    .replace(/Score équilibré : séances \(4 max\)[^<]*/,'Score sur 1000 : chacun est jugé sur son propre objectif de séances. Un débutant qui tient son plan peut battre un confirmé qui se relâche. Volume : les séances au-delà de ton objectif. Progression : tes records.')

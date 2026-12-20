@@ -96,6 +96,8 @@ Deno.serve(async (req) => {
     }
 
     const me = st(u.user_id, "duel");
+    // Pause (Gymonsters, recueil) : aucun rappel tant que la pause dure
+    if ((me?.pz || []).some((p: any) => p.f <= P.date && P.date < p.t)) continue;
     // Initialisation par adversaire : on mémorise son état actuel sans notifier
     const fresh: string[] = [];
     for (const o of opps(u)) {
@@ -146,8 +148,17 @@ Deno.serve(async (req) => {
       await daily("deload", "🧘 Semaine de décharge", "Cette semaine, charges allégées pour bien récupérer. C'est prévu au programme, les progrès arrivent après.");
     // 6) Quêtes restantes à 22 h, seulement si au moins une quête a été validée dans la journée (recueil de règles)
     if (P.h >= 22 && me) {
-      const q = +(me.quests?.[P.date] || 0);
-      if (q >= 1 && q < 4) await daily("quests", `🎯 Encore ${4 - q} quête${4 - q > 1 ? "s" : ""}`, `Il te reste ${4 - q} quête${4 - q > 1 ? "s" : ""} du jour à valider avant minuit.`);
+      const q = +(me.quests?.[P.date] || 0), N = +(me.qn || 4);
+      if (q >= 1 && q < N) await daily("quests", `🎯 Encore ${N - q} quête${N - q > 1 ? "s" : ""}`, `Il te reste ${N - q} quête${N - q > 1 ? "s" : ""} du jour à valider avant minuit.`);
+    }
+    // 7) Gymonsters : bilan du dimanche soir, s'il n'est pas rempli
+    if (u.app === "gym" && me && P.wd === "Sun" && P.h >= 19 && P.h < 21 && !(me.chk || []).some((c: any) => c.date >= ws))
+      await daily("bilan", "📝 Ton bilan de la semaine", "Une minute pour faire le point : +15 XP et 60 points pour ton score. Il reste ouvert jusqu'à lundi midi.");
+    // 8) Gymonsters : un seul message bienveillant après 7 jours sans séance (jamais pendant une pause)
+    if (u.app === "gym" && me && P.h >= 10 && P.h < 20) {
+      const last = (me.logs || []).map((l: any) => String(l.date)).sort().pop();
+      if (last && addDays(last, 7) <= P.date && !has(u, "abs:" + last))
+        if (await daily("abs", "🐭 Maître Nezumi pense à toi", "Pas de pression. Une séance découverte de 20 min suffit pour reprendre, ou mets une pause si tu en as besoin.")) mark(u, "abs:" + last);
     }
   }
 

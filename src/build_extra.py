@@ -22,7 +22,7 @@ def oli(o):
      ("row_sup:{n:'Rowing barre prise supination',g:'U',f:.95,inc:2.5}","row_sup:{n:'Rowing barre prise supination',g:'U',f:.95,inc:2.5},pull_c:{n:'Pull-over poulie haute (bras tendus)',g:'U',f:.26,inc:2.5}"),
      ("{id:'pullup',v:['pullup','pullup_bw']","{id:'pullup',v:['pullup_bw','pullup']")])
 def xp(s):
-    s=s.replace('family=Inter:wght','family=Dela+Gothic+One&family=Inter:wght',1)
+    pass  # Dela Gothic One est dans fonts/fonts.css
     return rep(s,[("=>`<div class=\"qcard${on?' done':''}\">${ART[k]}<div class=\"in\">","=>`<div class=\"qcard${on?' done':''}\">${qArt(k)}<div class=\"in\">"),("if(cardioDone(l))x+=80;","if(cardioDone(l))x+=80+Math.min(2,Math.max(0,(l.cardio||[]).filter(c=>num(c.q)>0).length-1))*40;")])
 
 import re as _re

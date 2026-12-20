@@ -63,3 +63,6 @@ select t,count(*),md5(string_agg(j::text,'|' order by j::text)) from r group by 
 
 ## Fusion, étape 1 : une seule porte d'entrée
 Gymonsters (`gym.html`) est la porte d'entrée unique. Un compte fondateur (Fré ou Oli) qui s'y connecte est renvoyé vers son appli dans le même dossier (`./` ou `oli.html`, ou leurs copies sous `/test/`), sans perdre sa session. Aucune donnée n'est modifiée en base. Retour arrière : annuler le commit.
+
+## À redéployer depuis le tableau de bord (préparé le 20/12/2026)
+`functions/remind-push/index.ts` : plus aucun rappel pendant une pause (`pz` publié dans l'état `duel`), quêtes restantes calculées sur le nombre de quêtes du joueur (`qn`), rappel du bilan le dimanche 19-21 h (Gymonsters), un seul message bienveillant après 7 jours sans séance (Gymonsters). À déployer d'abord sur la copie de test.

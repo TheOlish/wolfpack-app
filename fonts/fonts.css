@@ -1,0 +1,15 @@
+/* Polices hébergées avec l'appli (plus d'appel à Google Fonts). Sources : Fontsource, licence SIL Open Font License. */
+@font-face{font-family:'Inter';font-style:normal;font-weight:400;font-display:swap;src:url(./inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:500;font-display:swap;src:url(./inter-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:600;font-display:swap;src:url(./inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:700;font-display:swap;src:url(./inter-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-style:normal;font-weight:800;font-display:swap;src:url(./inter-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:500;font-display:swap;src:url(./oswald-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:600;font-display:swap;src:url(./oswald-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Oswald';font-style:normal;font-weight:700;font-display:swap;src:url(./oswald-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Rubik';font-style:normal;font-weight:500;font-display:swap;src:url(./rubik-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Rubik';font-style:normal;font-weight:700;font-display:swap;src:url(./rubik-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Rubik';font-style:italic;font-weight:800;font-display:swap;src:url(./rubik-latin-800-italic.woff2) format('woff2')}
+@font-face{font-family:'Rubik';font-style:italic;font-weight:900;font-display:swap;src:url(./rubik-latin-900-italic.woff2) format('woff2')}
+@font-face{font-family:'Dela Gothic One';font-style:normal;font-weight:400;font-display:swap;src:url(./dela-gothic-one-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Press Start 2P';font-style:normal;font-weight:400;font-display:swap;src:url(./press-start-2p-latin-400-normal.woff2) format('woff2')}
