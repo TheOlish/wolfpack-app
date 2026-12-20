@@ -19,7 +19,7 @@ def common(s,extra,ver,app):
     s=s[:a]+s[b:]
     # boot
     a=s.index("/* ---------- démarrage ---------- */");b=s.index("})();",a)+5
-    s=s[:a]+open('errlog.js').read()+"\n"+extra+"\n"+open('names.js').read()+"\n"+open('arcade.js').read()+"\n"+open('xmas.js').read()+"\n"+open('dojo.js').read()+"\n"+open('nezumi.js').read()+"\n"+open('remind.js').read()+"\n"+open('chal.js').read()+"\n"+open('charts.js').read()+"\n"+open('reorg.js').read()+"\n"+open('onboard.js').read()+"\n"+open('accueil.js').read()+"\n"+open('league.js').read()+"\n"+(open('acts.js').read()+"\n" if app in ('oli','gym','dar','fre') else '')+(open('friends.js').read()+"\n" if app in ('oli','gym') else '')+open('fiches.js').read()+"\n"+open('account.js').read()+"\n"+(open('pause.js').read()+"\n"+open('pain.js').read()+"\n"+open('decouverte.js').read()+"\n"+open('consent.js').read()+"\n"+open('regles.js').read()+"\n" if app=='gym' else '')+open('surprise.js').read()+"\n"+open('victory.js').read()+"\n"+shim+s[b:]
+    s=s[:a]+open('errlog.js').read()+"\n"+open('kbd.js').read()+"\n"+open('fond.js').read()+"\n"+extra+"\n"+open('names.js').read()+"\n"+open('arcade.js').read()+"\n"+open('xmas.js').read()+"\n"+open('dojo.js').read()+"\n"+open('nezumi.js').read()+"\n"+open('remind.js').read()+"\n"+open('chal.js').read()+"\n"+open('charts.js').read()+"\n"+open('reorg.js').read()+"\n"+open('onboard.js').read()+"\n"+open('accueil.js').read()+"\n"+open('league.js').read()+"\n"+(open('acts.js').read()+"\n" if app in ('oli','gym','dar','fre') else '')+(open('friends.js').read()+"\n" if app in ('oli','gym') else '')+open('fiches.js').read()+"\n"+open('account.js').read()+"\n"+(open('pause.js').read()+"\n"+open('pain.js').read()+"\n"+open('decouverte.js').read()+"\n"+open('consent.js').read()+"\n"+open('regles.js').read()+"\n"+open('invite.js').read()+"\n" if app=='gym' else '')+open('surprise.js').read()+"\n"+open('victory.js').read()+"\n"+shim+s[b:]
     s=re.sub(r"const VERSION='[^']*'","const VERSION='%s'"%ver,s,1)
     s=s.replace('Version ${VERSION}</p>','Version ${VERSION}'+LOGOUT+'</p>')
     i=s.index('<script>');s=s[:i]+SUPA+s[i:]
@@ -108,3 +108,17 @@ for _n in ['index','oli','gym']:
     _h=_h.replace(_u.group(0),"SB_URL='%s',SB_KEY='%s'"%(TEST_URL,TEST_KEY))
     _h=_h.replace('<head>','<head>'+_HEAD,1).replace('<body>','<body><div id="tstb">TEST</div>',1)
     open('site/test/%s.html'%_n,'w').write(_h)
+
+# visite guidée : copie de gym sans serveur (faux backend dans le téléphone) + curseur guide
+_h=open('site/gym.html').read()
+_cdn=_re2.search(r'<script src="https://cdn\.jsdelivr\.net/npm/@supabase/supabase-js[^"]*"></script>',_h)
+assert _cdn
+_mk=open('test/mock.js').read()
+for _a,_b in [("signUp:async({email,password})=>({data:{session:null},error:null})","signUp:async({email,password})=>{if((window.__USERS||{})[email])return {data:{},error:{message:'User already registered'}};const id='u-'+Math.random().toString(36).slice(2,8);window.__USERS[email]={id,p:password};sess={user:{id}};window.__SESS=sess;return {data:{session:sess},error:null}}"),
+  ("sess={user:{id:u.id}};return {data:{session:sess},error:null}","sess={user:{id:u.id}};window.__SESS=sess;return {data:{session:sess},error:null}"),
+  ("signOut:async()=>{sess=null}","signOut:async()=>{sess=null;window.__SESS=null}")]:
+    assert _a in _mk,_a;_mk=_mk.replace(_a,_b)
+_vh=_HEAD.replace("P='T_'","P='V_'").replace('#tstb{','#tstb{display:none;')
+_h=_h.replace(_cdn.group(0),'<script>'+open('visite_pre.js').read()+'</script><script>'+_mk+'</script>',1)
+_h=_h.replace('<head>','<head>'+_vh,1).replace('</body>','<script>'+open('guide.js').read()+'</script></body>',1)
+open('site/test/visite.html','w').write(_h)

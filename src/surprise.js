@@ -30,10 +30,11 @@ const SZI={
  d_sess:{k:'defi',n:'Défi : bouge aujourd’hui',xp:60,d:'Termine une séance ou 30 min d’activité aujourd’hui.'},
  d_q4:{k:'defi',n:'Défi : journée parfaite',xp:50,d:'Valide tes 4 quêtes aujourd’hui.'},
  d_eau:{k:'defi',n:'Défi : hydratation',xp:40,d:'Atteins ton objectif d’eau aujourd’hui.'},
- d_pas:{k:'defi',n:'Défi : en marche',xp:40,d:'Atteins ton objectif de pas aujourd’hui.'}};
-const SZK=k=>Object.keys(SZI).filter(i=>SZI[i].k===k);
+ d_pas:{k:'defi',n:'Défi : en marche',xp:40,d:'Atteins ton objectif de pas aujourd’hui.'},
+ t_lien:{k:'tal',x:1,n:'Omamori du lien',g:'絆',c:'#19c37d',d:'Exclusif : offert en rejoignant Gymonsters avec le code d’un ami.'}};
+const SZK=k=>Object.keys(SZI).filter(i=>SZI[i].k===k&&!SZI[i].x);
 const SZ_RARE=Object.keys(SZI).filter(i=>SZI[i].r===1),SZ_LEG=Object.keys(SZI).filter(i=>SZI[i].r===2);
-const SZ_COLL=SZK('aura').concat(SZK('col'),SZK('tal'));
+const SZ_COLL=SZK('aura').concat(SZK('col'),SZK('tal'),APP==='gym'?['t_lien']:[]);
 const SZ_TIER=id=>SZI[id].r===2?'LÉGENDAIRE':SZI[id].r===1?'RARE':SZI[id].k==='tal'?'À COLLECTIONNER':SZI[id].k==='defi'?'DÉFI 24 H':'BONUS';
 function szRng(str){let h=2166136261>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}let a=h>>>0;
  return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}

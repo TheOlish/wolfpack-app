@@ -105,7 +105,7 @@ nav button.on{color:#fff;box-shadow:inset 0 3px 0 var(--acc)}
 label{font:700 14px Inter;color:var(--mut);display:block}label input,label select,label textarea{margin-top:6px}
 .spark{width:100%;height:70px;display:block;margin:6px 0}
 .list{display:grid;gap:10px}.li{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:10px;font-size:14px}
-.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#f3f4f7;color:#0b0b0e;padding:12px 16px;border-radius:9px;font:700 16px/1.3 Oswald;letter-spacing:.02em;z-index:30;width:max-content;max-width:90vw;box-shadow:0 5px 0 #0b3aa0}
+.toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translateX(-50%);background:#f3f4f7;color:#0b0b0e;padding:12px 16px;border-radius:9px;font:700 16px/1.3 Oswald;letter-spacing:.02em;z-index:99500;width:max-content;max-width:90vw;box-shadow:0 5px 0 #0b3aa0}
 .warn{background:#121722;border:1px solid #263247;border-radius:8px;padding:10px 12px;font-size:14px;margin-top:12px}
 .q{font-weight:700;margin:14px 0 2px}
 .ver{text-align:center;font:600 12px Inter;color:#55575f;margin:22px 0 0}
@@ -741,6 +741,29 @@ function elFlush(){if(EL_W)return;const w=Math.max(0,10000-(Date.now()-EL_T));EL
 window.addEventListener('error',e=>{const src=e.filename?e.filename+':'+(e.lineno||0)+':'+(e.colno||0):'';elLog(e.message||(e.error&&e.error.message)||'erreur',src,'err')});
 window.addEventListener('unhandledrejection',e=>{const r=e.reason;elLog(r&&(r.message||r.toString&&r.toString())||'promesse rejetée',r&&r.stack?String(r.stack).split('\n')[1]||'':'','promesse')});
 setTimeout(()=>{if(elRead().length)elFlush()},8000);
+
+/* ---------- barre du bas : cachée pendant la saisie, recalée après le clavier (bug iPhone) ---------- */
+(()=>{const st=document.createElement('style');st.textContent='body.kbd>nav{display:none!important}';document.head.appendChild(st);
+ const isField=el=>el&&el.matches&&el.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea');
+ const vv=window.visualViewport;
+ const kbOpen=()=>vv?(innerHeight-vv.height-vv.offsetTop)>80:false;
+ /* force iOS à recalculer la position des éléments fixes une fois le clavier fermé */
+ const fix=()=>{const n=document.querySelector('body>nav');if(n){n.style.display='none';void n.offsetHeight;n.style.display=''}window.scrollTo(window.scrollX,window.scrollY)};
+ let t=0;
+ const sync=()=>{clearTimeout(t);t=setTimeout(()=>{const on=isField(document.activeElement)||kbOpen();const was=document.body.classList.contains('kbd');document.body.classList.toggle('kbd',on);if(was&&!on)fix()},120)};
+ document.addEventListener('focusin',e=>{if(isField(e.target))sync()});
+ document.addEventListener('focusout',e=>{if(isField(e.target))sync()});
+ if(vv){vv.addEventListener('resize',sync)}
+ window.addEventListener('orientationchange',()=>setTimeout(fix,400));
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fix,200)});
+})();
+
+/* ---------- fond habillé : halos de la couleur de l'appli, fixes derrière le contenu ---------- */
+(()=>{const st=document.createElement('style');st.textContent=`
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+background:radial-gradient(110% 55% at 0% -5%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 62%),
+radial-gradient(90% 45% at 105% 40%,color-mix(in srgb,var(--acc2) 10%,transparent),transparent 70%),
+radial-gradient(120% 50% at 50% 115%,color-mix(in srgb,var(--acc) 18%,transparent),transparent 65%)}`;document.head.appendChild(st)})();
 
 function vPrev(){
  const d=S.prevDay,day=P[d],c=ctx(),tmp=build(d);
@@ -1890,7 +1913,7 @@ function actRecCard(){const r=actRecs();if(!r)return '';const row=(ic,t,v,s)=>`<
 
 /* ---------- duels entre amis : code d'invitation (Gymonsters + Oli). Ne touche pas au duel principal. ---------- */
 {
-const FR={code:null,list:null,data:{},at:0,busy:0,subs:{},msg:'',inv:'',quit:'',auto:0};
+const FR={code:null,list:null,data:{},at:0,busy:0,subs:{},msg:'',inv:'',quit:'',auto:0};window.__FR=FR;window.__frLoad=(f)=>frLoad(f);
 const FTGT=()=>APP==='gym'?Math.max(1,Math.min(6,GCFG.days|0||3)):4;
 const FANIM={oli:'loup',fre:'taureau',dar:'paresseux'};
 try{const q=new URLSearchParams(location.search).get('invite');if(q){localStorage.setItem('fr_inv',q.toUpperCase().slice(0,8));history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
@@ -2073,7 +2096,7 @@ function fiOpen(k){const x=EXF[k];if(!x)return;const f=FAM[x[0]];const n=fiClean
 const fiClose=()=>{const m=document.getElementById('fim');if(m)m.remove()};
 /* bouton « Fiche » sur chaque exercice : en séance (menu des variantes) et dans l’aperçu du jour (nom) */
 function fiDecorate(){const app=document.getElementById('app');if(!app)return;
- app.querySelectorAll('.card.ex').forEach(c=>{const h=c.querySelector('h3');if(!h)return;const sel=c.querySelector('select.vsel[data-f=var]');let k=sel&&sel.value!=='__alt'?sel.value:FI_NAME[h.textContent.trim()];
+ app.querySelectorAll('.card.ex').forEach(c=>{const h=c.querySelector('h3');if(!h)return;const sel=c.querySelector('select.vsel[data-f=var]');const nm=[...h.childNodes].filter(n=>!(n.classList&&n.classList.contains('fiq'))).map(n=>n.textContent).join('').trim();let k=sel&&sel.value!=='__alt'?sel.value:FI_NAME[nm];
   const old=c.querySelector('.fiq');if(old){if(old.dataset.fiche===k)return;old.remove()}if(!k||!EXF[k])return;h.insertAdjacentHTML('beforeend',` <button class="fiq" data-fiche="${k}" aria-label="Fiche technique">Fiche</button>`)});
  app.querySelectorAll('.card > b:first-child').forEach(b=>{if(b.querySelector('.fiq'))return;const k=FI_NAME[b.textContent.trim()];if(k&&EXF[k])b.insertAdjacentHTML('beforeend',` <button class="fiq" data-fiche="${k}" aria-label="Fiche technique">Fiche</button>`)})}
 {let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(fiDecorate,60)}).observe(document.documentElement,{childList:true,subtree:true})}
@@ -2167,10 +2190,11 @@ const SZI={
  d_sess:{k:'defi',n:'Défi : bouge aujourd’hui',xp:60,d:'Termine une séance ou 30 min d’activité aujourd’hui.'},
  d_q4:{k:'defi',n:'Défi : journée parfaite',xp:50,d:'Valide tes 4 quêtes aujourd’hui.'},
  d_eau:{k:'defi',n:'Défi : hydratation',xp:40,d:'Atteins ton objectif d’eau aujourd’hui.'},
- d_pas:{k:'defi',n:'Défi : en marche',xp:40,d:'Atteins ton objectif de pas aujourd’hui.'}};
-const SZK=k=>Object.keys(SZI).filter(i=>SZI[i].k===k);
+ d_pas:{k:'defi',n:'Défi : en marche',xp:40,d:'Atteins ton objectif de pas aujourd’hui.'},
+ t_lien:{k:'tal',x:1,n:'Omamori du lien',g:'絆',c:'#19c37d',d:'Exclusif : offert en rejoignant Gymonsters avec le code d’un ami.'}};
+const SZK=k=>Object.keys(SZI).filter(i=>SZI[i].k===k&&!SZI[i].x);
 const SZ_RARE=Object.keys(SZI).filter(i=>SZI[i].r===1),SZ_LEG=Object.keys(SZI).filter(i=>SZI[i].r===2);
-const SZ_COLL=SZK('aura').concat(SZK('col'),SZK('tal'));
+const SZ_COLL=SZK('aura').concat(SZK('col'),SZK('tal'),APP==='gym'?['t_lien']:[]);
 const SZ_TIER=id=>SZI[id].r===2?'LÉGENDAIRE':SZI[id].r===1?'RARE':SZI[id].k==='tal'?'À COLLECTIONNER':SZI[id].k==='defi'?'DÉFI 24 H':'BONUS';
 function szRng(str){let h=2166136261>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}let a=h>>>0;
  return ()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}

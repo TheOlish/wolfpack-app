@@ -121,7 +121,7 @@ function fiOpen(k){const x=EXF[k];if(!x)return;const f=FAM[x[0]];const n=fiClean
 const fiClose=()=>{const m=document.getElementById('fim');if(m)m.remove()};
 /* bouton « Fiche » sur chaque exercice : en séance (menu des variantes) et dans l’aperçu du jour (nom) */
 function fiDecorate(){const app=document.getElementById('app');if(!app)return;
- app.querySelectorAll('.card.ex').forEach(c=>{const h=c.querySelector('h3');if(!h)return;const sel=c.querySelector('select.vsel[data-f=var]');let k=sel&&sel.value!=='__alt'?sel.value:FI_NAME[h.textContent.trim()];
+ app.querySelectorAll('.card.ex').forEach(c=>{const h=c.querySelector('h3');if(!h)return;const sel=c.querySelector('select.vsel[data-f=var]');const nm=[...h.childNodes].filter(n=>!(n.classList&&n.classList.contains('fiq'))).map(n=>n.textContent).join('').trim();let k=sel&&sel.value!=='__alt'?sel.value:FI_NAME[nm];
   const old=c.querySelector('.fiq');if(old){if(old.dataset.fiche===k)return;old.remove()}if(!k||!EXF[k])return;h.insertAdjacentHTML('beforeend',` <button class="fiq" data-fiche="${k}" aria-label="Fiche technique">Fiche</button>`)});
  app.querySelectorAll('.card > b:first-child').forEach(b=>{if(b.querySelector('.fiq'))return;const k=FI_NAME[b.textContent.trim()];if(k&&EXF[k])b.insertAdjacentHTML('beforeend',` <button class="fiq" data-fiche="${k}" aria-label="Fiche technique">Fiche</button>`)})}
 {let t=0;new MutationObserver(()=>{clearTimeout(t);t=setTimeout(fiDecorate,60)}).observe(document.documentElement,{childList:true,subtree:true})}

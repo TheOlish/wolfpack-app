@@ -1,6 +1,6 @@
 /* ---------- duels entre amis : code d'invitation (Gymonsters + Oli). Ne touche pas au duel principal. ---------- */
 {
-const FR={code:null,list:null,data:{},at:0,busy:0,subs:{},msg:'',inv:'',quit:'',auto:0};
+const FR={code:null,list:null,data:{},at:0,busy:0,subs:{},msg:'',inv:'',quit:'',auto:0};window.__FR=FR;window.__frLoad=(f)=>frLoad(f);
 const FTGT=()=>APP==='gym'?Math.max(1,Math.min(6,GCFG.days|0||3)):4;
 const FANIM={oli:'loup',fre:'taureau',dar:'paresseux'};
 try{const q=new URLSearchParams(location.search).get('invite');if(q){localStorage.setItem('fr_inv',q.toUpperCase().slice(0,8));history.replaceState(null,'',location.pathname+location.hash)}}catch(e){}
