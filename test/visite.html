@@ -164,11 +164,19 @@ window.supabase={createClient:()=>({auth:{resetPasswordForEmail:async(e,o)=>{win
  signUp:async({email,password})=>{if((window.__USERS||{})[email])return {data:{},error:{message:'User already registered'}};const id='u-'+Math.random().toString(36).slice(2,8);window.__USERS[email]={id,p:password};sess={user:{id}};window.__SESS=sess;return {data:{session:sess},error:null}},signOut:async()=>{sess=null;window.__SESS=null}},
  rpc:async(n,args)=>{const me=sess&&sess.user.id;
  if(n==='delete_me'){const m=DB.members.find(x=>x.user_id===me);if(!m||m.app!=='gym')return {data:'La suppression depuis l’appli est réservée aux comptes Gymonsters.',error:null};for(const t of ['logs','checkins','quests','state'])DB[t]=DB[t].filter(x=>x.owner!==me);DB.members=DB.members.filter(x=>x.user_id!==me);DB.links=DB.links.filter(l=>l.a!==me&&l.b!==me);return {data:'ok',error:null}}
+ DB.challenges=DB.challenges||[];
+ if(n==='challenge_send'){const t=args.target;if(!t||t===me)return {data:{err:'Invitation impossible.'},error:null};if(DB.links.some(l=>(l.a===me&&l.b===t)||(l.a===t&&l.b===me)))return {data:{err:'Vous êtes déjà en duel.'},error:null};
+  if(DB.challenges.some(c=>c.status==='pending'&&((c.frm===me&&c.too===t)||(c.frm===t&&c.too===me))))return {data:{err:'Une invitation est déjà en attente entre vous.'},error:null};
+  if(DB.challenges.filter(c=>c.frm===me&&c.status==='pending').length>=3)return {data:{err:'Tu as déjà 3 invitations en attente.'},error:null};DB.challenges.push({frm:me,too:t,status:'pending',at:new Date().toISOString()});return {data:{ok:true},error:null}}
+ if(n==='challenge_answer'){const c=DB.challenges.find(c=>c.frm===args.sender&&c.too===me&&c.status==='pending');if(!c)return {data:{err:'Cette invitation n’est plus valable.'},error:null};c.status=args.accept?'accepted':'declined';if(!args.accept)return {data:{ok:true},error:null};
+  const d=new Date();d.setHours(12);const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day+7);const st=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');DB.links.push({a:me,b:args.sender,starts:st});return {data:{ok:true,starts:st},error:null}}
+ if(n==='challenge_cancel'){DB.challenges.forEach(c=>{if(c.frm===me&&c.too===args.target&&c.status==='pending')c.status='cancelled'});return {data:{ok:true},error:null}}
+ if(n==='challenges_mine'){return {data:DB.challenges.filter(c=>c.status==='pending'&&(c.frm===me||c.too===me)).map(c=>{const o=c.frm===me?c.too:c.frm;return {dir:c.frm===me?'out':'in',uid:o,name:(DB.members.find(x=>x.user_id===o)||{}).name,at:c.at}}),error:null}}
  if(n==='my_invite'){let r=DB.invites.find(x=>x.owner===me);if(!r){r={owner:me,code:(me.replace(/[^a-z]/g,'').toUpperCase()+'XXXXXX').slice(0,6)};DB.invites.push(r)}return {data:r.code,error:null}}
- if(n==='friends'){return {data:DB.links.filter(l=>l.a===me||l.b===me).map(l=>{const o=l.a===me?l.b:l.a,m=DB.members.find(x=>x.user_id===o)||{};return {uid:o,name:m.name,app:m.app}}),error:null}}
+ if(n==='friends'){return {data:DB.links.filter(l=>l.a===me||l.b===me).map(l=>{const o=l.a===me?l.b:l.a,m=DB.members.find(x=>x.user_id===o)||{};return {uid:o,name:m.name,app:m.app,starts:l.starts||null}}),error:null}}
  if(n==='join_invite'){const c=String(args.p||'').toUpperCase().replace(/[^A-Z0-9]/g,''),r=DB.invites.find(x=>x.code===c);if(!r)return {data:{err:'Code inconnu. Vérifie les 6 caractères.'},error:null};if(r.owner===me)return {data:{err:'C’est ton propre code : envoie-le à ton ami.'},error:null};
   if(DB.links.some(l=>(l.a===me&&l.b===r.owner)||(l.b===me&&l.a===r.owner)))return {data:{err:'Vous êtes déjà en duel.'},error:null};DB.links.push({a:me,b:r.owner});return {data:{ok:true,name:(DB.members.find(x=>x.user_id===r.owner)||{}).name},error:null}}
- return n==='league'?{data:DB.members.map(m=>{const s=DB.state.find(x=>x.owner===m.user_id&&x.key==='duel');const d=s?s.data:{};return {app:m.app,name:m.name,lvl:d.lvl||0,crea:d.crea||null,status:d.status||null,wk:d.wk||{}}}),error:null}:{data:null,error:{message:'no'}}},
+ return n==='league'?{data:DB.members.map(m=>{const s=DB.state.find(x=>x.owner===m.user_id&&x.key==='duel');const d=s?s.data:{};return {app:m.app,name:m.name,lvl:d.lvl||0,crea:d.crea||null,status:d.status||null,wk:d.wk||{},uid:m.user_id}}),error:null}:{data:null,error:{message:'no'}}},
  from:t=>new Q(t),channel:n=>({on(a,b,cb){window.__CH.push([n,b,cb]);return this},subscribe(){return this}})})};})();
 </script>
 <script>
@@ -2167,7 +2175,7 @@ function lgHTML(){
  const lastOk=R.length>1&&R.every(r=>typeof r.last==='number'),lastW=lastOk?R.slice().sort((a,b)=>b.last-a.last)[0]:null;
  const img=r=>r.app==='gym'?(typeof gRowImg==='function'?`<img src="${gRowImg(r.crea,r.lvl)}" alt="" style="width:100%;height:100%;object-fit:contain">`:''):oppImg(r.app,r.lvl);
  const title=all||APP==='gym'?'Ligue Gymonsters':'Ligue';
- return `<div class="card lgcard"><h2>${title} · semaine du ${fmtD(ws)}</h2>${R.map((r,i)=>`<div class="lgrow${isMe(r)?' me':''}"><span class="lgm">${md[i]||i+1}</span><span class="lgi">${img(r)}</span><span class="lgn"><b>${esc(r.name||'')}${isMe(r)?' <small>(toi)</small>':''}</b><small>${esc(typeof r.crea==='string'?r.crea:'')}${r.status?' · '+esc(r.status):''}</small></span><b class="lgp">${r.pts}</b></div>`).join('')}
+ return `<div class="card lgcard"><h2>${title} · semaine du ${fmtD(ws)}</h2>${R.map((r,i)=>`<div class="lgrow${isMe(r)?' me':''}"><span class="lgm">${md[i]||i+1}</span><span class="lgi">${img(r)}</span><span class="lgn"><b>${esc(r.name||'')}${isMe(r)?' <small>(toi)</small>':''}</b><small>${esc(typeof r.crea==='string'?r.crea:'')}${r.status?' · '+esc(r.status):''}</small>${typeof dfBtn==='function'?dfBtn(r):''}</span><b class="lgp">${r.pts}</b></div>`).join('')}
  ${lastW&&lastW.last>0?`<p class="xs mut" style="margin:10px 0 0">Semaine dernière : ${esc(lastW.name)} en tête avec ${lastW.last} pts.</p>`:''}
  ${all||APP==='gym'?`<p class="xs mut" style="margin:10px 0 0">Tous les joueurs sont classés ensemble, avec le score sur 1000 : chacun est jugé sur son propre objectif.${R.length<10?' Invite tes potes avec ton code : plus vous êtes, plus la ligue est chaude.':''}</p>`:''}
  <p class="xs mut" style="margin:6px 0 0">${all&&APP!=='gym'?'Ce score sert à la ligue. Votre duel Fré/Oli garde ses points habituels.':'Mêmes points que le duel.'} Les scores des autres se mettent à jour quand ils ouvrent leur appli.</p></div>`}
@@ -2357,6 +2365,7 @@ function frWeek(f,ws){if(APP==='gym'&&window.GSC&&ws>=(window.GSC_FROM||'9'))ret
  return {m:frPts(ms,S.checkins,myQ(),ws,(ol||[]).map(x=>x.date),FTGT(),mc),o:frPts(ol,d.chk,d.quests,ws,ms.map(x=>x.date),d.tgt||4,d.ch)}}
 const frImg=(f,d)=>{const l=Math.max(0,Math.min(f.app==='fre'?5:4,(d&&d.lvl)|0)),a=f.app==='gym'?(d&&d.anim):FANIM[f.app];const za=d&&typeof d.aura==='string'&&/^a_[a-z]+$/.test(d.aura)?d.aura:'',ze=d&&+d.auraEnd||0;return `<img data-sza="${za}" data-sze="${ze}" src="${f.app!=='gym'?f.app+l+'.png':a?'creatures/'+a+l+'.png':'oeuf.png'}" onerror="this.onerror=null;this.src='oeuf.png'" alt="" style="width:100%;height:100%;object-fit:contain">`};
 function frCard(f){const n=f.name||'Ton ami',d=FR.data[f.uid];
+ if(f.starts&&f.starts>today())return `<div class="card d2card"><h2>Duel ami · contre ${esc(n)}</h2><p class="sm" style="margin:0 0 8px">Défi accepté ! Votre duel commence le ${fmtD(f.starts)}. D’ici là, chauffe-toi contre l’Ombre.</p><button class="btn ghost frq" data-act="frquit" data-u="${f.uid}">${FR.quit===f.uid?'Sûr ? Touche encore pour annuler':'Annuler ce duel'}</button></div>`;
  const quit=`<button class="btn ghost frq" data-act="frquit" data-u="${f.uid}">${FR.quit===f.uid?'Sûr ? Touche encore pour quitter':'Quitter ce duel'}</button>`;
  if(!d)return `<div class="card d2card"><h2>Duel ami · ${esc(n)}</h2><p class="sm" style="margin:0 0 8px">Vous êtes liés. Le score s’affiche dès que ${esc(n)} ouvre son appli.</p>${quit}</div>`;
  const ws=wkStart(today()),w=frWeek(f,ws),a=w.m.t,b=w.o.t,T=Math.max(1,a+b),p=Math.round(a/T*100),dd=a-b;
@@ -2892,6 +2901,37 @@ setInterval(()=>{try{invCheck()}catch(e){}},1500);
 (()=>{const st=document.createElement('style');st.textContent=`
 .invf{margin:-4px 0 12px}.invf input{width:100%;letter-spacing:2px;text-transform:uppercase}.invf input::placeholder{letter-spacing:0;text-transform:none}
 .invf small{display:block;margin-top:6px;font-size:12.5px;line-height:1.35;color:var(--mut)}`;document.head.appendChild(st)})();
+
+/* ---------- défis de la ligue (Gymonsters) : inviter un joueur, il accepte ou refuse, le duel démarre le lundi suivant ---------- */
+const DF={list:null,at:0,busy:0,shown:0};
+async function dfLoad(force){if(VIEW||typeof SB==='undefined'||!SB||!ME||DF.busy)return;if(!force&&Date.now()-DF.at<60e3)return;DF.busy=1;DF.at=Date.now();
+ try{const {data,error}=await SB.rpc('challenges_mine');if(!error&&Array.isArray(data)){const was=JSON.stringify(DF.list);DF.list=data;
+  const inc=data.filter(x=>x.dir==='in');if(inc.length&&!DF.shown){DF.shown=1;toast(`${inc[0].name||'Un joueur'} te défie ! Réponds dans l’onglet Duel.`,4500)}
+  if(was!==JSON.stringify(data)&&S.view==='duel')rerender()}}catch(e){}DF.busy=0}
+const dfNextMon=()=>addD(wkStart(today()),7);
+const dfFriend=u=>((window.__FR&&window.__FR.list)||[]).some(f=>f.uid===u);
+function dfBtn(r){if(APP!=='gym'||VIEW||!r||r.app!=='gym'||!r.uid||r.uid===ME)return '';
+ if(dfFriend(r.uid))return '<span class="dfst">En duel</span>';
+ const p=(DF.list||[]).find(x=>x.uid===r.uid);
+ if(p&&p.dir==='out')return `<button class="dfb off" data-act="dfcancel" data-u="${r.uid}">Invité · annuler</button>`;
+ if(p&&p.dir==='in')return '<span class="dfst hot">Te défie</span>';
+ return `<button class="dfb" data-act="dfsend" data-u="${r.uid}" data-n="${esc(r.name||'')}">Défier</button>`}
+function dfInHTML(){return (DF.list||[]).filter(x=>x.dir==='in').map(x=>`<div class="card dfin"><h2>⚔️ ${esc(x.name||'Un joueur')} te défie</h2><p class="sm" style="margin:0 0 10px">Si tu acceptes, votre duel commence le ${fmtD(dfNextMon())}, avec le score sur 1000 : chacun est jugé sur son propre objectif.</p><div style="display:flex;gap:8px"><button class="btn" style="flex:1" data-act="dfyes" data-u="${x.uid}">Accepter</button><button class="btn ghost" style="flex:1" data-act="dfno" data-u="${x.uid}">Refuser</button></div></div>`).join('')}
+if(APP==='gym'){
+ {const _v=vDuel;vDuel=function(){let h=_v.apply(this,arguments);try{dfLoad();const add=dfInHTML();if(add){const m=h.match(/<div class="top">[\s\S]*?<\/div>/);h=m?h.replace(m[0],m[0]+add):add+h}}catch(e){}return h}}
+ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^=df]');if(!b||VIEW)return;const a=b.dataset.act;if(!['dfsend','dfyes','dfno','dfcancel'].includes(a))return;e.preventDefault();e.stopPropagation();
+  const u=b.dataset.u;b.disabled=true;
+  try{if(a==='dfsend'){const {data,error}=await SB.rpc('challenge_send',{target:u});if(error)toast('Pas de réseau ? Réessaie dans un instant.');else if(data&&data.err)toast(data.err,4000);else toast(`Invitation envoyée à ${b.dataset.n||'ce joueur'}. S’il accepte, votre duel commence lundi.`,4500)}
+   else if(a==='dfcancel'){await SB.rpc('challenge_cancel',{target:u});toast('Invitation annulée.')}
+   else{const yes=a==='dfyes';const {data,error}=await SB.rpc('challenge_answer',{sender:u,accept:yes});if(error)toast('Pas de réseau ? Réessaie dans un instant.');else if(data&&data.err)toast(data.err,4000);else toast(yes?`Défi accepté : votre duel commence le ${fmtD(data.starts||dfNextMon())}.`:'Défi refusé.',4500);if(yes&&window.__frLoad)await window.__frLoad(true)}}catch(err){}
+  await dfLoad(true);try{lgLoad(true)}catch(err){}rerender()},true);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dfLoad(true)});
+ setTimeout(()=>{try{dfLoad()}catch(e){}},4000);
+ (()=>{const st=document.createElement('style');st.textContent=`
+.dfb{appearance:none;margin-top:4px;border:1px solid var(--acc);background:color-mix(in srgb,var(--acc) 18%,transparent);color:#fff;font:800 11.5px Inter,sans-serif;padding:4px 10px;border-radius:999px;cursor:pointer}
+.dfb.off{border-color:var(--line);background:none;color:var(--mut)}.dfst{display:inline-block;margin-top:4px;font:800 11px Inter,sans-serif;color:var(--mut)}.dfst.hot{color:#f5c451}
+.dfin{border-color:#f5c451!important;background:linear-gradient(160deg,rgba(245,196,81,.12),var(--card) 60%)!important}`;document.head.appendChild(st)})();
+}
 
 /* ---------- surprises du coffre du jour ----------
    Le coffre reste quotidien (+XP). Parfois une surprise s'y cache : objet à collectionner,
