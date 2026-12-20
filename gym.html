@@ -2113,7 +2113,7 @@ const ACTS=()=>Array.isArray(S.acts)?S.acts:[];
 const actName=x=>x.t==='run'?`Course${x.km?' '+fr(x.km)+' km':''}`:x.t==='muscu'?'Séance libre':(x.sp==='autre'&&x.spx?x.spx:(ASP[x.sp]||ASP.autre)[0]);
 const actIc=x=>x.t==='run'?'🏃':x.t==='muscu'?'🏋️':(ASP[x.sp]||ASP.autre)[1];
 const actCardio=x=>x.t==='run'||(x.t==='sport'&&(x.rpe|0)>=7);
-const actXP=x=>Math.round(40+Math.min(120,Math.max(0,x.min|0))+(x.t==='run'?80:0)+(x.t==='sport'&&(x.rpe|0)>=7?40:0)+(x.t==='muscu'&&(x.rpe|0)>=7?20:0));
+let actXP=x=>Math.round(40+Math.min(120,Math.max(0,x.min|0))+(x.t==='run'?80:0)+(x.t==='sport'&&(x.rpe|0)>=7?40:0)+(x.t==='muscu'&&(x.rpe|0)>=7?20:0));
 const actOrd=(a,b)=>(a.date+String(a.at||0).padStart(15,'0')).localeCompare(b.date+String(b.at||0).padStart(15,'0'));
 /* ids des activités qui rapportent de l'XP : on remplit jusqu'à 7 séances par semaine */
 function actCounted(){const n={};for(const l of doneLogs()){const w=wkStart(l.date);n[w]=(n[w]||0)+1}
@@ -2765,7 +2765,13 @@ troRoom=function(){if(S.view!=='suivi')return;const w=document.querySelector('#a
  if(anchor)anchor.insertAdjacentHTML('afterend',h);else w.insertAdjacentHTML('afterbegin',h)};
 {const _m=rgMenu;rgMenu=function(){_m.apply(this,arguments);try{const d=document.querySelector('#rgm [data-rg=dojo]');if(d&&!document.querySelector('#rgm [data-rg=wall]'))d.insertAdjacentHTML('afterend','<button class="rgmi" data-rg="wall"><span>🏆</span><div>Mur des trophées<small>Régularité, records, duels</small></div></button>')}catch(e){}}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rg=wall]');if(!b)return;e.preventDefault();e.stopPropagation();rgMclose();S.view='suivi';render();setTimeout(()=>{const w=document.getElementById('grwall');if(w)w.scrollIntoView({block:'start'})},150)},true);
-window.__gr={lm:()=>doneLogs().map(l=>[l.id,l.date,grMin(l),l.doneAt,l.t0]),stk:()=>grStreaks(),dw:ws=>duelWeek(ws),chk:()=>CHDEF.map(c=>c.k),dm:()=>duelMine(),cnt:()=>grCnt().length,rgch:()=>RGCH.map(x=>x[0]),xp:()=>xpCalc(),sess:()=>mySess().map(x=>x.date),req:i=>reqs(i),lvl:()=>S.st.lvl,elig:()=>eligible()};
+
+/* ---------- XP équitable (validé le 20 déc.) : une séance complète vaut la même XP, qu'elle dure 30 ou 75 min ; une activité est plafonnée à une séance ---------- */
+const grPlan=l=>{let p=0,d=0;for(const e of Object.values(l.ex||{})){if(!e||e.stop)continue;for(const st of (e.sets||[])){p++;if(num(st.reps)!=='')d++}}return {p,d}};
+const grXPLog=l=>{const {p,d}=grPlan(l);return 40+Math.round(60*(p?Math.min(1,d/p):0))+(cardioDone(l)?80:0)+(l.fb&&(l.fb.note||l.fb.nrj)?10:0)+(l.pr?50:0)};
+{const _xp=xpCalc;xpCalc=function(){const r=_xp();try{const t=today(),cnt=grCounted();for(const l of doneLogs()){if(!grNew(l.date)||!cnt.has(l.id))continue;const dv=grXPLog(l)-xpOfLog(l),d=(l.doneAt||'').slice(0,10)===t?t:l.date;r.all+=dv;if(d===t)r.day+=dv}r.all=Math.max(0,r.all);r.day=Math.max(0,r.day)}catch(e){}return r}}
+{const _a=actXP;actXP=x=>grNew(x.date)?Math.round(40+Math.min(60,Math.max(0,x.min|0))+(actCardio(x)?80:0)):_a(x)}
+window.__gr={xpl:id=>{const l=doneLogs().find(x=>x.id===id);return l?[grXPLog(l),xpOfLog(l)]:null},lm:()=>doneLogs().map(l=>[l.id,l.date,grMin(l),l.doneAt,l.t0]),stk:()=>grStreaks(),dw:ws=>duelWeek(ws),chk:()=>CHDEF.map(c=>c.k),dm:()=>duelMine(),cnt:()=>grCnt().length,rgch:()=>RGCH.map(x=>x[0]),xp:()=>xpCalc(),sess:()=>mySess().map(x=>x.date),req:i=>reqs(i),lvl:()=>S.st.lvl,elig:()=>eligible()};
 
 /* ---------- surprises du coffre du jour ----------
    Le coffre reste quotidien (+XP). Parfois une surprise s'y cache : objet à collectionner,

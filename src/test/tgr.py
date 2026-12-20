@@ -8,7 +8,7 @@ async def run(b,logs,day='2026-12-22T20:00:00',quests=None):
     d0=copy.deepcopy(db);db['logs']=[x for x in db['logs'] if x.get('owner')!='u-ray']+logs
     if quests: db['quests']=[x for x in db['quests'] if x.get('owner')!='u-ray']+quests
     p,e=await page(b,day,dict(CFG,start='2026-12-14'));db=d0
-    r=await p.evaluate("JSON.stringify({lm:__gr.lm(),xp:__gr.xp(),sess:__gr.sess(),cnt:__gr.cnt(),req:__gr.req(1),ch:__gr.rgch(),elig:__gr.elig()})")
+    r=await p.evaluate("JSON.stringify({xpl:[__gr.xpl('b1'),__gr.xpl('b4')],xp:__gr.xp(),sess:__gr.sess(),cnt:__gr.cnt(),req:__gr.req(1),ch:__gr.rgch(),elig:__gr.elig()})")
     return r,e
 async def main():
   async with async_playwright() as pw:
