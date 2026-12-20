@@ -2497,6 +2497,8 @@ async function afterLogin(sess){ME=sess.user.id;
  if(!m.some(x=>x.user_id===ME)){await SB.from('members').insert({user_id:ME,name:APP_WHO,app:APP});({data:m}=await SB.from('members').select('*'));m=m||[]}
  if(!m.some(x=>x.user_id===ME)){await SB.auth.signOut();loginView('Ce compte n’est pas relié à la ligue. Chacun crée son compte sur SA propre app.');return}
  const tg=m.find(x=>x.app===APP&&(APP!=='gym'||x.user_id===ME)),mine=m.find(x=>x.user_id===ME);
+ /* fusion : Gymonsters est la porte d'entrée unique ; un compte fondateur y est renvoyé vers son appli (même dossier, session gardée) */
+ if(APP==='gym'&&(mine.app==='fre'||mine.app==='oli')){const dir=location.pathname.replace(/[^/]*$/,'');location.replace(dir+(mine.app==='fre'?'':'oli.html')+location.hash);return}
  if(!tg&&mine.app!==APP){/* connecté avec le compte de l'autre : on ne mélange jamais les données */
   try{await SB.auth.signOut({scope:'local'})}catch(e){}ME=null;
   loginView('Ce navigateur était connecté avec le compte '+(DEOF[mine.app]||'d’un autre joueur')+'. Crée ou connecte ici le compte '+APP_FOR+'.');return}

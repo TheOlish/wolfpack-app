@@ -47,3 +47,19 @@ Table à supprimer après la version test (promesse faite aux testeurs).
 ## Mesure d'usage
 Table `events` (`sql/40_events.sql`), en production et dans la copie de test. Écrite par `src/metrics.js` (Gymonsters seulement) : `open` (une fois par jour), `quiz_done`, `session_start`, `session_done`, `chest_open`.
 Lecture : `select name, count(*), count(distinct owner) from public.events group by 1 order by 2 desc;`
+
+## Sauvegarde et restauration (répétées le 20/12/2026)
+- Copie de toutes les données de production (members, logs, checkins, quests, state sauf `push`, invites, links) prise en lecture seule depuis l'éditeur SQL, puis restaurée dans le projet de test, schéma `snap` (règles d'accès activées, invisible depuis les applis).
+- Vérification : nombre de lignes et empreinte md5 de chaque table identiques entre la production et la copie restaurée.
+- Requête d'empreinte (à lancer des deux côtés, en changeant `public.` en `snap.`) :
+```sql
+with r as (select 'members' t,to_jsonb(x) j from public.members x union all select 'logs',to_jsonb(x) from public.logs x
+ union all select 'checkins',to_jsonb(x) from public.checkins x union all select 'quests',to_jsonb(x) from public.quests x
+ union all select 'state',to_jsonb(x) from public.state x where x.key<>'push' union all select 'invites',to_jsonb(x) from public.invites x
+ union all select 'links',to_jsonb(x) from public.links x)
+select t,count(*),md5(string_agg(j::text,'|' order by j::text)) from r group by t order by t;
+```
+- Les abonnements aux notifications (`state` clé `push`) ne sont pas copiés : ils se recréent à la prochaine ouverture de l'appli.
+
+## Fusion, étape 1 : une seule porte d'entrée
+Gymonsters (`gym.html`) est la porte d'entrée unique. Un compte fondateur (Fré ou Oli) qui s'y connecte est renvoyé vers son appli dans le même dossier (`./` ou `oli.html`, ou leurs copies sous `/test/`), sans perdre sa session. Aucune donnée n'est modifiée en base. Retour arrière : annuler le commit.
