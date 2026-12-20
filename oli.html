@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <link rel="manifest" href="manifest-oli.json">
-<link rel="apple-touch-icon" href="oli-180.png">
-<link rel="icon" href="oli-192.png">
+<link rel="apple-touch-icon" href="gym-180.png">
+<link rel="icon" href="gym-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Wolfpack">
+<meta name="apple-mobile-web-app-title" content="Gymonsters">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0b">
-<title>Oli · Wolfpack</title>
+<title>Oli · Gymonsters</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Dela+Gothic+One&family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -122,7 +122,19 @@ label{font:700 14px Inter;color:var(--mut);display:block}label input,label selec
 @media (prefers-reduced-motion:no-preference){.sprbox canvas{animation:bob 2.6s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-5px)}}}
 </style>
 </head>
-<body>
+<body><style>#ld{position:fixed;inset:0;z-index:100001;background:#0b0a10 url(ld-day.webp) center bottom/cover no-repeat;transition:opacity .45s}#ld.out{opacity:0;pointer-events:none}#ld.evil{background-image:url(ld-evil.webp);background-color:#1a0710}
+.ldin{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 17vh);text-align:center;padding:0 24px}
+#ldt{display:block;width:min(88vw,400px);height:auto;margin:0 auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+#ldtx{margin:14px auto 0;max-width:320px;min-height:2.8em;font:600 16px/1.4 Inter,system-ui,sans-serif;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.7);transition:opacity .25s}#ldtx.fd{opacity:0}</style>
+<div id="ld" role="status" aria-label="Chargement"><div class="ldin"><img id="ldt" src="logo-day.webp" alt="Gymonsters"><p id="ldtx"></p></div></div>
+<script>(function(){var d=document.getElementById('ld'),tx=document.getElementById('ldtx'),tm;try{var n=localStorage.getItem('ld_oli_fname')||'',l=localStorage.getItem('ld_oli_last'),K=["paresseux", "gorille", "panthere", "lapin", "taureau", "requin", "loup", "aigle", "serpent", "kangourou", "chimpanze", "araignee"];
+var evil=!!l&&(Date.now()-new Date(l+'T12:00:00').getTime())>7*864e5;if(evil){d.className='evil';document.getElementById('ldt').src='logo-evil.webp'}
+var P=evil?['Les haltères prennent la poussière…',(n||'Ta créature')+' a oublié ton prénom…','Le banc t’attendait. Longtemps.','Ton rival a fait 3 séances, lui…','Nezumi a fermé le dojo à clé…','Les lanternes se sont éteintes une à une…']
+:['Échauffement des articulations…','Calcul de ta charge idéale…','Les haltères se remettent en place…',(n||'Ta créature')+' fait ses étirements…','Nezumi range les tatamis…','Ajout de disques sur la barre…','Remplissage de la gourde…','Le coffre secret se prépare…','Recherche du banc libre…',(n||'Ta créature')+' compte tes séances…','Polissage des trophées…','Laçage des baskets…','Le dojo allume ses lanternes…','Une évolution se prépare quelque part…','Ton rival termine sa série…','Pesée des protéines…','Réveil des muscles endormis…','Les créatures sauvages s’échauffent…','Chargement de la motivation…','Dernière gorgée d’eau avant l’effort…'];
+var i=Math.floor(Math.random()*P.length);tx.textContent=P[i];
+tm=setInterval(function(){tx.classList.add('fd');setTimeout(function(){i=(i+1+Math.floor(Math.random()*(P.length-1)))%P.length;tx.textContent=P[i];tx.classList.remove('fd')},250)},1400)}catch(e){}
+window.ldHide=function(){if(!d||d.classList.contains('out'))return;clearInterval(tm);d.classList.add('out');setTimeout(function(){d.remove()},500)};setTimeout(window.ldHide,4000)})();</script>
+
 <div id="app"><div class="wrap"><p class="mut" style="padding-top:30px">Chargement…</p></div></div>
 <div id="timer"><div class="in"><div><span class="xs" id="tlab">Repos</span><div class="num" id="tnum">0:00</div><div class="tbar"><i id="tfill"></i></div></div><button data-act="t30">+30 s</button><button data-act="tskip">Passer</button></div></div>
 <div id="evo" role="dialog" aria-modal="true" aria-label="Évolution"></div>
@@ -448,7 +460,7 @@ function vHome(){
  if(S.cfg.note)h+=loveCard(S.cfg.note);
  h+=`<div class="tabs" role="tablist"><button class="${S.tab==='quetes'?'on':''}" data-act="tab" data-v="quetes">Quêtes<small>${nq}/4</small></button><button class="${S.tab==='seances'?'on':''}" data-act="tab" data-v="seances">Séances<small>${done}/3</small></button><button class="${S.tab==='evo'?'on':''}" data-act="tab" data-v="evo">Évolution</button></div>`;
  if(S.tab==='quetes')h+=vQuests(c,q,qd);else if(S.tab==='seances')h+=vDays(c,wk);else h+=evoCard();
- return h+`<p class="ver">Wolfpack · version ${VERSION}</p></div>`;
+ return h+`<p class="ver">Gymonsters · version ${VERSION}</p></div>`;
 }
 function vQuests(c,q,qd){
  const tgt=STEPS[c.b-1],eau=S.cfg.eau||3,cig=CIG[c.b-1];
@@ -522,7 +534,7 @@ function vSess(){
  <p class="q">Une douleur ou une gêne ?</p><input data-f="pain" value="${esc(cur.fb.pain)}" placeholder="Rien, ou : genou droit sur le squat…">
  <p class="q">Tout ce que tu veux noter</p><textarea data-f="note" placeholder="Ce qui a bien marché, ce qui a coincé, trop facile, trop dur…">${esc(cur.fb.note)}</textarea></div>
  <button class="btn full" data-act="finish">Terminer la séance</button>
- <button class="btn ghost full" style="margin-top:10px" data-act="quit">${S.confirmQuit?'Sûr ? Appuie encore pour supprimer':'Abandonner la séance'}</button><p class="ver">Wolfpack · version ${VERSION}</p></div>`;
+ <button class="btn ghost full" style="margin-top:10px" data-act="quit">${S.confirmQuit?'Sûr ? Appuie encore pour supprimer':'Abandonner la séance'}</button><p class="ver">Gymonsters · version ${VERSION}</p></div>`;
  return h;
 }
 function spark(vals){if(vals.length<2)return '';const mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1;
@@ -550,7 +562,7 @@ function vSuivi(){
  <div class="card"><h2>Tes charges</h2>${prog.length?prog.map(p=>`<p style="margin:10px 0 0"><b>${p.n}</b> <span class="mut">${p.v.length>1?fr(p.v[0])+' kg → ':''}${fr(p.v[p.v.length-1])} kg</span></p>${spark(p.v)}`).join(''):'<p class="sm mut">Tes progrès apparaîtront ici.</p>'}</div>
  <div class="card"><h2>Ta nutrition</h2><div class="grid2">${[[S.cfg.kcal,'kcal par jour'],[S.cfg.p+' g','protéines'],[S.cfg.c+' g','glucides'],[S.cfg.f+' g','lipides']].map(([v,l])=>`<div><span class="num" style="font-size:28px;color:var(--acc2)">${v}</span><span class="xs mut" style="display:block">${l}</span></div>`).join('')}</div></div>
  <div class="card"><h2>Sauvegarde du mois</h2><p class="sm mut" style="margin:-6px 0 12px">Une fois par mois, copie ce code et garde-le. Il sert de sauvegarde si tu changes de téléphone.</p>
- <button class="btn full" data-act="backup">Copier mon code de sauvegarde</button>${S.showCopy?`<textarea readonly style="margin-top:10px" onclick="this.select()">${esc(S.showCopy)}</textarea>`:''}</div><p class="ver">Wolfpack · version ${VERSION}</p></div>`;
+ <button class="btn full" data-act="backup">Copier mon code de sauvegarde</button>${S.showCopy?`<textarea readonly style="margin-top:10px" onclick="this.select()">${esc(S.showCopy)}</textarea>`:''}</div><p class="ver">Gymonsters · version ${VERSION}</p></div>`;
 }
 function orderedKeys(l){const day=P[l.day];const ord=day?day.ex.map(sl=>keyIn(l,sl)).filter(Boolean):[];return ord.concat(Object.keys(l.ex||{}).filter(k=>!ord.includes(k)))}
 function cardioTxt(l){const cs=(l.cardio||[]).filter(c=>String(c.q||'').trim());if(cs.length)return cs.map(c=>`${c.m} ${c.q} ${unitOf(c.m)}${c.lv?` (${lvlOf(c.m)} ${c.lv})`:''}${c.sp?` à ${c.sp} km/h`:''}`).join(' + ');return l.fin&&l.fin.v?l.fin.v:''}
@@ -584,7 +596,7 @@ function vCoach(){
  <label>Kcal<input inputmode="numeric" id="g_kcal" value="${g.kcal}"></label><label>Protéines (g)<input inputmode="numeric" id="g_p" value="${g.p}"></label><label>Glucides (g)<input inputmode="numeric" id="g_c" value="${g.c}"></label><label>Lipides (g)<input inputmode="numeric" id="g_f" value="${g.f}"></label><label>Eau (L)<input inputmode="decimal" id="g_eau" value="${fr(g.eau||3)}"></label></div>
  <label style="margin-top:10px">Mantra sur l’accueil<textarea id="g_note">${esc(g.note)}</textarea></label><button class="btn full" style="margin-top:12px" data-act="savecfg">Enregistrer</button></details>
  <details class="card"><summary style="margin:0"><b>Importer un code de sauvegarde</b></summary><textarea id="g_imp" placeholder="WLF1:…" style="margin-top:10px"></textarea><button class="btn full" style="margin-top:10px" data-act="import">Importer</button></details>
- ${S.showCopy?`<textarea readonly style="margin-top:10px" onclick="this.select()">${esc(S.showCopy)}</textarea>`:''}<p class="ver">Wolfpack · version ${VERSION}</p></div>`;
+ ${S.showCopy?`<textarea readonly style="margin-top:10px" onclick="this.select()">${esc(S.showCopy)}</textarea>`:''}<p class="ver">Gymonsters · version ${VERSION}</p></div>`;
 }
 function navH(){const t=[['home','Accueil']];if(S.cur)t.push(['sess','Séance']);t.push(['duel','Duel']);t.push(['suivi','Ma semaine']);if(S.owner||S.unlock)t.push(['coach','Coach']);
  return t.map(([v,l])=>`<button class="${S.view===v?'on':''}" data-act="nav" data-v="${v}">${l}</button>`).join('')}
@@ -746,7 +758,7 @@ function vPrev(){
  h+=`<button class="btn full" data-act="go" style="min-height:58px;font-size:20px;margin-top:6px">START</button><button class="btn ghost full" style="margin-top:10px" data-act="back">Retour</button></div>`;
  return h;
 }
-const APP='oli',APP_WHO='Oli',APP_FOR='d’Oli',APP_TITLE='Oli · Wolfpack',APP_OWNER=true;
+const APP='oli',APP_WHO='Oli',APP_FOR='d’Oli',APP_TITLE='Oli · Gymonsters',APP_OWNER=true;
 /* ---------- duel avec Fré ---------- */
 let OPP_REV='';
 const OPP={name:'Fré',crea:'Taurette',status:'Avion de chasse',logs:[],chk:[],quests:{}};
@@ -1586,13 +1598,13 @@ if(OB_GUIDE){const go=()=>{if(document.body)obGuide();else setTimeout(go,50)};go
  let seen=0;try{seen=localStorage.getItem(ACCK)}catch(e){}
  if((seen||new URLSearchParams(location.search).get('nezumi')||window.OB_HOLD)&&!force)return;
  const st=document.createElement('style');st.textContent="#acc #sc{position:fixed;inset:0;width:100%;height:100%;display:block}\n#acc #ui{position:fixed;inset:0;display:flex;flex-direction:column;pointer-events:none;padding:calc(env(safe-area-inset-top,0px) + 22px) 18px calc(env(safe-area-inset-bottom,0px) + 34px)}\n#acc .brand{text-align:center;opacity:0;animation:accup .9s .2s ease-out forwards}\n#acc .brand small{display:block;font:800 11px/1 Inter;letter-spacing:.32em;color:rgba(246,239,226,.72);text-transform:uppercase}\n#acc .brand h1{text-transform:none;font:400 clamp(30px,9vw,44px)/1.05 'Dela Gothic One',sans-serif;margin-top:8px;letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.35),0 8px 28px rgba(0,0,0,.45)}\n#acc .brand h1 b{font-weight:400;color:var(--acc)}\n#acc .sp{flex:1}\n#acc .dlg{pointer-events:auto;position:relative;width:min(100%,440px);margin:0 auto;background:linear-gradient(180deg,rgba(34,26,18,.94),rgba(20,15,10,.96));border:2px solid var(--gold);border-radius:16px;padding:20px 18px 16px;box-shadow:0 14px 40px rgba(0,0,0,.55);opacity:0;animation:accup .8s 1s ease-out forwards}\n#acc .dlg .nm{position:absolute;top:-12px;left:18px;background:var(--gold);color:#1a1208;font:900 10px/1 Inter;letter-spacing:.14em;padding:5px 8px;border-radius:6px}\n#acc .dlg p{font:500 16px/1.45 Inter;color:#f6efe2}\n#acc .dlg p b{color:var(--gold2);font-weight:700}\n#acc .goals{display:flex;gap:8px;margin:14px 0 14px}\n#acc .goals div{flex:1;background:rgba(255,255,255,.05);border:1px solid rgba(201,162,74,.35);border-radius:10px;padding:8px 6px;text-align:center;font:700 11px/1.25 Inter;color:#e9dcc3;opacity:0;transform:translateY(6px);transition:.5s}\n#acc .goals div i{display:block;font-style:normal;font-size:18px;margin-bottom:3px}\n#acc .goals.on div{opacity:1;transform:none}\n#acc .goals.on div:nth-child(2){transition-delay:.12s}\n#acc .goals.on div:nth-child(3){transition-delay:.24s}\n#acc .enter{display:block;width:100%;border:0;border-radius:12px;background:var(--gold2);color:#1a1208;font:900 17px/1 Inter;letter-spacing:.14em;padding:16px;cursor:pointer;box-shadow:0 4px 0 #9b7424,0 10px 24px rgba(245,196,81,.25);transition:transform .12s,box-shadow .12s;opacity:.35}\n#acc .enter.on{opacity:1;animation:accpulse 2.4s 1s ease-in-out infinite}\n#acc .enter:active{transform:translateY(3px);box-shadow:0 1px 0 #9b7424}\n#acc .skip{display:block;margin:10px auto 0;background:none;border:0;color:#b9a888;font:600 12px Inter;cursor:pointer}\n@keyframes accup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}\n@keyframes accpulse{0%,100%{box-shadow:0 4px 0 #9b7424,0 10px 24px rgba(245,196,81,.22)}50%{box-shadow:0 4px 0 #9b7424,0 10px 34px rgba(245,196,81,.5)}}\n#acc{position:fixed;inset:0;z-index:99990;background:#0d0b14;color:#f6efe2;font-family:Inter,system-ui,sans-serif;transition:opacity .6s;--acc:#2f7bff;--gold:#c9a24a;--gold2:#f5c451}#acc.off{opacity:0;pointer-events:none}#acc *{box-sizing:border-box;margin:0;padding:0}";document.head.appendChild(st);
- const ROOT=document.createElement('div');ROOT.id='acc';ROOT.setAttribute('role','dialog');ROOT.setAttribute('aria-label','Accueil');ROOT.innerHTML='<canvas id="sc"></canvas>\n<div id="ui">\n  <div class="brand"><small id="sub">Oli · Wolfpack</small><h1 id="ttl">Le dojo<br>t\'attend</h1></div>\n  <div class="sp"></div>\n  <div class="dlg">\n    <span class="nm">MAÎTRE NEZUMI</span>\n    <p id="txt"></p>\n    <div class="goals" id="goals"><div><i>🏋️</i>Séances</div><div><i>🎯</i>Quêtes du jour</div><div><i>⚔️</i>Duel de la semaine</div></div>\n    <button class="enter" id="enter">ENTRER</button>\n  </div>\n</div>\n';
+ const ROOT=document.createElement('div');ROOT.id='acc';ROOT.setAttribute('role','dialog');ROOT.setAttribute('aria-label','Accueil');ROOT.innerHTML='<canvas id="sc"></canvas>\n<div id="ui">\n  <div class="brand"><small id="sub">Gymonsters</small><h1 id="ttl">Le dojo<br>t\'attend</h1></div>\n  <div class="sp"></div>\n  <div class="dlg">\n    <span class="nm">MAÎTRE NEZUMI</span>\n    <p id="txt"></p>\n    <div class="goals" id="goals"><div><i>🏋️</i>Séances</div><div><i>🎯</i>Quêtes du jour</div><div><i>⚔️</i>Duel de la semaine</div></div>\n    <button class="enter" id="enter">ENTRER</button>\n  </div>\n</div>\n';
  (document.body||document.documentElement).appendChild(ROOT);let STOP=0;
 
 
 const CFG=({
- oli:{acc:'#2f7bff',sub:'Oli · Wolfpack',name:'Oli',opp:'Fré',to:'./oli.html',petal:'#e9eef8'},
- fre:{acc:'#ff3d9a',sub:'Fré · Glute Club',name:'Fré',opp:'Oli',to:'./',petal:'#ffc3dc'},
+ oli:{acc:'#2f7bff',sub:'Oli · Gymonsters',name:'Oli',opp:'Fré',to:'./oli.html',petal:'#e9eef8'},
+ fre:{acc:'#ff3d9a',sub:'Fré · Gymonsters',name:'Fré',opp:'Oli',to:'./',petal:'#ffc3dc'},
  dar:{acc:'#22a866',sub:'Darli · Gymonsters',name:'Darli',opp:'Oli',to:'./darli.html',petal:'#d6f2c2'},
  gym:{acc:'#a68bff',sub:'Gymonsters',name:'',opp:'',to:'./gym.html',petal:'#ffd6e6'}})[APP]||{};
 ROOT.style.setProperty('--acc',CFG.acc);
@@ -2546,6 +2558,12 @@ const oppImg=(app,lvl)=>`<img src="${app}${Math.max(0,Math.min(app==='fre'?5:4,l
  await afterLogin(s);
 })();
 window.__app={get S(){return S},get VIEW(){return VIEW}};
+/* écran de chargement Gymonsters (fondateurs) */
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(S.mode&&S.mode!=='pending'&&S.mode!=='loading'&&window.ldHide)ldHide();
+ localStorage.setItem('ld_oli_fname',CREA[Math.max(0,Math.min(CREA.length-1,(S.st&&S.st.lvl)|0))]||'');
+ const ds=(S.logs||[]).filter(l=>l.status==='done').map(l=>l.date).sort();if(ds.length)localStorage.setItem('ld_oli_last',ds[ds.length-1])}catch(e){}return x}}
+{const _l=loginView;loginView=function(){try{window.ldHide&&ldHide()}catch(e){}return _l.apply(this,arguments)}}
+
 
 }
 </script>
