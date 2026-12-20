@@ -1,7 +1,7 @@
 import asyncio,json,sys
 src=open('tdar.py').read();exec(src[:src.index('async def main():\n  async with')])
 db['members'].append({'user_id':'u-ray','name':'Rayan','app':'gym'})
-CFG={'name':'Rayan','prog':'masse','lvl':2,'lieu':'S','days':4,'dur':60,'pains':[],'cardio':'Vélo','quests':['sommeil','eau'],'suivi':'complet','crea':'gorille','start':'2026-12-12','at':1}
+CFG={'name':'Rayan','prog':'masse','lvl':2,'lieu':'S','days':5,'dur':75,'pains':[],'cardio':'Vélo','quests':['sommeil','ecran'],'suivi':'complet','crea':'gorille','start':'2026-12-12','at':1}
 DAY=sys.argv[1] if len(sys.argv)>1 else '2026-12-15T18:30:00'
 VIS="""[...document.querySelectorAll('body *')].filter(e=>{const s=getComputedStyle(e);return (s.position==='fixed')&&s.display!=='none'&&s.visibility!=='hidden'&&+s.opacity>0.05&&e.offsetWidth>150&&e.offsetHeight>150}).map(e=>(e.id||e.className||e.tagName)+':'+(e.innerText||'').slice(0,90).replace(/\\n/g,' / ')).join('\\n')"""
 async def main():
