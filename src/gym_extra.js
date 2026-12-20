@@ -29,7 +29,7 @@ const ombreImg=lvl=>`<img src="${SPR_IMG[Math.max(0,Math.min(4,lvl|0))]}" alt="L
 /* quêtes : eau + pas, plus les 2 habitudes choisies */
 const GQ={sommeil:{t:'7 h de sommeil'},cig:{t:'Moins de cigarettes qu’hier',m:'même une de moins, c’est gagné',b:1},vert:{t:'Des légumes à 2 repas',m:'midi et soir',b:1},lecture:{t:'10 minutes de lecture',m:'un livre, pas un écran',b:1},
  sucre:{t:'Zéro sucre ajouté',m:'ni sodas, ni bonbons, ni gâteaux',b:1,ic:'🍬'},alcool:{t:'Zéro alcool aujourd’hui',m:'eau, thé, café, sans alcool',b:1,ic:'🍷'},ecran:{t:'Pas d’écran au lit',m:'téléphone posé 30 min avant de dormir',b:1,ic:'📵'},medit:{t:'5 minutes de méditation',m:'assis, respire, c’est tout',b:1,ic:'🧘'}};
-const GQK=()=>(GCFG.quests||[]).filter(k=>GQ[k]).slice(0,2);
+let GQMAX=()=>2;const GQK=()=>(GCFG.quests||[]).filter(k=>GQ[k]).slice(0,GQMAX());
 if((GCFG.lvl|0)<=1)STEPS.splice(0,3,6000,7000,8000);
 function qDone(q,c){q=q||{};const o={pas:num(q.pas)>=STEPS[c.b-1],eau:num(q.eau)>=(S.cfg.eau||2.5)};for(const k of GQK())o[k]=k==='sommeil'?num(q.sommeil)>=7:!!q[k];return o}
 const gqArt=k=>QIMG[k]?qArt(k):`<div class="bgart" style="background:radial-gradient(circle at 80% 40%,#3a2c66,#15121f 70%)"><span style="position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:64px;opacity:.9">${GQ[k].ic||'⭐'}</span></div>`;

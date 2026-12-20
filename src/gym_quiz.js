@@ -10,7 +10,7 @@ const GQZ=[
  {k:'dur',q:'Combien de temps par séance ?',o:[['30 min',30],['45 min',45],['1 h',60],['Plus d’1 h',75]]},
  {k:'pains',q:'Une douleur à ménager ?',multi:1,o:[['Aucune',''],['Genou','genou'],['Dos','dos'],['Épaule','epaule']]},
  {k:'cardio',q:'Ton cardio préféré ?',o:[['Tapis','Tapis'],['Vélo','Vélo'],['Rameur','Rameur'],['Elliptique','Elliptique'],['Marche rapide','Marche rapide'],['Course dehors','Course dehors'],['Corde à sauter','Corde à sauter']]},
- {k:'quests',q:'Choisis 2 habitudes à travailler',multi:2,o:[['Mieux dormir','sommeil'],['Moins fumer','cig'],['Plus de légumes','vert'],['Moins de sucre','sucre'],['Moins d’alcool','alcool'],['Moins d’écrans le soir','ecran'],['Lire','lecture'],['Méditer','medit']]},
+ {k:'quests',q:'Choisis 3 habitudes à travailler',multi:3,o:[['Mieux dormir','sommeil'],['Moins fumer','cig'],['Plus de légumes','vert'],['Moins de sucre','sucre'],['Moins d’alcool','alcool'],['Moins d’écrans le soir','ecran'],['Lire','lecture'],['Méditer','medit']]},
  {k:'suivi',q:'Ton suivi idéal ?',o:[['Complet : charges, séries, progression','complet'],['Simple : l’essentiel, sans prise de tête','simple']]},
  {k:'style',q:'Ton style ?',o:[['Calme et régulier','calme'],['Explosif','explo'],['Compétiteur','compet'],['À mon rythme','rythme'],['Je repousse souvent à demain','repousse']]}];
 const GANI={paresseux:{n:'Le Paresseux',t:'Lent mais inarrêtable.'},gorille:{n:'Le Gorille',t:'La masse et la puissance.'},loup:{n:'Le Loup',t:'La force brute.'},lapin:{n:'Le Lapin',t:'Remise en forme et régularité.'},panthere:{n:'La Panthère',t:'Explosive et agile.'},aigle:{n:'L’Aigle',t:'L’endurance, voir loin.'},requin:{n:'Le Requin',t:'Infatigable, toujours en mouvement.'},taureau:{n:'Le Taureau',t:'Des jambes et des fessiers en acier.'},serpent:{n:'Le Serpent',t:'Souple, fluide, insaisissable.'},kangourou:{n:'Le Kangourou',t:'Les poings, les appuis et le souffle.'},chimpanze:{n:'Le Chimpanzé',t:'Maître de la barre et du poids du corps.'},araignee:{n:'L’Araignée',t:'Agile, touche-à-tout, elle grimpe partout.'}};
@@ -54,7 +54,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!
   if(Q.multi){let cur=GZ.a[Q.k]||[];if(v===''){cur=[]}else{cur=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v];if(Q.multi>1&&cur.length>Q.multi)cur=cur.slice(-Q.multi)}GZ.a[Q.k]=cur;return gzStep()}
   GZ.a[Q.k]=v;GZ.i++;return gzStep()}
  if(act==='next'){if(Q&&Q.type==='text'){const v=(document.getElementById('gzname').value||'').trim();if(!v){toast('Écris ton prénom ou ton pseudo.');return}GZ.a.name=v}
-  if(Q&&Q.k==='quests'&&(GZ.a.quests||[]).length<2){toast('Choisis 2 habitudes.');return}
+  if(Q&&Q.k==='quests'&&(GZ.a.quests||[]).length<3){toast('Choisis 3 habitudes.');return}
   if(Q&&Q.k==='goals'&&!(GZ.a.goals||[]).length){toast('Choisis au moins un objectif.');return}
   if(Q&&Q.k==='pains')GZ.a.pains=GZ.a.pains||[];GZ.i++;return gzStep()}
  if(act==='have'){try{sessionStorage.setItem('gz_have','1')}catch(e){}const q=document.getElementById('qz');q&&q.remove();if(!ME&&typeof loginView==='function')loginView();return}
