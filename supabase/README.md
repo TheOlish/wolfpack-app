@@ -64,5 +64,8 @@ select t,count(*),md5(string_agg(j::text,'|' order by j::text)) from r group by 
 ## Fusion, étape 1 : une seule porte d'entrée
 Gymonsters (`gym.html`) est la porte d'entrée unique. Un compte fondateur (Fré ou Oli) qui s'y connecte est renvoyé vers son appli dans le même dossier (`./` ou `oli.html`, ou leurs copies sous `/test/`), sans perdre sa session. Aucune donnée n'est modifiée en base. Retour arrière : annuler le commit.
 
-## À redéployer depuis le tableau de bord (préparé le 20/12/2026)
-`functions/remind-push/index.ts` : plus aucun rappel pendant une pause (`pz` publié dans l'état `duel`), quêtes restantes calculées sur le nombre de quêtes du joueur (`qn`), rappel du bilan le dimanche 19-21 h (Gymonsters), un seul message bienveillant après 7 jours sans séance (Gymonsters). À déployer d'abord sur la copie de test.
+## Rappels serveur (déployés le 21/12/2026 depuis le tableau de bord)
+`functions/remind-push/index.ts` : plus aucun rappel pendant une pause (`pz` publié dans l'état `duel`), quêtes restantes calculées sur le nombre de quêtes du joueur (`qn`), rappel du bilan le dimanche 19-21 h (Gymonsters), un seul message bienveillant après 7 jours sans séance (Gymonsters). Déployés directement en production : le projet de test n'a pas de fonctions ni de clés de notification. Retour arrière : recoller la version du commit e1becbf et redéployer.
+
+## Défis de la ligue (21/12/2026)
+`sql/50_challenges.sql`, passé sur le projet de test puis en production. Table `challenges` (invitations), colonne `links.starts` (duel qui démarre le lundi suivant), `league()` renvoie aussi `uid`, `friends()` renvoie `starts`, fonctions `challenge_send`, `challenge_answer`, `challenge_cancel`, `challenges_mine`. Règles : joueurs Gymonsters uniquement, 3 invitations en attente au maximum, 7 jours pour répondre, 3 duels entre amis au maximum.
