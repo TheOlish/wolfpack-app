@@ -1042,6 +1042,22 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act=
 {const _d=dpSugg;dpSugg=function(sl,key,pr,excl){const r=_d.apply(this,arguments);try{
  if(r&&r.up&&num(r.kg)===r.up&&(GPROG[GCFG.prog]||{}).bw)r.tag=`Ajoute ${fr(r.up)} kg de lest (ceinture, gilet ou sac à dos) : tu as tout réussi la dernière fois`;
  else if(r&&/^\+0 kg/.test(r.tag||'')){r.tag='Tout réussi la dernière fois : vise 2 reps de plus, ou passe à la version plus dure dans le menu';r.kg=0;delete r.up;r.rep=1}}catch(e){}return r}}
+/* saisie en un toucher (suivi simple) : un bouton « Fait » par série, objectif déjà affiché ; « Saisir le détail » rouvre kg / reps / marge */
+const G1=()=>GCFG.suivi==='simple'&&S.cur&&!S.cur.det;
+(()=>{const st=document.createElement('style');st.textContent=`.wrap.g1 .sets .row{grid-template-columns:22px minmax(0,1fr) auto}.wrap.g1 .sets .row input,.wrap.g1 .sets .row select,.wrap.g1 .sets .row.head span:nth-child(n+3){display:none}
+.b1{min-width:86px;min-height:44px;border-radius:12px;border:1px solid var(--line,#333);background:transparent;color:inherit;font:700 15px/1 inherit;padding:0 12px;cursor:pointer}.b1.on{background:var(--acc,#2f7bff);border-color:var(--acc,#2f7bff);color:#fff}.wrap:not(.g1) .b1{display:none}
+.g1lnk{background:none;border:0;color:inherit;opacity:.7;text-decoration:underline;font:inherit;font-size:13px;padding:6px 0;cursor:pointer}`;document.head.appendChild(st)})();
+{const _v=vSess;vSess=function(){let h=_v.apply(this,arguments);try{if(GCFG.suivi!=='simple'||!S.cur)return h;const cur=S.cur;
+ if(cur.det){return h.replace('<p class="sm mut" style="margin:0 0 10px">',`<p class="sm mut" style="margin:0 0 10px"><button class="g1lnk" data-act="g1det">Revenir au mode « Fait » en un toucher</button><br>`)}
+ h=h.replace('<div class="wrap">','<div class="wrap g1">').replace(/<p class="sm mut" style="margin:0 0 10px">À gauche[^<]*<\/p>/,`<p class="sm mut" style="margin:0 0 10px">Fais la série prévue, puis appuie sur <b>Fait</b>. C’est tout. <button class="g1lnk" data-act="g1det">Saisir le détail (kg, reps)</button></p>`);
+ h=h.replace(/<select aria-label="reps encore possibles" data-f="enc" data-k="([^"]+)" data-i="(\d+)">/g,(m,k,i)=>{const s=((cur.ex[k]||{}).sets||[])[+i];const ok=s&&num(s.reps)!=='';return `<button class="b1${ok?' on':''}" data-act="set1" data-k="${k}" data-i="${i}" aria-pressed="${ok}">${ok?'Fait ✓':'Fait'}</button>`+m})}catch(e){}return h}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act=set1],[data-act=g1det]');if(!b||!S.cur||S.view!=='sess')return;ev.stopPropagation();const cur=S.cur;
+ if(b.dataset.act==='g1det'){cur.det=cur.det?0:1;rerender();save();return}
+ const key=b.dataset.k,i=+b.dataset.i,s=((cur.ex[key]||{}).sets||[])[i];if(!s)return;
+ if(num(s.reps)!==''){s.reps='';s.kg='';s.enc='';s.rpe=''}
+ else{const lo=num(String(s.tr).split('-')[0]);s.reps=lo===''?'':lo;s.kg=s.tkg!==''?s.tkg:'';s.enc='2';s.rpe=8;if(!cur.tf)cur.tf=Date.now();
+  const sl=P[cur.day].ex.find(x=>(x.slot||x.id)===cur.ex[key].slot);if(sl&&sl.rest)try{tStart(sl.rest)}catch(e){}}
+ try{if(i===0&&s.k==='top')refreshBO(key)}catch(e){}rerender();save()},true);
 
 /* ---------- Gymonsters : quiz d'arrivée (avant la création du compte) ---------- */
 const GQZ=[
@@ -2463,6 +2479,119 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');i
  if(a==='lgforgot')acForgot();else if(a==='npsave')acSavePass();
  else if(a==='acdel'){AC.del=1;AC.msg='';rerender()}else if(a==='acdelno'){AC.del=0;AC.msg='';rerender()}else if(a==='acdelok')acDelete()},true);
 (()=>{const st=document.createElement('style');st.textContent=`#acnp{position:fixed;inset:0;z-index:100500;background:rgba(5,5,9,.94);display:flex;align-items:center;justify-content:center;padding:18px}#acnp .news{width:100%;max-width:440px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}`;document.head.appendChild(st)})();
+
+/* ---------- pause (Gymonsters) : vacances, maladie, rush. Le programme reprend où il s'est arrêté, la série de semaines est gelée,
+   les semaines de pause ne comptent pas dans le bilan des duels, et Nezumi ne passe pas en mode evil. Jusqu'à 4 semaines. ---------- */
+const PZ=()=>Array.isArray(GCFG.pauses)?GCFG.pauses:[];
+const pzNow=()=>{const t=today();return PZ().find(p=>p.f<=t&&t<p.t)||null};
+/* jours de pause écoulés avant aujourd'hui (pauses finies + pause en cours) */
+function pzDays(upto){upto=upto||today();let n=0;for(const p of PZ()){const a=p.f,b=p.t<upto?p.t:upto;if(b>a)n+=Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)}return n}
+function pzSave(){try{GCFG.at=Date.now();localStorage.setItem('gym_cfg',JSON.stringify(GCFG));if(ME&&SB&&!VIEW)put('state','gymcfg',GCFG)}catch(e){}}
+function pzStart(w){const f=today(),t=addD(f,7*w);GCFG.pauses=[...PZ().filter(p=>p.t<=f),{f,t,w}];pzSave();try{mtr&&mtr('pause',{w})}catch(e){}
+ toast(`En pause jusqu’au ${fmtD(t)} : ton programme t’attend.`,4000);rerender()}
+function pzStop(auto){const p=pzNow();if(!p)return;p.t=today();if(p.t<=p.f)GCFG.pauses=PZ().filter(x=>x!==p);pzSave();try{mtr&&mtr('pause_end',{auto:!!auto})}catch(e){}
+ if(!auto)toast('Bon retour au dojo ! Tu reprends là où tu t’étais arrêté.',4000);rerender()}
+/* le programme ne vieillit pas pendant la pause */
+{const _c=ctx;ctx=function(){const off=pzDays();if(!off||!S.cfg||!S.cfg.start)return _c.apply(this,arguments);const s0=S.cfg.start;try{S.cfg.start=addD(s0,off);return _c.apply(this,arguments)}finally{S.cfg.start=s0}}}
+/* bilan des duels : une semaine passée en majorité en pause ne compte ni en victoire ni en défaite */
+const pzWeek=ws=>{let n=0;for(let i=0;i<7;i++){const d=addD(ws,i);if(PZ().some(p=>p.f<=d&&d<p.t))n++}return n>=4};
+{const _h=duelHist;duelHist=function(){return _h.apply(this,arguments).filter(([ws])=>!pzWeek(ws))}}
+/* une séance lancée pendant la pause y met fin */
+{const _s=startDay;startDay=function(){if(pzNow())pzStop(true);return _s.apply(this,arguments)}}
+/* écran de chargement : pas de version evil pendant la pause, ni dans les 7 jours qui suivent */
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{const p=pzNow(),last=PZ().map(q=>q.t).sort().pop(),t=today();
+ const cut=p?t:(last&&last<=t?last:'');if(cut&&(localStorage.getItem('gym_last')||'')<cut)localStorage.setItem('gym_last',cut);
+ if(S.view==='home'&&p){const w=document.querySelector('#app .wrap');if(w&&!w.querySelector('.pzban')){const h=`<div class="card pzban" style="border-color:var(--acc,#a68bff)"><span class="badge go">EN PAUSE</span><h3 style="margin:8px 0 4px">Jusqu’au ${fmtD(p.t)}</h3><p class="sm mut" style="margin:0 0 10px">Ton programme, ta série de semaines et ta créature t’attendent, sans pénalité. Profite.</p><button class="btn full" data-act="pzstop">Reprendre maintenant</button></div>`;const tp=w.querySelector('.top');if(tp)tp.insertAdjacentHTML('afterend',h);else w.insertAdjacentHTML('afterbegin',h)}}}catch(e){}return x}}
+function pzCard(){if(VIEW)return '';const p=pzNow();
+ if(p)return `<div class="card pzcard"><h2>En pause</h2><p class="sm mut" style="margin:0 0 10px">Jusqu’au ${fmtD(p.t)}. Rien ne se perd : ton programme reprend là où tu l’as laissé.</p><button class="btn full" data-act="pzstop">Reprendre maintenant</button></div>`;
+ return `<div class="card pzcard"><h2>Besoin d’une pause ?</h2><p class="sm mut" style="margin:0 0 10px">Vacances, maladie, gros rush : mets le jeu en pause. Ton programme reprend où tu l’as laissé, ta série de semaines est gelée et ces semaines ne comptent pas dans tes duels.</p><div class="qctl" style="margin-top:0">${[1,2,3,4].map(w=>`<button data-act="pzgo" data-w="${w}">${w} sem.</button>`).join('')}</div></div>`}
+{const _vz=vzHTML;vzHTML=function(){let h=_vz.apply(this,arguments);try{const c=pzCard();const k=h.indexOf('<div class="card accard">');h=k>0?h.slice(0,k)+c+h.slice(k):h+c}catch(e){}return h}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act=pzgo],[data-act=pzstop]');if(!b||VIEW)return;ev.stopPropagation();
+ if(b.dataset.act==='pzstop')pzStop(false);else{const w=+b.dataset.w;if(w>=1&&w<=4)pzStart(w)}},true);
+
+/* ---------- douleur pendant une séance (Gymonsters) : sur chaque exercice, « Ça fait mal » propose une version plus douce ou l'arrêt de l'exercice, sans pénalité ---------- */
+const PNJ=['k','b','s'];
+const pnFlags=k=>{const e=(typeof GLIB!=='undefined'&&GLIB[k])||null;return e?PNJ.filter(f=>(e[3]||'').includes(f)):[]};
+function pnGentle(sl,cur){const pat=(GLIB[cur]||[])[1],pl=GCFG.lieu,bw=(GPROG[GCFG.prog]||{}).bw,f0=pnFlags(cur);
+ const fits=k=>{const e=GLIB[k];if(!e||k===cur||e[1]!==pat)return false;if(!e[2].includes(pl)&&!(pl==='S'&&e[2].includes('H'))&&!(bw&&e[2].includes('P')))return false;return !e[3].includes('x')};
+ const score=k=>{const f=pnFlags(k);return f.filter(x=>f0.includes(x)).length*10+f.length+(sl.v.includes(k)?0:.5)};
+ const c=[...new Set([...sl.v,...Object.keys(GLIB)])].filter(fits).sort((a,b)=>score(a)-score(b));
+ const best=c[0];if(!best)return null;return score(best)<f0.length*10?best:null}
+function pnNote(t){const cur=S.cur;cur.fb=cur.fb||{};cur.fb.pain=((cur.fb.pain||'').trim()?cur.fb.pain.trim()+' · ':'')+t}
+(()=>{const st=document.createElement('style');st.textContent=`.pnb{background:none;border:0;color:inherit;opacity:.65;font:inherit;font-size:13px;text-decoration:underline;padding:8px 0 0;cursor:pointer}
+.pnbox{margin:10px 0 0;padding:12px;border:1px solid var(--line,#333);border-radius:12px}.pnbox .btn{margin-top:8px}.pnstop{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05)}`;document.head.appendChild(st)})();
+{const _v=vSess;vSess=function(){let h=_v.apply(this,arguments);try{const cur=S.cur;if(!cur||VIEW)return h;
+ const parts=h.split('<div class="card ex">');for(let i=1;i<parts.length;i++){const m=parts[i].match(/data-k="([^"]+)" data-i="0"/);if(!m)continue;const key=m[1],ent=cur.ex[key];if(!ent||(ent.sets[0]&&ent.sets[0].k==='kb'))continue;
+  const day=P[cur.day],sl=day&&day.ex.find(x=>(x.slot||x.id)===ent.slot);if(!sl)continue;
+  if(ent.stop){parts[i]=parts[i].replace('<div class="sets">','<div class="sets" style="display:none">')
+    .replace(/(<h3>[^<]*<\/h3>)/,`$1<div class="pnstop sm">Exercice arrêté (douleur). Aucune pénalité. <button class="pnb" data-act="pnundo" data-k="${key}">Annuler</button></div>`);continue}
+  let box='';if(cur.pnOpen===key){const g=pnGentle(sl,key);
+   box=`<div class="pnbox"><b>On adapte ?</b><p class="xs mut" style="margin:4px 0 0">Douleur vive, articulaire, ou qui ne passe pas : arrête, et parles-en à un professionnel de santé.</p>
+   ${g?`<button class="btn full" data-act="pnswap" data-k="${key}" data-g="${g}">Remplacer par : ${esc(vName(g))}</button>`:''}
+   <button class="btn ${g?'ghost ':''}full" data-act="pnstop" data-k="${key}">Arrêter cet exercice</button>
+   <button class="pnb" data-act="pnclose">Fausse alerte, je continue</button></div>`}
+  parts[i]=parts[i].replace('<div class="sets">',(cur.pnOpen===key?box:`<button class="pnb" data-act="pnopen" data-k="${key}">Ça fait mal ?</button>`)+'<div class="sets">')}
+ h=parts.join('<div class="card ex">')}catch(e){}return h}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act^=pn]');if(!b||!S.cur||S.view!=='sess'||VIEW)return;const a=b.dataset.act;
+ if(!['pnopen','pnclose','pnswap','pnstop','pnundo'].includes(a))return;ev.stopPropagation();const cur=S.cur,key=b.dataset.k,ent=key&&cur.ex[key];
+ if(a==='pnopen'){cur.pnOpen=key;rerender();return}
+ if(a==='pnclose'){cur.pnOpen='';rerender();return}
+ if(a==='pnundo'&&ent){delete ent.stop;rerender();save();return}
+ if(a==='pnstop'&&ent){ent.stop=1;cur.pnOpen='';pnNote('douleur sur '+(ent.alt||ent.n)+', exercice arrêté');try{mtr('pain',{k:key,act:'stop'})}catch(e){}toast('Exercice arrêté. Écoute ton corps, c’est ça aussi être fort.',4000);rerender();save();return}
+ if(a==='pnswap'&&ent){const g=b.dataset.g,sel=document.querySelector(`.card.ex select[data-f=var] option[value="${key}"]`);const s=sel&&sel.parentElement;if(!s||!VAR[g])return;
+  if(![...s.options].some(o=>o.value===g)){const o=document.createElement('option');o.value=g;o.textContent=vName(g);s.insertBefore(o,s.lastElementChild)}
+  cur.pnOpen='';pnNote('douleur sur '+(ent.alt||ent.n)+', remplacé par '+vName(g));try{mtr('pain',{k:key,act:'swap',to:g})}catch(e){}
+  s.value=g;s.dispatchEvent(new Event('change',{bubbles:true}));toast('Remplacé par une version plus douce, aussi pour les prochaines fois. Tu peux revenir en arrière dans le menu.',4500)}},true);
+
+/* ---------- séance découverte (Gymonsters) : 20 min au poids du corps, sans matériel, faisable dès le jour de l'inscription ----------
+   Elle n'entre pas dans la rotation du programme (propriété non énumérable de P) mais compte comme une vraie séance. */
+(()=>{try{if(P.DEC)return;
+ const mk=(p,i,k,sets,rr,rest)=>({id:p+'D'+i,v:[k],t:'dp',sets,rr,rpe:6,rest,c:GLIB[k][6]});
+ const ex=[mk('MO',0,'g_cat',1,[8,10],20),mk('SQ',1,'g_bwsq',2,[10,15],45),mk('PH',2,'g_pu',2,[5,12],45),mk('GL',3,'g_gb',2,[12,15],45),mk('CO',4,'g_dbug',2,[6,10],30),mk('CO',5,'g_plank',2,[20,30],30)];
+ Object.defineProperty(P,'DEC',{value:{n:'Séance découverte',s:'Poids du corps, sans matériel, à la maison ou en salle',min:20,fin:'fDEC',ex},enumerable:false});
+ FIN.fDEC={m:'Autre',v:[5,5,5],dl:5}}catch(e){}})();
+const decOffer=()=>{try{return !VIEW&&!doneLogs().length&&!S.logs.some(l=>l.day==='DEC'&&l.status==='done')}catch(e){return false}};
+{const _c=rgCTA;rgCTA=function(){let h=_c.apply(this,arguments);try{if(decOffer())h+=`<button class="card rgdec" data-act="start" data-d="DEC"><small>PAS ENCORE PRÊT POUR LA SALLE ?</small><b>Séance découverte · 20 min</b><span>Au poids du corps, sans matériel, même dans ton salon. Elle compte comme une vraie séance.</span><i aria-hidden="true">▶</i></button>`}catch(e){}return h}}
+(()=>{const st=document.createElement('style');st.textContent=`.rgdec{display:block;width:100%;text-align:left;position:relative;cursor:pointer;color:inherit;font:inherit;padding:14px 48px 14px 16px}.rgdec small{display:block;font-size:11px;letter-spacing:.08em;opacity:.7;font-weight:700}.rgdec b{display:block;font-size:18px;margin:4px 0 2px}.rgdec span{display:block;font-size:13px;opacity:.75}.rgdec i{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-style:normal;opacity:.8}`;document.head.appendChild(st)})();
+{const _v=vSess;vSess=function(){let h=_v.apply(this,arguments);try{if(S.cur&&S.cur.day==='DEC')h=h.replace(/Objectif : autre, 5 min/,'Bonus : 5 min de marche rapide ou de montée d’escaliers. À noter dans « Autre ».').replace(/<p class="sm mut" style="margin:0 0 10px">/,'<p class="sm mut" style="margin:0 0 10px">Ta première séance : vas-y tranquille, l’important c’est de la finir. ')}catch(e){}return h}}
+/* aperçu et séance : « Découverte » au lieu du code DEC, et les exercices en secondes affichés en secondes */
+const decFix=h=>{h=h.replace(/<span class="pill">DEC<\/span>/g,'<span class="pill">Découverte</span>');
+ return h.replace(/(\(secondes[^<]*<\/[^>]+>[\s\S]{0,400}?)(\d+)-(\d+) reps à poids du corps/g,'$1$2-$3 s')};
+{const _p=vPrev;vPrev=function(){let h=_p.apply(this,arguments);try{h=decFix(h)}catch(e){}return h}}
+{const _v=vSess;vSess=function(){let h=_v.apply(this,arguments);try{h=h.replace(/<span class="pill">DEC<\/span>/,'<span class="pill">Découverte</span>')}catch(e){}return h}}
+
+/* ---------- consentement aux données de santé (Gymonsters) : case obligatoire à la création du compte, demande unique aux comptes déjà créés.
+   Refus : l'appli fonctionne pareil, sans enregistrer douleurs ni ressentis. ---------- */
+const CSK='gz_consent';
+const csLocal=()=>{try{return JSON.parse(localStorage.getItem(CSK)||'null')}catch(e){return null}};
+const csGet=()=>{try{const L=lload(),c=L.state&&L.state.consent;return c||csLocal()}catch(e){return csLocal()}};
+function csSet(ok){const c={v:ok?1:0,at:new Date().toISOString()};try{localStorage.setItem(CSK,JSON.stringify(c))}catch(e){}
+ try{if(ME&&SB&&!VIEW)put('state','consent',c)}catch(e){}
+ if(!ok){try{GCFG.pains=[];GCFG.at=Date.now();localStorage.setItem('gym_cfg',JSON.stringify(GCFG));if(ME&&SB&&!VIEW)put('state','gymcfg',GCFG)}catch(e){}}
+ csBody();try{mtr('consent',{v:c.v})}catch(e){}}
+/* sans accord explicite (refus ou pas encore choisi), rien de santé n'est enregistré */
+const csNo=()=>{const c=csGet();return !(c&&c.v===1)};
+function csBody(){try{document.body.classList.toggle('nohealth',csNo())}catch(e){}}
+(()=>{const st=document.createElement('style');st.textContent=`.ccbx{display:flex;gap:10px;align-items:flex-start;text-align:left;font-size:13px;line-height:1.4;margin:0 0 12px;opacity:.9}.ccbx input{width:22px;height:22px;flex:0 0 22px;margin:1px 0 0}.ccbx a{color:inherit}
+body.nohealth [data-f=pain],body.nohealth .q:has(+[data-f=pain]){display:none!important}`;document.head.appendChild(st);csBody()})();
+{const _lv=loginView;loginView=function(){const r=_lv.apply(this,arguments);try{const p=document.querySelector('#evo #lg_p');if(p&&!document.querySelector('#lg_cs'))p.insertAdjacentHTML('afterend',`<label class="ccbx"><input type="checkbox" id="lg_cs"><span>Pour créer un compte : j’accepte que mes douleurs et ressentis soient enregistrés pour adapter mes séances (<a href="legal.html" target="_blank" rel="noopener">mentions légales</a>).</span></label>`)}catch(e){}return r}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act=lgup]');if(!b)return;const cb=document.querySelector('#lg_cs');if(!cb)return;
+ if(!cb.checked){ev.stopImmediatePropagation();ev.preventDefault();const m=document.querySelector('#lg_m');if(m)m.textContent='Coche la case juste au-dessus pour créer ton compte.';cb.focus();return}
+ try{localStorage.setItem(CSK,JSON.stringify({v:1,at:new Date().toISOString()}))}catch(e){}},true);
+/* compte connecté : on enregistre l'accord donné à l'inscription, ou on le demande une fois aux comptes plus anciens */
+(()=>{let n=0;const go=()=>{n++;try{if(ME&&S.mode==='cloud'&&!VIEW&&window.GSYNCED){const L=lload(),c=L.state&&L.state.consent,loc=csLocal();
+  if(!c&&loc)put('state','consent',loc);else if(c&&(!loc||loc.at!==c.at))localStorage.setItem(CSK,JSON.stringify(c));csBody();return}}catch(e){}if(n<200)setTimeout(go,1500)};setTimeout(go,2500)})();
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(S.view==='home'&&ME&&!VIEW&&window.GSYNCED&&!csGet()){const w=document.querySelector('#app .wrap');if(w&&!w.querySelector('.cscard')){
+ const h=`<div class="card cscard"><span class="badge go">CONFIDENTIALITÉ</span><h3 style="margin:8px 0 4px">Tes douleurs et ressentis</h3><p class="sm mut" style="margin:0 0 10px">Pour adapter tes séances, Gymonsters peut enregistrer les douleurs et ressentis que tu notes. Ce sont des données de santé : elles ne servent qu’à ton suivi, et tu peux les effacer quand tu veux. Sans ton accord, l’appli marche pareil, sans les enregistrer.</p><button class="btn full" data-act="csyes">J’accepte</button><button class="btn ghost full" style="margin-top:8px" data-act="csno">Non merci</button></div>`;
+ const tp=w.querySelector('.top');if(tp)tp.insertAdjacentHTML('afterend',h);else w.insertAdjacentHTML('afterbegin',h)}}}catch(e){}return x}}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act=csyes],[data-act=csno]');if(!b)return;ev.stopPropagation();const ok=b.dataset.act==='csyes';csSet(ok);
+ toast(ok?'Merci ! Tu peux changer d’avis à tout moment dans Progrès.':'Compris : aucune douleur ni ressenti ne sera enregistré.',4000);rerender()},true);
+/* refus : rien de santé n'est écrit, même par le bouton « Ça fait mal ? » ou la case du ressenti */
+{const _n=pnNote;pnNote=function(){if(csNo())return;return _n.apply(this,arguments)}}
+/* dans Progrès : voir et changer son choix */
+{const _vz=vzHTML;vzHTML=function(){let h=_vz.apply(this,arguments);try{if(VIEW)return h;const c=csGet();const t=!c?'pas encore choisi':c.v?'tu as donné ton accord':'tu as refusé';
+ const card=`<div class="card cscard2"><h2>Données de santé</h2><p class="sm mut" style="margin:0 0 10px">Douleurs et ressentis notés pendant tes séances : ${t}.</p>${c&&c.v?'<button class="btn ghost full" data-act="csno">Retirer mon accord</button>':'<button class="btn ghost full" data-act="csyes">Donner mon accord</button>'}</div>`;
+ const k=h.indexOf('<div class="card accard">');h=k>0?h.slice(0,k)+card+h.slice(k):h+card}catch(e){}return h}}
 
 /* ---------- surprises du coffre du jour ----------
    Le coffre reste quotidien (+XP). Parfois une surprise s'y cache : objet à collectionner,
