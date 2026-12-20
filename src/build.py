@@ -87,6 +87,7 @@ open('site/darli.html','w').write(d)
 # ---- Gymonsters (version test, multi-joueurs)
 g=GSRC(o_base,open('gym_prog.js').read())
 g=common(g,GEX(open('oli_prev.js').read()+open('oli_extra.js').read())+"\n"+open('gym_extra.js').read()+"\n"+open('gym_quiz.js').read()+"\n"+open('metrics.js').read(),'0.1','gym')
+g=g.replace('<b>Sortie de nuit / fatigué</b>','<b>Fatigué(e) aujourd’hui ?</b>').replace('<li><b>Sortie de nuit / fatigué</b>','<li><b>Fatigué(e) aujourd’hui ?</b>')
 import re as _re2,json as _js2
 from gym_build import GLINE as _GL
 _keys=_re2.findall(r"(\w+):\[",_GL.split('const GLNEW')[0].split('const GLINE={',1)[1])

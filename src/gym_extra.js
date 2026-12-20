@@ -27,8 +27,20 @@ function duelWeek(ws){ombreSync();const ms=mySess();return {m:duelPts(ms,S.check
 const ombreImg=lvl=>`<img src="${SPR_IMG[Math.max(0,Math.min(4,lvl|0))]}" alt="L’Ombre" style="width:100%;height:100%;object-fit:contain;filter:brightness(0) drop-shadow(0 0 8px rgba(155,92,255,.85))">`;
 {const _dm=duelMine;duelMine=function(){const r=_dm();r.name=GN;r.anim=GCFG.crea;return r}}
 /* quêtes : eau + pas, plus les 2 habitudes choisies */
-const GQ={sommeil:{t:'7 h de sommeil'},cig:{t:'Moins de cigarettes qu’hier',m:'même une de moins, c’est gagné',b:1},vert:{t:'Des légumes à 2 repas',m:'midi et soir',b:1},lecture:{t:'10 minutes de lecture',m:'un livre, pas un écran',b:1},
- sucre:{t:'Zéro sucre ajouté',m:'ni sodas, ni bonbons, ni gâteaux',b:1,ic:'🍬'},alcool:{t:'Zéro alcool aujourd’hui',m:'eau, thé, café, sans alcool',b:1,ic:'🍷'},ecran:{t:'Pas d’écran au lit',m:'téléphone posé 30 min avant de dormir',b:1,ic:'📵'},medit:{t:'5 minutes de méditation',m:'assis, respire, c’est tout',b:1,ic:'🧘'}};
+const GQ={
+ etire:{t:'Étire-toi 10 min',m:'quand tu veux dans la journée',b:1,ic:'🤸'},gain:{t:'Gainage : 3 min',m:'planche, en une ou plusieurs fois',b:1,ic:'🧱'},dehors:{t:'Sors 15 min dehors',m:'à la lumière du jour',b:1,ic:'🌤️'},
+ escalier:{t:'Prends les escaliers',m:'zéro ascenseur aujourd’hui',b:1,ic:'🪜'},bouge:{t:'Lève-toi toutes les heures',m:'si tu passes la journée assis',b:1,ic:'🚶'},mobil:{t:'Mobilité au réveil : 5 min',m:'hanches, épaules, dos',b:1,ic:'🌀'},
+ sommeil:{t:'7 h de sommeil'},coucher:{t:'Couché avant 23 h',m:'lumière éteinte',b:1,ic:'🌙'},lever:{t:'Lève-toi à heure fixe',m:'même heure qu’hier, à 30 min près',b:1,ic:'⏰'},
+ ecran:{t:'Pas d’écran au lit',m:'téléphone posé 30 min avant de dormir',b:1,ic:'📵'},sieste:{t:'Une sieste de 20 min',m:'pas plus, pour rester en forme',b:1,ic:'😴'},cafe:{t:'Pas de café après 14 h',m:'thé, eau ou déca',b:1,ic:'☕'},
+ vert:{t:'Un légume à chaque repas',m:'cru, cuit, en soupe : tout compte',b:1,ic:'🥦'},prot:{t:'Des protéines à chaque repas',m:'œufs, viande, poisson, laitages ou légumineuses',b:1,ic:'🍳'},fruit:{t:'Mange un fruit',m:'entier, pas en jus',b:1,ic:'🍎'},
+ cuisine:{t:'Cuisine un repas maison',m:'au moins un repas fait maison',b:1,ic:'🍲'},petitdej:{t:'Petit-déj protéiné',m:'œufs, skyr, fromage blanc…',b:1,ic:'🥚'},sucre:{t:'Zéro sucrerie',m:'ni bonbons, ni gâteaux, ni viennoiseries',b:1,ic:'🍬'},
+ soda:{t:'Zéro soda',m:'ni jus sucrés, ni boissons énergisantes',b:1,ic:'🥤'},grignot:{t:'Pas de grignotage',m:'rien entre les repas, sauf une collation prévue',b:1,ic:'🚫'},fastfood:{t:'Pas de fast-food',m:'même pas une petite frite',b:1,ic:'🍔'},
+ cig:{t:'Moins de cigarettes qu’hier',m:'même une de moins, c’est gagné',b:1,ic:'🚬'},alcool:{t:'Zéro alcool',m:'eau, thé, café ou sans alcool',b:1,ic:'🍷'},ecranj:{t:'Moins d’écran que d’habitude',m:'sous ton temps d’écran habituel',b:1,ic:'📱'},
+ reseaux:{t:'Réseaux sociaux : 30 min max',m:'TikTok, Insta, X : tout compte',b:1,ic:'📲'},
+ lecture:{t:'Lis 10 pages',m:'un livre, pas un écran',b:1,ic:'📖'},medit:{t:'Médite 5 min',m:'assis, tu respires, c’est tout',b:1,ic:'🧘'},respir:{t:'Respiration : 3 min',m:'inspire 4 s, expire 6 s',b:1,ic:'🌬️'},
+ journal:{t:'Écris 3 lignes de journal',m:'ce qui s’est passé, ce que tu ressens',b:1,ic:'📓'},gratitude:{t:'Note 3 bonnes choses',m:'de ta journée, même petites',b:1,ic:'✨'},proche:{t:'Appelle un proche',m:'un vocal compte aussi',b:1,ic:'📞'},range:{t:'Range 10 min',m:'ta chambre, ton bureau, ton sac',b:1,ic:'🧹'}};
+/* le catalogue des habitudes, rangé par famille (quiz d'arrivée et choix du lundi) */
+const GQFAM=[['Bouger',['etire','gain','dehors','escalier','bouge','mobil']],['Sommeil et récup',['sommeil','coucher','lever','ecran','sieste','cafe']],['Assiette',['vert','prot','fruit','cuisine','petitdej','sucre','soda','grignot','fastfood']],['Addictions et écrans',['cig','alcool','ecranj','reseaux']],['Mental',['lecture','medit','respir','journal','gratitude','proche','range']]];
 let GQMAX=()=>2;const GQK=()=>(GCFG.quests||[]).filter(k=>GQ[k]).slice(0,GQMAX());
 if((GCFG.lvl|0)<=1)STEPS.splice(0,3,6000,7000,8000);
 function qDone(q,c){q=q||{};const o={pas:num(q.pas)>=STEPS[c.b-1],eau:num(q.eau)>=(S.cfg.eau||2.5)};for(const k of GQK())o[k]=k==='sommeil'?num(q.sommeil)>=7:!!q[k];return o}

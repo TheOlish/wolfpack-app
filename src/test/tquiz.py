@@ -13,7 +13,7 @@ async def main():
       await p.fill('#gzname','Test');await p.click('[data-gz=next]');await p.wait_for_timeout(200)
       for g in goals: await p.click(f'.qzo:text-is("{g}")');await p.wait_for_timeout(100)
       await p.click('[data-gz=next]');await p.wait_for_timeout(200)
-      await p.click(f'.qzo:text-is("{sport}")');await p.wait_for_timeout(300)
+      await p.click(f'.qzo:text-is("{sport}")');await p.wait_for_timeout(200);await p.click('#qz [data-gz=next]');await p.wait_for_timeout(300)
       opts=await p.evaluate("[...document.querySelectorAll('#qz .qzo')].slice(0,4).map(b=>b.innerText.replace(/\\n/g,' ')).join(' | ')")
       if n==0: await p.screenshot(path='quiz_prog.png',full_page=False)
       await p.click('#qz .qzo');await p.wait_for_timeout(200)

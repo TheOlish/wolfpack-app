@@ -13,7 +13,7 @@ async def main():
     await p.wait_for_timeout(2000)
     print('qz',await p.evaluate("!!document.getElementById('qz')"))
     await p.fill('#gzname','Rayan');await p.click('[data-gz=next]');await p.wait_for_timeout(200)
-    seq=[('opt',1),('next',None),('opt',1),('opt',0),('opt',1),('opt',0),('opt',4),('opt',3),('opt',0),('next',None),('opt',0),('opt',0),('opt',5),('opt',6),('next',None),('opt',0),('opt',2)]
+    seq=[('opt',1),('next',None),('opt',1),('next',None),('opt',0),('opt',1),('opt',0),('opt',4),('opt',3),('opt',0),('next',None),('opt',0),('next',None),('opt',0),('opt',5),('opt',6),('next',None),('opt',0),('opt',2)]
     for a,j in seq:
       if a=='opt': await p.click(f'#qz [data-gz=opt][data-j="{j}"]')
       else: await p.click('#qz [data-gz=next]')

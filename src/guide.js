@@ -9,27 +9,28 @@ const st=document.createElement('style');st.textContent=`
 @keyframes vgp{0%{transform:scale(.55);opacity:1}100%{transform:scale(1.45);opacity:0}}
 @keyframes vgt{0%,100%{transform:translate(0,0)}50%{transform:translate(-5px,-7px)}}
 #vgb{position:fixed;z-index:2147483001;pointer-events:none;left:50%;transform:translateX(-50%);width:min(320px,88vw);background:#ffd34d;color:#141008;font:700 15px/1.35 Inter,system-ui,sans-serif;padding:10px 13px;border-radius:12px;box-shadow:0 8px 22px rgba(0,0,0,.55);transition:top .3s}
-#vgb .vgnx{display:block;margin:8px 0 0 auto;appearance:none;border:0;border-radius:999px;background:#141008;color:#ffd34d;font:800 13px Inter,system-ui,sans-serif;padding:7px 14px}
+#vgb .vgnx{pointer-events:auto;display:block;margin:8px 0 0 auto;appearance:none;border:0;border-radius:999px;background:#141008;color:#ffd34d;font:800 13px Inter,system-ui,sans-serif;padding:7px 14px}
 #vgb small{display:block;font-weight:600;font-size:12.5px;opacity:.75;margin-top:3px}
-#vgbar{position:fixed;z-index:2147483002;top:calc(env(safe-area-inset-top,0px) + 6px);right:6px;display:flex;gap:6px}
-#vgbar button{appearance:none;border:0;border-radius:999px;background:rgba(255,211,77,.95);color:#141008;font:800 11px Inter,system-ui,sans-serif;padding:6px 10px;letter-spacing:.3px}
-#vgbar button.off{background:rgba(255,255,255,.18);color:#fff}
+#vgb .vgact{display:flex;gap:12px;margin-top:8px;pointer-events:auto}#vgb .vgact button{appearance:none;border:0;background:none;padding:2px 0;color:#141008;opacity:.7;font:700 12px Inter,system-ui,sans-serif;text-decoration:underline}
+#vgbar{position:fixed;z-index:2147483002;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 82px);display:none}
+#vgbar button{appearance:none;border:0;border-radius:999px;background:#ffd34d;color:#141008;font:800 12px Inter,system-ui,sans-serif;padding:8px 12px;box-shadow:0 4px 12px rgba(0,0,0,.5)}
 #vgend{position:fixed;inset:0;z-index:2147483003;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:20px}
 #vgend div{max-width:340px;background:#141418;border:2px solid #ffd34d;border-radius:16px;padding:20px;color:#f3f4f7;font:15px/1.45 Inter,system-ui,sans-serif;text-align:center}
 #vgend h2{margin:0 0 8px;font:800 22px Oswald,Inter,sans-serif;letter-spacing:.5px}#vgend button{margin-top:10px;width:100%}`;
 document.head.appendChild(st);
 const F=k=>{try{return localStorage.getItem('vis_'+k)==='1'}catch(e){return false}},SET=k=>{try{localStorage.setItem('vis_'+k,'1')}catch(e){}};
 let on=!F('off');
-const bar=document.createElement('div');bar.id='vgbar';bar.innerHTML='<button data-vg="tog"></button><button data-vg="reset">↺ Recommencer</button>';
+const bar=document.createElement('div');bar.id='vgbar';bar.innerHTML='<button data-vg="tog">👆 Afficher le guide</button>';
 const cur=document.createElement('div');cur.id='vgc';cur.innerHTML='<i></i><i></i><b>👆</b>';
 const bub=document.createElement('div');bub.id='vgb';
-bub.addEventListener('click',e=>{const b=e.target.closest('[data-vk]');if(b){SET(b.dataset.vk);last=null;tick()}});
-const paintBar=()=>{const t=bar.querySelector('[data-vg=tog]');t.textContent=on?'Masquer le guide':'Afficher le guide';t.classList.toggle('off',!on)};
+bub.addEventListener('click',e=>{const b=e.target.closest('[data-vk]');if(b){SET(b.dataset.vk);last=null;tick();return}vgAct(e)});
+const paintBar=()=>{bar.style.display=on?'none':'block'};
 document.addEventListener('DOMContentLoaded',()=>{document.body.append(bar,cur,bub);paintBar()});
-bar.addEventListener('click',e=>{const b=e.target.closest('[data-vg]');if(!b)return;
+const vgAct=e=>{const b=e.target.closest('[data-vg]');if(!b)return;e.preventDefault();e.stopPropagation();
  if(b.dataset.vg==='tog'){on=!on;try{localStorage.setItem('vis_off',on?'0':'1')}catch(x){}paintBar();tick()}
  else{try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf('V_')===0)ks.push(k)}ks.forEach(k=>localStorage.removeItem(k))}catch(x){}
-  location.href=location.pathname+'?invite=KENJI1'}});
+  location.href=location.pathname+'?invite=KENJI1'}};
+bar.addEventListener('click',vgAct);
 const $1=s=>document.querySelector(s);
 const vis=el=>{if(!el)return false;const r=el.getBoundingClientRect(),c=getComputedStyle(el);return r.width>0&&r.height>0&&c.visibility!=='hidden'&&c.display!=='none'&&c.opacity!=='0'};
 const V=s=>{const l=document.querySelectorAll(s);for(const e of l)if(vis(e))return e;return null};
@@ -71,7 +72,7 @@ const R=[
  ()=>{if(!sessDone()){const s=V('#app .rgcta[data-act=start]')||V('#app [data-act=start]');return s&&{el:s,t:'Lance ta séance du jour.',s:'Ton programme a été construit d’après tes réponses.'}}return null},
  ()=>{if($1('#dojo.on')){SET('dojo');const x=V('#dojo .djx,#dojo [data-dj=close],#dojo [aria-label=Fermer]');return {el:x,t:'Ton dojo : ta créature, tes trophées, ta collection.',s:x?'Ferme-le pour terminer la visite.':''}}return null},
  ()=>{if(!sessDone())return null;
-  if(!F('duel')){if(V('#nav [data-v=duel].on')){const c=V('#app .d2card h2')||V('#app .d2card');if(c)return {el:c,k:'duel',t:'Ton duel de la semaine contre Kenji.',s:'Chacun est jugé sur son propre objectif : un débutant peut battre un confirmé.'};return null}return {el:V('#nav [data-v=duel]'),t:'Bravo, ta 1re séance est faite !',s:'Va voir ton duel contre Kenji.'}}
+  if(!F('duel')){if(V('#nav [data-v=duel].on')){const c=V('#app .d2card h2')||V('#app .d2card');if(c)return {el:c,k:'duel',t:'Ton duel de la semaine contre Kenji.',s:'Chacun est jugé sur son propre objectif : un débutant peut battre un confirmé.'};const o=V('#app .card h2')||V('#app .card')||V('#nav [data-v=duel]');return {el:o,k:'duel',t:'Ici, tes duels de la semaine.',s:'Contre l’Ombre (ton double), et contre les amis qui ont ton code.'}}return {el:V('#nav [data-v=duel]'),t:'Bravo, ta 1re séance est faite !',s:'Va voir ton duel contre Kenji.'}}
   if(!F('dojo')){const d=V('#app [data-dj=open]');if(d)return {el:d,t:'Dernière étape : ton dojo.',s:'Ta créature y vit, avec tes trophées.'};return {el:V('#nav [data-v=home]'),t:'Reviens à l’accueil.'}}
   if(!F('end')){SET('end');const m=document.createElement('div');m.id='vgend';m.innerHTML='<div><h2>VISITE TERMINÉE</h2><p>Tu as fait tout le parcours d’un nouveau joueur : quiz, créature, compte avec le code d’un ami, cadeau, première séance, duel et dojo.</p><p style="opacity:.75;font-size:13px">Tu peux continuer à explorer librement, ou tout recommencer.</p><button class="btn full" data-vgx="ok">Explorer librement</button><button class="btn ghost full" data-vgx="re">↺ Recommencer la visite</button></div>';
    m.addEventListener('click',e=>{const b=e.target.closest('[data-vgx]');if(!b)return;if(b.dataset.vgx==='re')bar.querySelector('[data-vg=reset]').click();else m.remove()});document.body.appendChild(m)}
@@ -83,7 +84,7 @@ function tick(){if(!document.body.contains(cur))return;let g=null;if(on){for(con
  const el=g.el;window.__vgT=el;window.__vgTxt=g.t;if(el!==last){last=el;const r0=el.getBoundingClientRect();if(r0.top<60||r0.bottom>innerHeight-110)el.scrollIntoView({block:'center',behavior:'smooth'})}
  const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
  cur.style.display='';cur.style.left=x+'px';cur.style.top=y+'px';
- bub.style.display='';bub.innerHTML=g.t+(g.s?'<small>'+g.s+'</small>':'')+(g.k?'<button class="vgnx" data-vk="'+g.k+'">Suivant ▸</button>':'');bub.style.pointerEvents=g.k?'auto':'none';
+ bub.style.display='';bub.innerHTML=g.t+(g.s?'<small>'+g.s+'</small>':'')+(g.k?'<button class="vgnx" data-vk="'+g.k+'">Suivant ▸</button>':'')+'<span class="vgact"><button data-vg="tog">Masquer le guide</button><button data-vg="reset">↺ Recommencer la visite</button></span>';bub.style.pointerEvents='none';
  const bh=bub.offsetHeight||60,low=y>innerHeight*.55;bub.style.top=(low?Math.max(46,Math.min(r.top-bh-30,innerHeight*.3)):Math.max(r.bottom+34,innerHeight-bh-96))+'px'}
 setInterval(tick,350);addEventListener('scroll',()=>{last=last;tick()},{passive:true});addEventListener('resize',tick);
 })();

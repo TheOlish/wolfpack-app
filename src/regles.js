@@ -81,13 +81,6 @@ if(today()>=GR_FROM){
    .replace(/<b>\+\d+<\/b><\/div>/g,'</div>')}}}
 
 /* ---------- 5 quêtes par jour : marcher et boire (fixes) + 3 habitudes choisies dans un catalogue de 20, en 4 familles ---------- */
-Object.assign(GQ,{
- etire:{t:'S’étirer 10 minutes',m:'n’importe quel moment de la journée',b:1,ic:'🤸'},gain:{t:'Gainage 3 minutes',m:'planche, en une ou plusieurs fois',b:1,ic:'🧱'},dehors:{t:'Sortir 15 minutes dehors',m:'à la lumière du jour',b:1,ic:'🌤️'},
- coucher:{t:'Couché avant 23 h',m:'lumière éteinte',b:1,ic:'🌙'},lever:{t:'Se lever à heure fixe',m:'même heure qu’hier, à 30 min près',b:1,ic:'⏰'},
- prot:{t:'Des protéines à chaque repas',m:'œufs, viande, poisson, laitages ou légumineuses',b:1,ic:'🍳'},fruit:{t:'Un fruit',m:'entier, pas en jus',b:1,ic:'🍎'},cuisine:{t:'Cuisiner maison',m:'au moins un repas fait maison',b:1,ic:'🍲'},
- ecranj:{t:'Moins d’écrans dans la journée',m:'sous ton temps d’écran habituel',b:1,ic:'📱'},journal:{t:'Écrire 3 lignes de journal',m:'ce qui s’est passé, ce que tu ressens',b:1,ic:'📓'}});
-GQ.lecture.t='Lire 10 pages';GQ.medit.t='Méditer 5 minutes';GQ.sucre.t='Pas de sucrerie';GQ.alcool.t='Pas d’alcool';GQ.ecran.t='Pas d’écran 30 min avant de dormir';GQ.cig.t='Moins de cigarettes';GQ.sommeil.t='Dormir 7 h';
-const GQFAM=[['Corps',['etire','gain','dehors']],['Sommeil',['sommeil','coucher','ecran','lever']],['Alimentation',['vert','prot','fruit','cuisine','sucre','alcool']],['Esprit',['lecture','medit','ecranj','journal','cig']]];
 if(today()>=GR_FROM){GQMAX=()=>3;grQN=()=>2+GQK().length;
  try{const cur=(GCFG.quests||[]).filter(k=>GQ[k]);if(cur.length<3){const add=['etire','dehors','fruit','journal'].filter(k=>!cur.includes(k)).slice(0,3-cur.length);GCFG.quests=[...cur,...add];GCFG.at=Date.now();localStorage.setItem('gym_cfg',JSON.stringify(GCFG));setTimeout(()=>{try{if(ME&&SB&&!VIEW)put('state','gymcfg',GCFG)}catch(e){}},4000)}}catch(e){}
  rgDay=function(c,q,qd,nq){const N=grQN(),o=201*(1-Math.min(1,nq/N)),full=nq>=N;
@@ -169,7 +162,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rg=wall]')
 
 /* ---------- XP équitable (validé le 20 déc.) : une séance complète vaut la même XP, qu'elle dure 30 ou 75 min ; une activité est plafonnée à une séance ---------- */
 const grPlan=l=>{let p=0,d=0;for(const e of Object.values(l.ex||{})){if(!e||e.stop)continue;for(const st of (e.sets||[])){p++;if(num(st.reps)!=='')d++}}return {p,d}};
-const grXPLog=l=>{const {p,d}=grPlan(l);return 40+Math.round(60*(p?Math.min(1,d/p):0))+(cardioDone(l)?80:0)+(l.fb&&(l.fb.note||l.fb.nrj)?10:0)+(l.pr?50:0)};
+const grXPLog=l=>{const {p,d}=grPlan(l);return 40+Math.round(60*(p?Math.min(1,d/p):0))+(cardioDone(l)?80:0)+(l.fb&&(l.fb.note||l.fb.nrj)?10:0)+(l.pr?50:0)+(l.day==='DEC'?100:0)};
 {const _xp=xpCalc;xpCalc=function(){const r=_xp();try{const t=today(),cnt=grCounted();for(const l of doneLogs()){if(!grNew(l.date)||!cnt.has(l.id))continue;const dv=grXPLog(l)-xpOfLog(l),d=(l.doneAt||'').slice(0,10)===t?t:l.date;r.all+=dv;if(d===t)r.day+=dv}r.all=Math.max(0,r.all);r.day=Math.max(0,r.day)}catch(e){}return r}}
 {const _a=actXP;actXP=x=>grNew(x.date)?Math.round(40+Math.min(60,Math.max(0,x.min|0))+(actCardio(x)?80:0)):_a(x)}
 window.__gr={xpl:id=>{const l=doneLogs().find(x=>x.id===id);return l?[grXPLog(l),xpOfLog(l)]:null},lm:()=>doneLogs().map(l=>[l.id,l.date,grMin(l),l.doneAt,l.t0]),stk:()=>grStreaks(),dw:ws=>duelWeek(ws),chk:()=>CHDEF.map(c=>c.k),dm:()=>duelMine(),cnt:()=>grCnt().length,rgch:()=>RGCH.map(x=>x[0]),xp:()=>xpCalc(),sess:()=>mySess().map(x=>x.date),req:i=>reqs(i),lvl:()=>S.st.lvl,elig:()=>eligible()};

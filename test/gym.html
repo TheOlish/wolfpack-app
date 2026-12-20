@@ -287,9 +287,17 @@ const GPROG={
 const GLEST={g_pull:2.5,g_cpull:2.5,g_dip:2.5,g_pu:2.5,g_apull:2.5,g_bwsq:2.5,g_rl:2,g_pist:2,g_sgb:2.5,g_hspu:0,g_tuck:1};
 const GPAT={SQ:'Squat',HI:'Charnière',GL:'Fessiers',LU:'Jambes unilatéral',PH:'Poussée',PV:'Épaules',RH:'Tirage',RV:'Dos',AR:'Biceps',TR:'Triceps',SH:'Épaules',CA:'Mollets',CO:'Gainage',MO:'Mobilité',PL:'Explosivité',CN:'Cardio express',MS:'Force en amplitude',ST:'Étirements',BX:'Boxe',RO:'Rotation'};
 const GDEF={name:'',prog:'forme',lvl:1,lieu:'S',days:3,dur:45,pains:[],cardio:'Tapis',quests:['sommeil','vert'],suivi:'complet',crea:'lapin',start:''};
+/* zones de douleur : k genou, b dos, s épaule, n nuque, e coude, w poignet, h hanche, a cheville */
+const GPAIN={genou:'k',dos:'b',epaule:'s',nuque:'n',coude:'e',poignet:'w',hanche:'h',cheville:'a'};
+{const X={w:['g_bp','g_pu','g_ipu','g_archp','g_dpu','g_dpu2','g_ppu','g_pike','g_hspu','g_bcurl','g_burp','g_mc','g_sprawl','g_dip','g_dipb','g_bag'],
+ e:['g_dip','g_dipb','g_dext','g_tpd','g_curl','g_bcurl','g_dpu','g_pull','g_cpull','g_mup','g_archp','g_hspu','g_bag'],
+ h:['g_bsq','g_dl','g_pist','g_cos','g_pgob','g_dsq','g_pig','g_wl','g_bss','g_jsq','g_lfl','g_bj'],
+ a:['g_jsq','g_bj','g_rope','g_burp','g_jj','g_sprawl','g_calf','g_pist','g_wl','g_mc'],
+ n:['g_ohp','g_dohp','g_pike','g_hspu','g_bsq','g_dext','g_mup']};
+ for(const [f,ids] of Object.entries(X))for(const k of ids)if(GLIB[k]&&!GLIB[k][3].includes(f))GLIB[k][3]+=f}
 function gymCfg(){try{const c=JSON.parse(localStorage.getItem('gym_cfg')||'null');if(c)return {...GDEF,...c}}catch(e){}return {...GDEF}}
 function gymPick(pat,cfg,used,day){day=day||new Set();
- const pl=cfg.lieu,bad=(cfg.pains||[]).map(p=>({genou:'k',dos:'b',epaule:'s'})[p]).filter(Boolean);
+ const pl=cfg.lieu,bad=(cfg.pains||[]).map(p=>GPAIN[p]).filter(Boolean);
  const bw=(GPROG[cfg.prog]||{}).bw;
  const ok=k=>{const e=GLIB[k];if(e[1]!==pat||day.has(k))return false;if(bw&&e[4]!==0)return false;if(!e[2].includes(pl)&&!(pl==='S'&&e[2].includes('H'))&&!(bw&&e[2].includes('P')))return false;if((cfg.lvl<2||(GPROG[cfg.prog]||{}).nx)&&e[3].includes('x'))return false;return !bad.some(f=>e[3].includes(f))};
  let c=Object.keys(GLIB).filter(ok);
@@ -311,7 +319,7 @@ function gymProg(cfg){
    const bw=GLIB[v[0]][4]===0,sec=/secondes/.test(GLIB[v[0]][0]);
    ex.push({id:p+d+i,v,t:'dp',sets:Math.max(2,sets),rr:GLIB[v[0]][7]?GLIB[v[0]][7].slice():p==='MO'?[6,10]:sec?[20,40]:k==='c'?[8,15]:/^g_(pull|dip|negp)$/.test(v[0])?[4,10]:bw&&k!=='p'?(k==='m'?[8,15]:[10,20]):[R[0],R[1]],rpe:k==='c'?7:rpe,rest:R[3],c:GLIB[v[0]][6]})});
   const fm=G.fin.map(x=>Math.round(x*(cfg.dur===30?.6:cfg.dur>=60?1.3:1)));
-  FIN['f'+key]={m:cfg.cardio||'Tapis',v:fm,dl:Math.round(fm[0]*.7)};
+  const cl=(Array.isArray(cfg.cardio)?cfg.cardio:[cfg.cardio]).filter(Boolean);FIN['f'+key]={m:cl.length?cl[d%cl.length]:'Tapis',v:fm,dl:Math.round(fm[0]*.7)};
   const names=[...new Set(ex.filter(e=>!/^(CO|MO|ST)/.test(e.id)).map(e=>GPAT[e.id.slice(0,2)]))].slice(0,3);
   P[key]={n:`Séance ${String.fromCharCode(65+d)} — ${G.n}`,s:names.join(', ')+(ex.some(e=>/^CO/.test(e.id))?' + gainage':''),min:cfg.dur,fin:'f'+key,ex}}
  return {P,FIN,G}}
@@ -650,7 +658,7 @@ function vSess(){
  const c=ctx(),cur=S.cur,day=P[cur.day];const mid=1+seeded(cur.id,Math.max(1,day.ex.length-2));
  let h=`<div class="wrap"><div class="top"><span class="pill">${cur.day}</span><span class="pill">${fmtD(cur.date)}</span>${cur.recup?'<span class="pill" style="color:var(--acc2)">Mode récup</span>':''}</div>
  <h1 style="font-size:32px;margin:6px 0 4px">${esc(day.n)}</h1><p class="sm mut" style="margin:0 0 10px">À gauche ce qui est prévu, à droite ce que tu fais. Charge prévue soulevée ? Remplis juste les reps.</p>
- <div class="card regles"><div><b>Sortie de nuit / fatigué</b><div class="xs mut">Mode récup : charges allégées, une rep de marge en plus, aucune pénalité.</div></div><button class="sw${cur.recup?' on':''}" data-act="recup" role="switch" aria-checked="${cur.recup?'true':'false'}" aria-label="Mode récup"></button></div>`;
+ <div class="card regles"><div><b>Fatigué(e) aujourd’hui ?</b><div class="xs mut">Mode récup : charges allégées, une rep de marge en plus, aucune pénalité.</div></div><button class="sw${cur.recup?' on':''}" data-act="recup" role="switch" aria-checked="${cur.recup?'true':'false'}" aria-label="Mode récup"></button></div>`;
  day.ex.forEach((sl,ix)=>{const key=keyIn(cur,sl);const ent=key&&cur.ex[key];if(!ent)return;const pr=presc(sl,c,cur.recup);
   if(ix===mid)h+=loveCard(LOVE[seeded(cur.id+'x',LOVE.length)]);
   let line,tag='';
@@ -796,7 +804,7 @@ function showNews(){
  <ul><li><b>XP et niveaux</b> : chaque série, chaque séance, chaque bilan te fait monter. Le cardio rapporte <b>double XP</b> (ton point faible, ta priorité).</li>
  <li><b>Quêtes du jour</b> : pas, eau, sommeil, et rester sous l’objectif cigarettes (qui baisse à chaque bloc).</li>
  <li><b>Évolutions</b> : quand tu as le niveau, l’app te propose d’évoluer. C’est toujours toi qui valides.</li>
- <li><b>Sortie de nuit / fatigué</b> : un bouton en début de séance qui allège les charges, sans pénalité.</li>
+ <li><b>Fatigué(e) aujourd’hui ?</b> : un bouton en début de séance qui allège les charges, sans pénalité.</li>
  <li><b>Choix de l’exo</b> sous chaque mouvement. Machine jamais faite ? L’app estime ta charge d’après tes autres exos.</li>
  <li><b>Kettlebell</b> qui monte en grade (24 → 32 kg) et <b>cardio</b> noté : machine, minutes, niveau.</li></ul>
  <button class="btn full" data-act="newsok">C’est parti</button></div>`;
@@ -1027,8 +1035,20 @@ function duelWeek(ws){ombreSync();const ms=mySess();return {m:duelPts(ms,S.check
 const ombreImg=lvl=>`<img src="${SPR_IMG[Math.max(0,Math.min(4,lvl|0))]}" alt="L’Ombre" style="width:100%;height:100%;object-fit:contain;filter:brightness(0) drop-shadow(0 0 8px rgba(155,92,255,.85))">`;
 {const _dm=duelMine;duelMine=function(){const r=_dm();r.name=GN;r.anim=GCFG.crea;return r}}
 /* quêtes : eau + pas, plus les 2 habitudes choisies */
-const GQ={sommeil:{t:'7 h de sommeil'},cig:{t:'Moins de cigarettes qu’hier',m:'même une de moins, c’est gagné',b:1},vert:{t:'Des légumes à 2 repas',m:'midi et soir',b:1},lecture:{t:'10 minutes de lecture',m:'un livre, pas un écran',b:1},
- sucre:{t:'Zéro sucre ajouté',m:'ni sodas, ni bonbons, ni gâteaux',b:1,ic:'🍬'},alcool:{t:'Zéro alcool aujourd’hui',m:'eau, thé, café, sans alcool',b:1,ic:'🍷'},ecran:{t:'Pas d’écran au lit',m:'téléphone posé 30 min avant de dormir',b:1,ic:'📵'},medit:{t:'5 minutes de méditation',m:'assis, respire, c’est tout',b:1,ic:'🧘'}};
+const GQ={
+ etire:{t:'Étire-toi 10 min',m:'quand tu veux dans la journée',b:1,ic:'🤸'},gain:{t:'Gainage : 3 min',m:'planche, en une ou plusieurs fois',b:1,ic:'🧱'},dehors:{t:'Sors 15 min dehors',m:'à la lumière du jour',b:1,ic:'🌤️'},
+ escalier:{t:'Prends les escaliers',m:'zéro ascenseur aujourd’hui',b:1,ic:'🪜'},bouge:{t:'Lève-toi toutes les heures',m:'si tu passes la journée assis',b:1,ic:'🚶'},mobil:{t:'Mobilité au réveil : 5 min',m:'hanches, épaules, dos',b:1,ic:'🌀'},
+ sommeil:{t:'7 h de sommeil'},coucher:{t:'Couché avant 23 h',m:'lumière éteinte',b:1,ic:'🌙'},lever:{t:'Lève-toi à heure fixe',m:'même heure qu’hier, à 30 min près',b:1,ic:'⏰'},
+ ecran:{t:'Pas d’écran au lit',m:'téléphone posé 30 min avant de dormir',b:1,ic:'📵'},sieste:{t:'Une sieste de 20 min',m:'pas plus, pour rester en forme',b:1,ic:'😴'},cafe:{t:'Pas de café après 14 h',m:'thé, eau ou déca',b:1,ic:'☕'},
+ vert:{t:'Un légume à chaque repas',m:'cru, cuit, en soupe : tout compte',b:1,ic:'🥦'},prot:{t:'Des protéines à chaque repas',m:'œufs, viande, poisson, laitages ou légumineuses',b:1,ic:'🍳'},fruit:{t:'Mange un fruit',m:'entier, pas en jus',b:1,ic:'🍎'},
+ cuisine:{t:'Cuisine un repas maison',m:'au moins un repas fait maison',b:1,ic:'🍲'},petitdej:{t:'Petit-déj protéiné',m:'œufs, skyr, fromage blanc…',b:1,ic:'🥚'},sucre:{t:'Zéro sucrerie',m:'ni bonbons, ni gâteaux, ni viennoiseries',b:1,ic:'🍬'},
+ soda:{t:'Zéro soda',m:'ni jus sucrés, ni boissons énergisantes',b:1,ic:'🥤'},grignot:{t:'Pas de grignotage',m:'rien entre les repas, sauf une collation prévue',b:1,ic:'🚫'},fastfood:{t:'Pas de fast-food',m:'même pas une petite frite',b:1,ic:'🍔'},
+ cig:{t:'Moins de cigarettes qu’hier',m:'même une de moins, c’est gagné',b:1,ic:'🚬'},alcool:{t:'Zéro alcool',m:'eau, thé, café ou sans alcool',b:1,ic:'🍷'},ecranj:{t:'Moins d’écran que d’habitude',m:'sous ton temps d’écran habituel',b:1,ic:'📱'},
+ reseaux:{t:'Réseaux sociaux : 30 min max',m:'TikTok, Insta, X : tout compte',b:1,ic:'📲'},
+ lecture:{t:'Lis 10 pages',m:'un livre, pas un écran',b:1,ic:'📖'},medit:{t:'Médite 5 min',m:'assis, tu respires, c’est tout',b:1,ic:'🧘'},respir:{t:'Respiration : 3 min',m:'inspire 4 s, expire 6 s',b:1,ic:'🌬️'},
+ journal:{t:'Écris 3 lignes de journal',m:'ce qui s’est passé, ce que tu ressens',b:1,ic:'📓'},gratitude:{t:'Note 3 bonnes choses',m:'de ta journée, même petites',b:1,ic:'✨'},proche:{t:'Appelle un proche',m:'un vocal compte aussi',b:1,ic:'📞'},range:{t:'Range 10 min',m:'ta chambre, ton bureau, ton sac',b:1,ic:'🧹'}};
+/* le catalogue des habitudes, rangé par famille (quiz d'arrivée et choix du lundi) */
+const GQFAM=[['Bouger',['etire','gain','dehors','escalier','bouge','mobil']],['Sommeil et récup',['sommeil','coucher','lever','ecran','sieste','cafe']],['Assiette',['vert','prot','fruit','cuisine','petitdej','sucre','soda','grignot','fastfood']],['Addictions et écrans',['cig','alcool','ecranj','reseaux']],['Mental',['lecture','medit','respir','journal','gratitude','proche','range']]];
 let GQMAX=()=>2;const GQK=()=>(GCFG.quests||[]).filter(k=>GQ[k]).slice(0,GQMAX());
 if((GCFG.lvl|0)<=1)STEPS.splice(0,3,6000,7000,8000);
 function qDone(q,c){q=q||{};const o={pas:num(q.pas)>=STEPS[c.b-1],eau:num(q.eau)>=(S.cfg.eau||2.5)};for(const k of GQK())o[k]=k==='sommeil'?num(q.sommeil)>=7:!!q[k];return o}
@@ -1085,24 +1105,24 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act=set1
 const GQZ=[
  {k:'name',q:'Comment je dois t’appeler ?',type:'text',ph:'Ton prénom ou ton pseudo'},
  {k:'goals',q:'Tes objectifs ? (2 maximum)',multi:2,o:[['Perdre du gras','perte'],['Prendre du muscle','masse'],['Devenir plus fort','force'],['Être en forme, en meilleure santé','forme'],['Muscler fessiers et jambes','fessiers'],['Être plus explosif','explo'],['Gagner en souplesse','mobilite'],['Progresser dans mon sport','sport']]},
- {k:'sport',q:'Tu pratiques déjà un de ces sports ?',o:[['Aucun pour l’instant','aucun'],['Musculation','muscu'],['Course à pied','running'],['Natation','natation'],['Boxe ou sport de combat','combat'],['Street workout','street'],['CrossFit ou sport mixte','hybride'],['Yoga, danse ou gym douce','mobilite'],['Foot, basket, sprint (sports explosifs)','explo']]},
+ {k:'sport',q:'Tu pratiques déjà un ou plusieurs de ces sports ? (3 maximum)',multi:3,o:[['Aucun pour l’instant',''],['Musculation','muscu'],['Course à pied','running'],['Natation','natation'],['Boxe ou sport de combat','combat'],['Street workout','street'],['CrossFit ou sport mixte','hybride'],['Yoga, danse ou gym douce','mobilite'],['Foot, basket, sprint (sports explosifs)','explo']]},
  {k:'prog',q:'Ton programme',o:[['Prendre du muscle','masse'],['Gagner en force','force'],['Perdre du gras','perte'],['Fessiers et jambes','fessiers'],['Être en forme','forme'],['Explosivité','explo'],['Sports de combat, boxe','combat'],['Street workout, poids du corps','street'],['Souplesse et mobilité','mobilite'],['Courir plus loin','running'],['Nager','natation'],['Un peu de tout','hybride']]},
  {k:'lvl',q:'Ton niveau en musculation ?',o:[['Débutant (jamais ou moins de 6 mois)',1],['Intermédiaire (6 mois à 2 ans)',2],['Confirmé (plus de 2 ans)',3]]},
  {k:'lieu',q:'Où tu t’entraînes surtout ?',o:[['En salle','S'],['À la maison, avec des haltères','H'],['Sans matériel (maison, parc)','P']]},
  {k:'days',q:'Combien de séances par semaine ?',o:[['2',2],['3',3],['4',4],['5',5],['6 ou plus',6]]},
  {k:'dur',q:'Combien de temps par séance ?',o:[['30 min',30],['45 min',45],['1 h',60],['Plus d’1 h',75]]},
- {k:'pains',q:'Une douleur à ménager ?',multi:1,o:[['Aucune',''],['Genou','genou'],['Dos','dos'],['Épaule','epaule']]},
- {k:'cardio',q:'Ton cardio préféré ?',o:[['Tapis','Tapis'],['Vélo','Vélo'],['Rameur','Rameur'],['Elliptique','Elliptique'],['Marche rapide','Marche rapide'],['Course dehors','Course dehors'],['Corde à sauter','Corde à sauter']]},
- {k:'quests',q:'Choisis 3 habitudes à travailler',multi:3,o:[['Mieux dormir','sommeil'],['Moins fumer','cig'],['Plus de légumes','vert'],['Moins de sucre','sucre'],['Moins d’alcool','alcool'],['Moins d’écrans le soir','ecran'],['Lire','lecture'],['Méditer','medit']]},
+ {k:'pains',q:'Une douleur ou une blessure à ménager ?',multi:9,o:[['Aucune',''],['Genou','genou'],['Dos','dos'],['Épaule','epaule'],['Nuque ou cou','nuque'],['Coude','coude'],['Poignet','poignet'],['Hanche','hanche'],['Cheville ou pied','cheville'],['Autre zone','autre']]},
+ {k:'cardio',q:'Tes cardios préférés ? (3 maximum)',multi:3,o:[['Tapis','Tapis'],['Vélo','Vélo'],['Rameur','Rameur'],['Elliptique','Elliptique'],['Marche rapide','Marche rapide'],['Course dehors','Course dehors'],['Corde à sauter','Corde à sauter']]},
+ {k:'quests',q:'Choisis 3 quêtes du quotidien',multi:3,fam:1,o:GQFAM.flatMap(([f,ks])=>ks.filter(k=>GQ[k]).map(k=>[GQ[k].t,k]))},
  {k:'suivi',q:'Ton suivi idéal ?',o:[['Complet : charges, séries, progression','complet'],['Simple : l’essentiel, sans prise de tête','simple']]},
  {k:'style',q:'Ton style ?',o:[['Calme et régulier','calme'],['Explosif','explo'],['Compétiteur','compet'],['À mon rythme','rythme'],['Je repousse souvent à demain','repousse']]}];
 const GANI={paresseux:{n:'Le Paresseux',t:'Lent mais inarrêtable.'},gorille:{n:'Le Gorille',t:'La masse et la puissance.'},loup:{n:'Le Loup',t:'La force brute.'},lapin:{n:'Le Lapin',t:'Remise en forme et régularité.'},panthere:{n:'La Panthère',t:'Explosive et agile.'},aigle:{n:'L’Aigle',t:'L’endurance, voir loin.'},requin:{n:'Le Requin',t:'Infatigable, toujours en mouvement.'},taureau:{n:'Le Taureau',t:'Des jambes et des fessiers en acier.'},serpent:{n:'Le Serpent',t:'Souple, fluide, insaisissable.'},kangourou:{n:'Le Kangourou',t:'Les poings, les appuis et le souffle.'},chimpanze:{n:'Le Chimpanzé',t:'Maître de la barre et du poids du corps.'},araignee:{n:'L’Araignée',t:'Agile, touche-à-tout, elle grimpe partout.'}};
 /* un programme nouveau n'apparaît que quand les images de sa créature sont prêtes */
 function gzOk(k){const g=GPROG[k];return !g||!g.nw||GHAS(g.cr)}
 /* programmes classés d'après les objectifs et le sport pratiqué : le premier est recommandé */
-function gzRank(){const sc={},add=(k,v)=>{if(GPROG[k]&&gzOk(k))sc[k]=(sc[k]||0)+v};const g=GZ.a.goals||[],sp=GZ.a.sport;
+function gzRank(){const sc={},add=(k,v)=>{if(GPROG[k]&&gzOk(k))sc[k]=(sc[k]||0)+v};const g=GZ.a.goals||[],sps=[].concat(GZ.a.sport||[]).filter(x=>x&&x!=='aucun');
  g.forEach((x,i)=>{if(x!=='sport')add(x,i?3:4)});
- if(sp==='muscu'){add('force',g.includes('force')?3:1);add('masse',g.includes('masse')?3:1)}else if(sp&&sp!=='aucun')add(sp,g.includes('sport')?7:2);
+ sps.forEach((sp,i)=>{const w=i?.6:1;if(sp==='muscu'){add('force',(g.includes('force')?3:1)*w);add('masse',(g.includes('masse')?3:1)*w)}else add(sp,(g.includes('sport')?7:2)*w)});
  if(!Object.keys(sc).length)add('forme',1);
  const P=GQZ.find(q=>q.k==='prog');return P.o.filter(([t,v])=>gzOk(v)).map(o=>[o,sc[o[1]]||0]).sort((a,b)=>b[1]-a[1]).map(([o,n],i)=>[o,n,i])}
 const GSTY={calme:{paresseux:2,requin:2},explo:{panthere:3},compet:{loup:2,gorille:2,taureau:1},rythme:{lapin:3,paresseux:1},repousse:{paresseux:4}};
@@ -1116,31 +1136,37 @@ function gzStep(){const el=document.getElementById('qz');if(!el)return;const Q=G
   el.innerHTML=`<div class="qzbox">${gzHead(GZ.i?'nz-pense.webp':'nz-montre.webp',`${intro}Question ${GZ.i+1} sur ${GQZ.length}.`)}<h2>${esc(Q.q)}</h2>
   ${Q.type==='text'?`<input id="gzname" maxlength="18" placeholder="${esc(Q.ph)}" value="${esc(cur||'')}" style="width:100%;font-size:17px;padding:14px;border-radius:12px"><button class="btn full" style="margin-top:12px" data-gz="next">Continuer</button>`
   :Q.k==='prog'?(()=>{const R=gzRank();GZ.po=R.map(r=>r[0]);const n=R.filter(r=>r[1]>0).length;return R.map(([[t,v],sc],j)=>`${j===n&&n?'<p class="qzsep">Autres programmes</p>':''}<button class="qzo${j===0?' rec':''}" data-gz="opt" data-j="${j}">${j===0?'<em>RECOMMANDÉ POUR TOI</em>':''}${esc((GPROG[v]||{}).n||t)}</button>`).join('')})()
-  :Q.o.map(([t,v],j)=>`<button class="qzo${Q.multi&&(cur||[]).includes(v)?' on':''}" data-gz="opt" data-j="${j}">${esc(t)}</button>`).join('')+(Q.multi?`<button class="btn full" style="margin-top:10px" data-gz="next">Continuer</button>`:'')}
+  :(Q.fam?GQFAM.map(([f,ks])=>`<p class="qzsep">${esc(f)}</p><div class="qzg">${ks.map(k=>{const j=Q.o.findIndex(o=>o[1]===k);return j<0?'':`<button class="qzo${(cur||[]).includes(k)?' on':''}" data-gz="opt" data-j="${j}">${GQ[k].ic?`<i>${GQ[k].ic}</i>`:''}${esc(Q.o[j][0])}</button>`}).join('')}</div>`).join(''):Q.o.map(([t,v],j)=>`<button class="qzo${Q.multi&&(cur||[]).includes(v)?' on':''}" data-gz="opt" data-j="${j}">${esc(t)}</button>`).join(''))+(Q.k==='pains'&&(cur||[]).includes('autre')?`<input id="gzpain" maxlength="60" placeholder="Quelle zone ? (ex. : mollet, bas du dos…)" value="${esc(GZ.a.painTxt||'')}" style="width:100%;margin-top:10px;font-size:16px;padding:12px;border-radius:12px"><p class="xs mut" style="margin:6px 2px 0">Pendant tes séances, le bouton « Ça fait mal ? » remplace un exercice gênant en un toucher.</p>`:'')+(Q.multi?`<button class="btn full" style="margin-top:10px" data-gz="next">Continuer</button>`:'')}
   ${GZ.i?`<button class="mini" data-gz="back">← Retour</button>`:(ME?'':`<button class="mini" data-gz="have">J’ai déjà un compte : me connecter</button>`)}</div>`;
   if(Q.type==='text')setTimeout(()=>{const i=document.getElementById('gzname');i&&i.focus()},50);return}
  if(!GZ.crea){const sc={};const add=(k,v)=>sc[k]=(sc[k]||0)+v;
   const pc=(GPROG[GZ.a.prog]||{}).cr;if(pc&&GHAS(pc))add(pc,4);for(const [k,v] of Object.entries(GSTY[GZ.a.style]||{}))add(k,v);
   if(GZ.a.lieu!=='S')add('paresseux',1),add('lapin',1);if(GZ.a.lvl===1)add('lapin',1);if(GZ.a.lvl===3)add('loup',1),add('gorille',1);
   const top=Object.keys(GANI).filter(GHAS).sort((a,b)=>(sc[b]||0)-(sc[a]||0)).slice(0,3);
-  el.innerHTML=`<div class="qzbox">${gzHead('nz-content.webp','Voilà les 3 créatures qui te ressemblent le plus. Elle grandira avec chacune de tes séances.')}
-  ${top.map((k,i)=>`<button class="qzc" data-gz="crea" data-k="${k}"><img src="dojo-${k}.jpg" alt=""><span><b>${i?'':'<em>LE PLUS PROCHE</em>'}${esc(GANI[k].n)}</b><small>${esc(GANI[k].t)}</small></span></button>`).join('')}
+  const card=(k,i)=>`<button class="qzc" data-gz="crea" data-k="${k}"><img class="qzcr" src="creatures/${k}0.png" alt=""><span><b>${i===0?'<em>LE PLUS PROCHE</em>':''}${esc(gLine(k)[0])} <small class="qzan">· ${esc(GANI[k].n)}</small></b><small>${esc(GANI[k].t)}</small></span></button>`;
+  const rest=Object.keys(GANI).filter(k=>GHAS(k)&&!top.includes(k));
+  el.innerHTML=`<div class="qzbox">${gzHead('nz-content.webp','Voilà les 3 créatures qui te ressemblent le plus. Elle grandira et évoluera avec chacune de tes séances.')}
+  ${top.map(card).join('')}
+  ${GZ.all?`<p class="qzsep">Toutes les autres créatures</p><div class="qzall">${rest.map(k=>`<button class="qzm" data-gz="crea" data-k="${k}"><img src="creatures/${k}0.png" alt=""><b>${esc(gLine(k)[0])}</b><small>${esc(GANI[k].n)}</small></button>`).join('')}</div>`:`<button class="btn ghost full" style="margin-top:6px" data-gz="all">Voir toutes les créatures (${rest.length+top.length})</button>`}
   <button class="mini" data-gz="back">← Retour</button></div>`;return}
  const G=GPROG[GZ.a.prog]||GPROG.forme,L=['','Débutant','Intermédiaire','Confirmé'][GZ.a.lvl],lieu={S:'en salle',H:'à la maison avec haltères',P:'sans matériel'}[GZ.a.lieu];
  el.innerHTML=`<div class="qzbox">${gzHead('nz-montre.webp',`Parfait${GZ.a.name?' '+esc(GZ.a.name):''}. Voici ton programme. Tu pourras le changer plus tard depuis le menu.`)}
- <div class="qzrec"><img src="dojo-${GZ.crea}.jpg" alt=""><div><b>${esc(GANI[GZ.crea].n)}</b><span>Programme <b>${esc(G.n)}</b> · ${L}</span>${G.need?`<span>${esc(G.need)}</span>`:''}<span>${GZ.a.days} séances par semaine · ${GZ.a.dur>60?'plus d’1 h':GZ.a.dur+' min'} · ${lieu}</span>${(GZ.a.pains||[]).length?`<span>Exercices adaptés : ${GZ.a.pains.map(p=>({genou:'genou',dos:'dos',epaule:'épaule'})[p]).join(', ')}</span>`:''}</div></div>
+ <div class="qzrec"><img class="qzcr" src="creatures/${GZ.crea}0.png" alt=""><div><b>${esc(GANI[GZ.crea].n)}</b><span>Programme <b>${esc(G.n)}</b> · ${L}</span>${G.need?`<span>${esc(G.need)}</span>`:''}<span>${GZ.a.days} séances par semaine · ${GZ.a.dur>60?'plus d’1 h':GZ.a.dur+' min'} · ${lieu}</span>${(GZ.a.pains||[]).length?`<span>Exercices adaptés : ${GZ.a.pains.map(p=>p==='autre'?(GZ.a.painTxt||'autre zone'):({genou:'genou',dos:'dos',epaule:'épaule',nuque:'nuque',coude:'coude',poignet:'poignet',hanche:'hanche',cheville:'cheville'})[p]).join(', ')}</span>`:''}</div></div>
  <label class="xs" style="display:block;margin:14px 2px 6px;opacity:.8">Changer de programme</label><select id="gzprog" style="width:100%;padding:12px;border-radius:12px;font-size:15px">${Object.entries(GPROG).filter(([k])=>gzOk(k)).map(([k,g])=>`<option value="${k}"${k===GZ.a.prog?' selected':''}>${esc(g.n)}</option>`).join('')}</select>
  <button class="btn full" style="margin-top:14px" data-gz="go">C’est parti !</button><button class="mini" data-gz="back">← Retour</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!b)return;e.preventDefault();e.stopPropagation();const act=b.dataset.gz,Q=GQZ[GZ.i];
  if(act==='back'){if(GZ.crea&&GZ.i>=GQZ.length)GZ.crea=null;else GZ.i=Math.max(0,GZ.i-1);return gzStep()}
  if(act==='opt'){const v=(Q.k==='prog'&&GZ.po?GZ.po:Q.o)[+b.dataset.j][1];
-  if(Q.multi){let cur=GZ.a[Q.k]||[];if(v===''){cur=[]}else{cur=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v];if(Q.multi>1&&cur.length>Q.multi)cur=cur.slice(-Q.multi)}GZ.a[Q.k]=cur;return gzStep()}
+  if(Q.multi){{const t=document.getElementById('gzpain');if(t)GZ.a.painTxt=t.value}let cur=GZ.a[Q.k]||[];if(v===''){cur=[]}else{cur=cur.includes(v)?cur.filter(x=>x!==v):[...cur,v];if(Q.multi>1&&cur.length>Q.multi)cur=cur.slice(-Q.multi)}GZ.a[Q.k]=cur;return gzStep()}
   GZ.a[Q.k]=v;GZ.i++;return gzStep()}
  if(act==='next'){if(Q&&Q.type==='text'){const v=(document.getElementById('gzname').value||'').trim();if(!v){toast('Écris ton prénom ou ton pseudo.');return}GZ.a.name=v}
-  if(Q&&Q.k==='quests'&&(GZ.a.quests||[]).length<3){toast('Choisis 3 habitudes.');return}
+  if(Q&&Q.k==='quests'&&(GZ.a.quests||[]).length<3){toast('Choisis 3 quêtes.');return}
   if(Q&&Q.k==='goals'&&!(GZ.a.goals||[]).length){toast('Choisis au moins un objectif.');return}
-  if(Q&&Q.k==='pains')GZ.a.pains=GZ.a.pains||[];GZ.i++;return gzStep()}
+  if(Q&&Q.k==='cardio'&&!(GZ.a.cardio||[]).length){toast('Choisis au moins un cardio.');return}
+  if(Q&&Q.k==='pains'){GZ.a.pains=GZ.a.pains||[];const t=document.getElementById('gzpain');GZ.a.painTxt=t?(t.value||'').trim().slice(0,60):'';if(!GZ.a.pains.includes('autre'))GZ.a.painTxt=''}
+  GZ.i++;return gzStep()}
  if(act==='have'){try{sessionStorage.setItem('gz_have','1')}catch(e){}const q=document.getElementById('qz');q&&q.remove();if(!ME&&typeof loginView==='function')loginView();return}
+ if(act==='all'){GZ.all=1;return gzStep()}
  if(act==='crea'){GZ.crea=b.dataset.k;return gzStep()}
  if(act==='go'){const prog=(document.getElementById('gzprog')||{}).value||GZ.a.prog;
   const cfg={...GDEF,...GZ.a,prog,crea:GZ.crea,start:today(),at:Date.now()};delete cfg.style;
@@ -1154,6 +1180,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!
 #qz .nzname{position:absolute;top:-11px;left:12px;background:#c9a24a;color:#1a1208;font:900 10px/1 Inter,sans-serif;letter-spacing:.14em;padding:5px 8px;border-radius:6px}#qz .qzhd p{margin:0;font:500 14px/1.4 Inter,sans-serif}
 #qz h2{font-size:22px;margin:6px 2px 12px;color:#f6efe2;text-transform:none}
 #qz .qzo{display:block;width:100%;text-align:left;margin:8px 0;padding:14px 16px;border-radius:12px;border:1.5px solid rgba(201,162,74,.55);background:rgba(255,255,255,.04);color:#f6efe2;font:700 16px Inter,sans-serif;cursor:pointer}
+#qz .qzg{display:grid;grid-template-columns:1fr 1fr;gap:8px}#qz .qzg .qzo{margin:0;padding:11px 12px;font-size:14px;line-height:1.25}#qz .qzo i{display:block;font-style:normal;font-size:20px;margin-bottom:3px}
+#qz .qzc img.qzcr,#qz .qzrec img.qzcr{object-fit:contain;background:radial-gradient(circle at 50% 60%,rgba(245,196,81,.18),transparent 70%)}#qz .qzan{display:inline;font-weight:600;opacity:.7}
+#qz .qzall{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}#qz .qzm{appearance:none;border:1.5px solid rgba(201,162,74,.45);background:rgba(255,255,255,.04);border-radius:12px;padding:8px 4px;color:#f6efe2;text-align:center}
+#qz .qzm img{width:100%;aspect-ratio:1;object-fit:contain}#qz .qzm b{display:block;font:800 13px Inter,sans-serif}#qz .qzm small{display:block;font-size:11px;opacity:.7}
 #qz .qzo.rec{border-color:#f5c451;background:rgba(245,196,81,.12)}#qz .qzo em{display:block;font-style:normal;font-size:10px;letter-spacing:.14em;color:#f5c451;margin-bottom:3px}#qz .qzsep{margin:16px 2px 2px;font:700 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
 #qz .qzo.on{background:rgba(245,196,81,.2);border-color:#f5c451}#qz .qzo.on::after{content:' ✓';color:#f5c451}
 #qz .qzc{display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;width:100%;text-align:left;margin:10px 0;padding:8px;border-radius:14px;border:1.5px solid rgba(201,162,74,.55);background:rgba(255,255,255,.04);color:#f6efe2;cursor:pointer}
@@ -2088,14 +2118,14 @@ async function lgLoad(force){if(typeof SB==='undefined'||!SB||!ME||LG.busy)retur
  try{const {data,error}=await SB.rpc('league');if(!error&&Array.isArray(data)){LG.rows=data;LG.at=Date.now();if(S.view==='duel')rerender()}}catch(e){}LG.busy=0}
 function lgMine(ws){try{const w=duelWeek(ws);return (w.f||w.m).t}catch(e){return 0}}
 function lgHTML(){
- if(!LG.rows){setTimeout(()=>lgLoad(),30);return ''}const GRP=APP==='gym'?['gym']:['fre','oli','dar'];const rows0=LG.rows.filter(r=>GRP.includes(r.app));if(rows0.length<(APP==='gym'?2:3))return APP==='gym'?`<div class="card lgcard"><h2>Ligue Gymonsters</h2><p class="sm" style="margin:0">La ligue se remplit : dès qu’un autre testeur arrive, vous êtes classés ensemble chaque semaine.</p></div>`:'';
+ if(!LG.rows){setTimeout(()=>lgLoad(),30);return ''}const GRP=APP==='gym'?['gym']:['fre','oli','dar'];const rows0=LG.rows.filter(r=>GRP.includes(r.app));if(rows0.length<(APP==='gym'?1:3))return APP==='gym'?`<div class="card lgcard"><h2>Ligue Gymonsters</h2><p class="sm" style="margin:0">La ligue se remplit : dès qu’un autre testeur arrive, vous êtes classés ensemble chaque semaine.</p></div>`:'';
  const ws=wkStart(today()),lw=addD(ws,-7),me=VIEW?'':APP;const isMe=r=>APP==='gym'?r.name===GN0:r.app===me;
  const R=rows0.map(r=>({...r,pts:isMe(r)?lgMine(ws):+((r.wk||{})[ws]||0),last:(r.wk||{})[lw]})).sort((a,b)=>b.pts-a.pts||a.name.localeCompare(b.name));
  const md=['🥇','🥈','🥉'];
  const lastOk=R.every(r=>typeof r.last==='number'),lastW=lastOk?R.slice().sort((a,b)=>b.last-a.last)[0]:null;
  return `<div class="card lgcard"><h2>${APP==='gym'?'Ligue Gymonsters':'Ligue'} · semaine du ${fmtD(ws)}</h2>${R.map((r,i)=>`<div class="lgrow${isMe(r)?' me':''}"><span class="lgm">${md[i]||i+1}</span><span class="lgi">${r.app==='gym'&&typeof gRowImg==='function'?`<img src="${gRowImg(r.crea,r.lvl)}" alt="" style="width:100%;height:100%;object-fit:contain">`:oppImg(r.app,r.lvl)}</span><span class="lgn"><b>${esc(r.name)}${isMe(r)?' <small>(toi)</small>':''}</b><small>${esc(r.crea||'')}${r.status?' · '+esc(r.status):''}</small></span><b class="lgp">${r.pts}</b></div>`).join('')}
  ${lastW&&lastW.last>0?`<p class="xs mut" style="margin:10px 0 0">Semaine dernière : ${esc(lastW.name)} en tête avec ${lastW.last} pts.</p>`:''}
- <p class="xs mut" style="margin:6px 0 0">Mêmes points que le duel. Les scores des autres se mettent à jour quand ils ouvrent leur appli.</p></div>`}
+ ${APP==='gym'&&R.length<10?`<p class="xs mut" style="margin:10px 0 0">Tous les joueurs Gymonsters sont classés ensemble. Invite tes potes avec ton code : plus vous êtes, plus la ligue est chaude.</p>`:''}<p class="xs mut" style="margin:6px 0 0">Mêmes points que le duel. Les scores des autres se mettent à jour quand ils ouvrent leur appli.</p></div>`}
 /* 2e duel d'Oli */
 const OPP2={name:'Darli',lvl:0,crea:'',status:'',logs:[],chk:[],quests:{},ch:{}};let OPP2_ID=null,OPP2_ON=false;
 function withOpp(O,fn){const keep={...OPP};Object.assign(OPP,O);try{return fn()}finally{Object.assign(OPP,keep)}}
@@ -2536,7 +2566,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act=pzgo
 {const _dm=duelMine;duelMine=function(){const r=_dm();try{r.pz=PZ().filter(p=>p.t>=addD(today(),-21)).map(p=>({f:p.f,t:p.t}))}catch(e){}return r}}
 
 /* ---------- douleur pendant une séance (Gymonsters) : sur chaque exercice, « Ça fait mal » propose une version plus douce ou l'arrêt de l'exercice, sans pénalité ---------- */
-const PNJ=['k','b','s'];
+const PNJ=['k','b','s','n','e','w','h','a'];
 const pnFlags=k=>{const e=(typeof GLIB!=='undefined'&&GLIB[k])||null;return e?PNJ.filter(f=>(e[3]||'').includes(f)):[]};
 function pnGentle(sl,cur){const pat=(GLIB[cur]||[])[1],pl=GCFG.lieu,bw=(GPROG[GCFG.prog]||{}).bw,f0=pnFlags(cur);
  const fits=k=>{const e=GLIB[k];if(!e||k===cur||e[1]!==pat)return false;if(!e[2].includes(pl)&&!(pl==='S'&&e[2].includes('H'))&&!(bw&&e[2].includes('P')))return false;return !e[3].includes('x')};
@@ -2577,7 +2607,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act^=pn]
  Object.defineProperty(P,'DEC',{value:{n:'Séance découverte',s:'Poids du corps, sans matériel, à la maison ou en salle',min:20,fin:'fDEC',ex},enumerable:false});
  FIN.fDEC={m:'Autre',v:[5,5,5],dl:5}}catch(e){}})();
 const decOffer=()=>{try{return !VIEW&&!doneLogs().length&&!S.logs.some(l=>l.day==='DEC'&&l.status==='done')}catch(e){return false}};
-{const _c=rgCTA;rgCTA=function(){let h=_c.apply(this,arguments);try{if(decOffer())h+=`<button class="card rgdec" data-act="start" data-d="DEC"><small>PAS ENCORE PRÊT POUR LA SALLE ?</small><b>Séance découverte · 20 min</b><span>Au poids du corps, sans matériel, même dans ton salon. Elle compte comme une vraie séance.</span><i aria-hidden="true">▶</i></button>`}catch(e){}return h}}
+{const _c=rgCTA;rgCTA=function(){let h=_c.apply(this,arguments);try{if(decOffer())h+=`<button class="card rgdec" data-act="start" data-d="DEC"><small>PAS ENCORE PRÊT POUR LA SALLE ?</small><b>Séance découverte · 20 min</b><span>Au poids du corps, sans matériel, même dans ton salon. Elle compte comme une vraie séance, avec +100 XP de bonus « premier pas ».</span><i aria-hidden="true">▶</i></button>`}catch(e){}return h}}
 (()=>{const st=document.createElement('style');st.textContent=`.rgdec{display:block;width:100%;text-align:left;position:relative;cursor:pointer;color:inherit;font:inherit;padding:14px 48px 14px 16px}.rgdec small{display:block;font-size:11px;letter-spacing:.08em;opacity:.7;font-weight:700}.rgdec b{display:block;font-size:18px;margin:4px 0 2px}.rgdec span{display:block;font-size:13px;opacity:.75}.rgdec i{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-style:normal;opacity:.8}`;document.head.appendChild(st)})();
 {const _v=vSess;vSess=function(){let h=_v.apply(this,arguments);try{if(S.cur&&S.cur.day==='DEC')h=h.replace(/Objectif : autre, 5 min/,'Bonus : 5 min de marche rapide ou de montée d’escaliers. À noter dans « Autre ».').replace(/<p class="sm mut" style="margin:0 0 10px">/,'<p class="sm mut" style="margin:0 0 10px">Ta première séance : vas-y tranquille, l’important c’est de la finir. ')}catch(e){}return h}}
 /* aperçu et séance : « Découverte » au lieu du code DEC, et les exercices en secondes affichés en secondes */
@@ -2702,13 +2732,6 @@ if(today()>=GR_FROM){
    .replace(/<b>\+\d+<\/b><\/div>/g,'</div>')}}}
 
 /* ---------- 5 quêtes par jour : marcher et boire (fixes) + 3 habitudes choisies dans un catalogue de 20, en 4 familles ---------- */
-Object.assign(GQ,{
- etire:{t:'S’étirer 10 minutes',m:'n’importe quel moment de la journée',b:1,ic:'🤸'},gain:{t:'Gainage 3 minutes',m:'planche, en une ou plusieurs fois',b:1,ic:'🧱'},dehors:{t:'Sortir 15 minutes dehors',m:'à la lumière du jour',b:1,ic:'🌤️'},
- coucher:{t:'Couché avant 23 h',m:'lumière éteinte',b:1,ic:'🌙'},lever:{t:'Se lever à heure fixe',m:'même heure qu’hier, à 30 min près',b:1,ic:'⏰'},
- prot:{t:'Des protéines à chaque repas',m:'œufs, viande, poisson, laitages ou légumineuses',b:1,ic:'🍳'},fruit:{t:'Un fruit',m:'entier, pas en jus',b:1,ic:'🍎'},cuisine:{t:'Cuisiner maison',m:'au moins un repas fait maison',b:1,ic:'🍲'},
- ecranj:{t:'Moins d’écrans dans la journée',m:'sous ton temps d’écran habituel',b:1,ic:'📱'},journal:{t:'Écrire 3 lignes de journal',m:'ce qui s’est passé, ce que tu ressens',b:1,ic:'📓'}});
-GQ.lecture.t='Lire 10 pages';GQ.medit.t='Méditer 5 minutes';GQ.sucre.t='Pas de sucrerie';GQ.alcool.t='Pas d’alcool';GQ.ecran.t='Pas d’écran 30 min avant de dormir';GQ.cig.t='Moins de cigarettes';GQ.sommeil.t='Dormir 7 h';
-const GQFAM=[['Corps',['etire','gain','dehors']],['Sommeil',['sommeil','coucher','ecran','lever']],['Alimentation',['vert','prot','fruit','cuisine','sucre','alcool']],['Esprit',['lecture','medit','ecranj','journal','cig']]];
 if(today()>=GR_FROM){GQMAX=()=>3;grQN=()=>2+GQK().length;
  try{const cur=(GCFG.quests||[]).filter(k=>GQ[k]);if(cur.length<3){const add=['etire','dehors','fruit','journal'].filter(k=>!cur.includes(k)).slice(0,3-cur.length);GCFG.quests=[...cur,...add];GCFG.at=Date.now();localStorage.setItem('gym_cfg',JSON.stringify(GCFG));setTimeout(()=>{try{if(ME&&SB&&!VIEW)put('state','gymcfg',GCFG)}catch(e){}},4000)}}catch(e){}
  rgDay=function(c,q,qd,nq){const N=grQN(),o=201*(1-Math.min(1,nq/N)),full=nq>=N;
@@ -2790,7 +2813,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-rg=wall]')
 
 /* ---------- XP équitable (validé le 20 déc.) : une séance complète vaut la même XP, qu'elle dure 30 ou 75 min ; une activité est plafonnée à une séance ---------- */
 const grPlan=l=>{let p=0,d=0;for(const e of Object.values(l.ex||{})){if(!e||e.stop)continue;for(const st of (e.sets||[])){p++;if(num(st.reps)!=='')d++}}return {p,d}};
-const grXPLog=l=>{const {p,d}=grPlan(l);return 40+Math.round(60*(p?Math.min(1,d/p):0))+(cardioDone(l)?80:0)+(l.fb&&(l.fb.note||l.fb.nrj)?10:0)+(l.pr?50:0)};
+const grXPLog=l=>{const {p,d}=grPlan(l);return 40+Math.round(60*(p?Math.min(1,d/p):0))+(cardioDone(l)?80:0)+(l.fb&&(l.fb.note||l.fb.nrj)?10:0)+(l.pr?50:0)+(l.day==='DEC'?100:0)};
 {const _xp=xpCalc;xpCalc=function(){const r=_xp();try{const t=today(),cnt=grCounted();for(const l of doneLogs()){if(!grNew(l.date)||!cnt.has(l.id))continue;const dv=grXPLog(l)-xpOfLog(l),d=(l.doneAt||'').slice(0,10)===t?t:l.date;r.all+=dv;if(d===t)r.day+=dv}r.all=Math.max(0,r.all);r.day=Math.max(0,r.day)}catch(e){}return r}}
 {const _a=actXP;actXP=x=>grNew(x.date)?Math.round(40+Math.min(60,Math.max(0,x.min|0))+(actCardio(x)?80:0)):_a(x)}
 window.__gr={xpl:id=>{const l=doneLogs().find(x=>x.id===id);return l?[grXPLog(l),xpOfLog(l)]:null},lm:()=>doneLogs().map(l=>[l.id,l.date,grMin(l),l.doneAt,l.t0]),stk:()=>grStreaks(),dw:ws=>duelWeek(ws),chk:()=>CHDEF.map(c=>c.k),dm:()=>duelMine(),cnt:()=>grCnt().length,rgch:()=>RGCH.map(x=>x[0]),xp:()=>xpCalc(),sess:()=>mySess().map(x=>x.date),req:i=>reqs(i),lvl:()=>S.st.lvl,elig:()=>eligible()};

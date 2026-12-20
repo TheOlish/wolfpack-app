@@ -1,5 +1,5 @@
 /* ---------- douleur pendant une séance (Gymonsters) : sur chaque exercice, « Ça fait mal » propose une version plus douce ou l'arrêt de l'exercice, sans pénalité ---------- */
-const PNJ=['k','b','s'];
+const PNJ=['k','b','s','n','e','w','h','a'];
 const pnFlags=k=>{const e=(typeof GLIB!=='undefined'&&GLIB[k])||null;return e?PNJ.filter(f=>(e[3]||'').includes(f)):[]};
 function pnGentle(sl,cur){const pat=(GLIB[cur]||[])[1],pl=GCFG.lieu,bw=(GPROG[GCFG.prog]||{}).bw,f0=pnFlags(cur);
  const fits=k=>{const e=GLIB[k];if(!e||k===cur||e[1]!==pat)return false;if(!e[2].includes(pl)&&!(pl==='S'&&e[2].includes('H'))&&!(bw&&e[2].includes('P')))return false;return !e[3].includes('x')};

@@ -128,9 +128,17 @@ const GPROG={
 const GLEST={g_pull:2.5,g_cpull:2.5,g_dip:2.5,g_pu:2.5,g_apull:2.5,g_bwsq:2.5,g_rl:2,g_pist:2,g_sgb:2.5,g_hspu:0,g_tuck:1};
 const GPAT={SQ:'Squat',HI:'Charnière',GL:'Fessiers',LU:'Jambes unilatéral',PH:'Poussée',PV:'Épaules',RH:'Tirage',RV:'Dos',AR:'Biceps',TR:'Triceps',SH:'Épaules',CA:'Mollets',CO:'Gainage',MO:'Mobilité',PL:'Explosivité',CN:'Cardio express',MS:'Force en amplitude',ST:'Étirements',BX:'Boxe',RO:'Rotation'};
 const GDEF={name:'',prog:'forme',lvl:1,lieu:'S',days:3,dur:45,pains:[],cardio:'Tapis',quests:['sommeil','vert'],suivi:'complet',crea:'lapin',start:''};
+/* zones de douleur : k genou, b dos, s épaule, n nuque, e coude, w poignet, h hanche, a cheville */
+const GPAIN={genou:'k',dos:'b',epaule:'s',nuque:'n',coude:'e',poignet:'w',hanche:'h',cheville:'a'};
+{const X={w:['g_bp','g_pu','g_ipu','g_archp','g_dpu','g_dpu2','g_ppu','g_pike','g_hspu','g_bcurl','g_burp','g_mc','g_sprawl','g_dip','g_dipb','g_bag'],
+ e:['g_dip','g_dipb','g_dext','g_tpd','g_curl','g_bcurl','g_dpu','g_pull','g_cpull','g_mup','g_archp','g_hspu','g_bag'],
+ h:['g_bsq','g_dl','g_pist','g_cos','g_pgob','g_dsq','g_pig','g_wl','g_bss','g_jsq','g_lfl','g_bj'],
+ a:['g_jsq','g_bj','g_rope','g_burp','g_jj','g_sprawl','g_calf','g_pist','g_wl','g_mc'],
+ n:['g_ohp','g_dohp','g_pike','g_hspu','g_bsq','g_dext','g_mup']};
+ for(const [f,ids] of Object.entries(X))for(const k of ids)if(GLIB[k]&&!GLIB[k][3].includes(f))GLIB[k][3]+=f}
 function gymCfg(){try{const c=JSON.parse(localStorage.getItem('gym_cfg')||'null');if(c)return {...GDEF,...c}}catch(e){}return {...GDEF}}
 function gymPick(pat,cfg,used,day){day=day||new Set();
- const pl=cfg.lieu,bad=(cfg.pains||[]).map(p=>({genou:'k',dos:'b',epaule:'s'})[p]).filter(Boolean);
+ const pl=cfg.lieu,bad=(cfg.pains||[]).map(p=>GPAIN[p]).filter(Boolean);
  const bw=(GPROG[cfg.prog]||{}).bw;
  const ok=k=>{const e=GLIB[k];if(e[1]!==pat||day.has(k))return false;if(bw&&e[4]!==0)return false;if(!e[2].includes(pl)&&!(pl==='S'&&e[2].includes('H'))&&!(bw&&e[2].includes('P')))return false;if((cfg.lvl<2||(GPROG[cfg.prog]||{}).nx)&&e[3].includes('x'))return false;return !bad.some(f=>e[3].includes(f))};
  let c=Object.keys(GLIB).filter(ok);
@@ -152,7 +160,7 @@ function gymProg(cfg){
    const bw=GLIB[v[0]][4]===0,sec=/secondes/.test(GLIB[v[0]][0]);
    ex.push({id:p+d+i,v,t:'dp',sets:Math.max(2,sets),rr:GLIB[v[0]][7]?GLIB[v[0]][7].slice():p==='MO'?[6,10]:sec?[20,40]:k==='c'?[8,15]:/^g_(pull|dip|negp)$/.test(v[0])?[4,10]:bw&&k!=='p'?(k==='m'?[8,15]:[10,20]):[R[0],R[1]],rpe:k==='c'?7:rpe,rest:R[3],c:GLIB[v[0]][6]})});
   const fm=G.fin.map(x=>Math.round(x*(cfg.dur===30?.6:cfg.dur>=60?1.3:1)));
-  FIN['f'+key]={m:cfg.cardio||'Tapis',v:fm,dl:Math.round(fm[0]*.7)};
+  const cl=(Array.isArray(cfg.cardio)?cfg.cardio:[cfg.cardio]).filter(Boolean);FIN['f'+key]={m:cl.length?cl[d%cl.length]:'Tapis',v:fm,dl:Math.round(fm[0]*.7)};
   const names=[...new Set(ex.filter(e=>!/^(CO|MO|ST)/.test(e.id)).map(e=>GPAT[e.id.slice(0,2)]))].slice(0,3);
   P[key]={n:`Séance ${String.fromCharCode(65+d)} — ${G.n}`,s:names.join(', ')+(ex.some(e=>/^CO/.test(e.id))?' + gainage':''),min:cfg.dur,fin:'f'+key,ex}}
  return {P,FIN,G}}

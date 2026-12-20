@@ -1795,14 +1795,14 @@ async function lgLoad(force){if(typeof SB==='undefined'||!SB||!ME||LG.busy)retur
  try{const {data,error}=await SB.rpc('league');if(!error&&Array.isArray(data)){LG.rows=data;LG.at=Date.now();if(S.view==='duel')rerender()}}catch(e){}LG.busy=0}
 function lgMine(ws){try{const w=duelWeek(ws);return (w.f||w.m).t}catch(e){return 0}}
 function lgHTML(){
- if(!LG.rows){setTimeout(()=>lgLoad(),30);return ''}const GRP=APP==='gym'?['gym']:['fre','oli','dar'];const rows0=LG.rows.filter(r=>GRP.includes(r.app));if(rows0.length<(APP==='gym'?2:3))return APP==='gym'?`<div class="card lgcard"><h2>Ligue Gymonsters</h2><p class="sm" style="margin:0">La ligue se remplit : dès qu’un autre testeur arrive, vous êtes classés ensemble chaque semaine.</p></div>`:'';
+ if(!LG.rows){setTimeout(()=>lgLoad(),30);return ''}const GRP=APP==='gym'?['gym']:['fre','oli','dar'];const rows0=LG.rows.filter(r=>GRP.includes(r.app));if(rows0.length<(APP==='gym'?1:3))return APP==='gym'?`<div class="card lgcard"><h2>Ligue Gymonsters</h2><p class="sm" style="margin:0">La ligue se remplit : dès qu’un autre testeur arrive, vous êtes classés ensemble chaque semaine.</p></div>`:'';
  const ws=wkStart(today()),lw=addD(ws,-7),me=VIEW?'':APP;const isMe=r=>APP==='gym'?r.name===GN0:r.app===me;
  const R=rows0.map(r=>({...r,pts:isMe(r)?lgMine(ws):+((r.wk||{})[ws]||0),last:(r.wk||{})[lw]})).sort((a,b)=>b.pts-a.pts||a.name.localeCompare(b.name));
  const md=['🥇','🥈','🥉'];
  const lastOk=R.every(r=>typeof r.last==='number'),lastW=lastOk?R.slice().sort((a,b)=>b.last-a.last)[0]:null;
  return `<div class="card lgcard"><h2>${APP==='gym'?'Ligue Gymonsters':'Ligue'} · semaine du ${fmtD(ws)}</h2>${R.map((r,i)=>`<div class="lgrow${isMe(r)?' me':''}"><span class="lgm">${md[i]||i+1}</span><span class="lgi">${r.app==='gym'&&typeof gRowImg==='function'?`<img src="${gRowImg(r.crea,r.lvl)}" alt="" style="width:100%;height:100%;object-fit:contain">`:oppImg(r.app,r.lvl)}</span><span class="lgn"><b>${esc(r.name)}${isMe(r)?' <small>(toi)</small>':''}</b><small>${esc(r.crea||'')}${r.status?' · '+esc(r.status):''}</small></span><b class="lgp">${r.pts}</b></div>`).join('')}
  ${lastW&&lastW.last>0?`<p class="xs mut" style="margin:10px 0 0">Semaine dernière : ${esc(lastW.name)} en tête avec ${lastW.last} pts.</p>`:''}
- <p class="xs mut" style="margin:6px 0 0">Mêmes points que le duel. Les scores des autres se mettent à jour quand ils ouvrent leur appli.</p></div>`}
+ ${APP==='gym'&&R.length<10?`<p class="xs mut" style="margin:10px 0 0">Tous les joueurs Gymonsters sont classés ensemble. Invite tes potes avec ton code : plus vous êtes, plus la ligue est chaude.</p>`:''}<p class="xs mut" style="margin:6px 0 0">Mêmes points que le duel. Les scores des autres se mettent à jour quand ils ouvrent leur appli.</p></div>`}
 /* 2e duel d'Oli */
 const OPP2={name:'Darli',lvl:0,crea:'',status:'',logs:[],chk:[],quests:{},ch:{}};let OPP2_ID=null,OPP2_ON=false;
 function withOpp(O,fn){const keep={...OPP};Object.assign(OPP,O);try{return fn()}finally{Object.assign(OPP,keep)}}
