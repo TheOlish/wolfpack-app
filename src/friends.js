@@ -48,7 +48,10 @@ function frHTML(){if(VIEW||!ME)return '';if(FR.list===null){frLoad();return ''}f
 .frjoin{display:grid;grid-template-columns:1fr auto;gap:8px}.frjoin input{min-height:50px;border-radius:9px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:800 18px Inter;letter-spacing:3px;text-transform:uppercase;padding:0 12px;min-width:0}
 .frjoin input::placeholder{letter-spacing:0;text-transform:none;font-weight:600;font-size:15px}
 .frq{width:100%;min-height:42px;font-size:14px}`;document.head.appendChild(st)})();
-{const _vd=vDuel;vDuel=function(){let h=_vd();try{const add=frHTML();if(add){let k=h.search(/<div class="card lgcard">/);if(k<0)k=h.search(/<div class="card"><h2>Les séances/);h=k>0?h.slice(0,k)+add+h.slice(k):h.replace(/<\/div>\s*$/,add+'</div>')}}catch(e){}return h}}
+{const _vd=vDuel;vDuel=function(){let h=_vd();try{let add=frHTML();
+ /* Gymonsters : le duel contre un vrai joueur passe avant celui contre l'Ombre */
+ if(APP==='gym'&&add&&(FR.list||[]).length&&h.includes('<div class="panel">')){const cards=(FR.list||[]).map(frCard).join('');if(cards&&add.startsWith(cards)){h=h.replace('<div class="panel">',cards+'<p class="xs mut frombre" style="margin:14px 2px 6px;letter-spacing:.08em;font-weight:800">ET CONTRE L’OMBRE, TON DOUBLE</p><div class="panel">');add=add.slice(cards.length)}}
+if(add){let k=h.search(/<div class="card lgcard">/);if(k<0)k=h.search(/<div class="card"><h2>Les séances/);h=k>0?h.slice(0,k)+add+h.slice(k):h.replace(/<\/div>\s*$/,add+'</div>')}}catch(e){}return h}}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-act^=fr]');if(!b||VIEW)return;const act=b.dataset.act;if(!['frshare','frjoin','frquit'].includes(act))return;e.preventDefault();e.stopPropagation();
  if(act==='frshare'){if(!FR.code)return;const url='https://theolish.github.io/wolfpack-app/gym.html?invite='+FR.code,txt=`Viens me défier sur Gymonsters ! Mon code duel : ${FR.code}`;
   try{if(navigator.share){await navigator.share({title:'Gymonsters',text:txt,url});return}}catch(err){if(err&&err.name==='AbortError')return}
