@@ -22,7 +22,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* --- texte tapé à la machine, comme les bulles de Nezumi --- */
 (function(){const el=ROOT.querySelector('#'+'txt'),btn=ROOT.querySelector('#'+'enter');
  el.innerHTML=MSG;el.style.minHeight=el.offsetHeight+'px';el.innerHTML='';const plain=MSG.replace(/<[^>]+>/g,'');let i=0;
- const done=()=>{el.innerHTML=MSG;ROOT.querySelector('#'+'goals').classList.add('on');btn.classList.add('on')};
+ const done=()=>{if(!el.isConnected)return;el.innerHTML=MSG;const g=ROOT.querySelector('#'+'goals');if(g)g.classList.add('on');if(btn)btn.classList.add('on')};
  if(RM){done();return}
  setTimeout(function tick(){i+=2;if(i>=plain.length)return done();
   let n=0,out='';for(const part of MSG.split(/(<[^>]+>)/)){if(part.startsWith('<')){out+=part;continue}const take=Math.max(0,Math.min(part.length,i-n));out+=part.slice(0,take);n+=part.length}

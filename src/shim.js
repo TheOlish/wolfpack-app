@@ -17,7 +17,7 @@ async function cOp(o){
 }
 let qBusy=false;
 async function qflush(){if(!SB||!ME||VIEW||qBusy)return;qBusy=true;
- try{let a=qload();while(a.length){try{await cOp(a[0])}catch(e){break}a=qload();a.shift();qsave(a)}}finally{qBusy=false}}
+ try{let a=qload();while(a.length){try{await cOp(a[0])}catch(e){try{const m=(e&&(e.message||e.code))||String(e);if(navigator.onLine!==false)elLog('Sauvegarde '+(a[0]&&a[0].col)+' : '+m,'sync','save')}catch(_){}break}a=qload();a.shift();qsave(a)}}finally{qBusy=false}}
 function qpush(o){if(VIEW)return;const a=qload().filter(x=>!(x.col===o.col&&x.id===o.id));a.push(o);qsave(a);qflush();pubSoon()}
 function applyOp(L,o){if(o.del){if(L[o.col])delete L[o.col][o.id];return}if(o.col==='config')L.config=o.data;else{L[o.col]=L[o.col]||{};L[o.col][o.id]=o.data}}
 async function put(col,id,data){
@@ -82,7 +82,7 @@ async function _doLogin(up,e,p,m){
  if(!e||p.length<6){m.textContent='Entre ton email et un mot de passe de 6 caractères minimum.';return}
  m.textContent='Un instant…';
  const r=up?await SB.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+location.pathname}}):await SB.auth.signInWithPassword({email:e,password:p});
- if(r.error){if(/not confirmed/i.test(r.error.message||'')&&typeof cfPop==='function'){m.textContent='';cfPop(e,'notconf');return}if(up&&/only request this after|rate limit/i.test(r.error.message||'')&&typeof cfPop==='function'){m.textContent='';cfPop(e);return}m.textContent=errFr(r.error);return}
+ if(r.error){if(/not confirmed/i.test(r.error.message||'')&&typeof cfPop==='function'){m.textContent='';cfPop(e,'notconf');return}if(up&&/only request this after|rate limit/i.test(r.error.message||'')&&typeof cfPop==='function'){m.textContent='';cfPop(e);return}try{if(!/invalid login|credentials|already registered|password/i.test(r.error.message||''))elLog('Connexion : '+(r.error.message||r.error.code||''),'auth','auth')}catch(_){}m.textContent=errFr(r.error);return}
  if(!r.data.session){if(typeof cfPop==='function'){m.textContent='Mail envoyé : regarde dans tes spams.';cfPop(e);return}m.innerHTML='Presque fini ! Ouvre le mail de confirmation et clique sur le lien (ça ouvre Safari, c’est normal). Puis <b>reviens ici, dans l’appli</b>, et appuie sur « Me connecter ».';return}
  $('#evo').classList.remove('on');$('#evo').innerHTML='';await afterLogin(r.data.session)}
 async function afterLogin(sess){ME=sess.user.id;
@@ -118,7 +118,7 @@ async function enablePush(silent){try{
  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
  if(!sub){const r=await fetch(SB_URL+'/functions/v1/duel-push?vapid=1');const V=(await r.text()).trim();if(!r.ok||V.length<40)throw new Error('vapid');sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(V)})}
  const {error}=await SB.from('state').upsert({owner:ME,key:'push',data:{subs:[sub.toJSON()],app:APP,at:Date.now()}},{onConflict:'owner,key'});if(error)throw error;
- if(!silent){toast('Notifications activées 🔔');rerender()}}catch(e){if(!silent)toast('Impossible d’activer les notifications ici.')}}
+ if(!silent){toast('Notifications activées 🔔');rerender()}}catch(e){try{elLog('Notifications : '+((e&&e.message)||e),'push','notif')}catch(_){}if(!silent)toast('Impossible d’activer les notifications ici.')}}
 function notifCard(){if(VIEW||!ME)return '';const s=pushSt(),who=OP_N;
  if(s==='default')return `<div class="card"><h2>🔔 Notifications</h2><p class="sm mut" style="margin:0 0 10px">${APP==='gym'?'Sois prévenu quand ta séance traîne, quand le duel est serré et pour tes quêtes du soir.':`Sois prévenu${APP==='fre'?'e':''} dès que ${who} termine une séance.`}</p><button class="btn full" data-act="push">Activer les notifications</button></div>`;
  if(s==='install')return `<div class="card"><h2>📲 Installe l’app</h2><p class="sm" style="margin:0">Pour l’avoir en icône et recevoir les notifications : dans Safari, touche <b>Partager</b> (le carré avec la flèche) → <b>Sur l’écran d’accueil</b> → <b>Ajouter</b>. Ensuite, ouvre l’app depuis l’icône et reconnecte-toi une fois.</p></div>`;

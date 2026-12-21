@@ -1,0 +1,59 @@
+-- Suivi de la bêta Gymonsters (hypothèses de l'audit du 14 déc.) : à lancer chaque lundi dans l'éditeur SQL de Supabase.
+-- Lecture seule. Ne regarde que les joueurs Gymonsters (app = 'gym'). Aucune donnée de santé lue.
+with joueurs as (
+  select m.user_id, u.created_at as inscrit
+  from public.members m join auth.users u on u.id = m.user_id
+  where m.app = 'gym'
+),
+ev as (select e.* from public.events e join joueurs j on j.user_id = e.owner where e.app = 'gym'),
+premiere as (select owner, min(at) as t from ev where name = 'session_done' group by owner),
+quiz as (select owner, min(at) as t, max(data->>'lieu') as lieu, max((data->>'days')::int) as obj from ev where name = 'quiz_done' group by owner),
+ouvertures as (select owner, (at at time zone 'Europe/Paris')::date as jour from ev where name = 'open' group by 1, 2)
+select 'Joueurs inscrits' as indicateur, count(*)::text as valeur from joueurs
+union all
+select 'Quiz terminé', count(*)::text from quiz
+union all
+-- H1 : première séance dans les 48 h après l'inscription
+select 'H1 · 1re séance en moins de 48 h (part des inscrits)',
+  round(100.0 * count(*) filter (where p.t <= j.inscrit + interval '48 hours') / nullif(count(*), 0)) || ' %'
+from joueurs j left join premiere p on p.owner = j.user_id
+union all
+select 'H1 bis · 1re séance en moins de 48 h, joueurs « maison »',
+  round(100.0 * count(*) filter (where p.t <= j.inscrit + interval '48 hours') / nullif(count(*), 0)) || ' %'
+from joueurs j join quiz q on q.owner = j.user_id left join premiere p on p.owner = j.user_id where q.lieu = 'maison'
+union all
+-- Retour à J7 et J30 : une ouverture de l'appli 7 (ou 30) jours ou plus après l'inscription
+select 'Retour à J7 (part des inscrits depuis au moins 7 jours)',
+  round(100.0 * count(distinct j.user_id) filter (where o.jour >= (j.inscrit at time zone 'Europe/Paris')::date + 7)
+  / nullif(count(distinct j.user_id) filter (where j.inscrit <= now() - interval '7 days'), 0)) || ' %'
+from joueurs j left join ouvertures o on o.owner = j.user_id
+union all
+select 'Retour à J30 (part des inscrits depuis au moins 30 jours)',
+  round(100.0 * count(distinct j.user_id) filter (where o.jour >= (j.inscrit at time zone 'Europe/Paris')::date + 30)
+  / nullif(count(distinct j.user_id) filter (where j.inscrit <= now() - interval '30 days'), 0)) || ' %'
+from joueurs j left join ouvertures o on o.owner = j.user_id
+union all
+-- H3 : joueurs en duel ami
+select 'H3 · joueurs liés à au moins un ami', count(distinct x.u)::text
+from (select a as u from public.links union select b from public.links) x join joueurs j on j.user_id = x.u
+union all
+select 'Invitations : écran « Défie un proche » envoyé', count(*)::text from ev where name = 'defi_proche' and data->>'a' = 'envoye'
+union all
+select 'Parrainages récompensés (l''ami a fait sa 1re séance)', count(*)::text from ev where name = 'parrainage_recompense'
+union all
+select 'Cartes d''évolution partagées', count(*)::text from ev where name = 'evo_partage'
+union all
+-- H6 : quêtes choisies
+select 'H6 · quêtes choisies au quiz (moyenne)', round(avg(jsonb_array_length(case when jsonb_typeof(data->'q') = 'array' then data->'q' else '[]'::jsonb end)), 1)::text from ev where name = 'quests_pick'
+union all
+-- H7 : retour après une pause
+select 'H7 · pauses prises', count(*)::text from ev where name = 'pause'
+union all
+select 'H7 · retours après une pause', count(*)::text from ev where name = 'pause_end'
+union all
+-- H8 : le coffre ne remplace pas le sport
+select 'H8 · coffres ouverts / séances terminées (7 derniers jours)',
+  (select count(*) from ev where name = 'chest_open' and at > now() - interval '7 days') || ' / ' ||
+  (select count(*) from ev where name = 'session_done' and at > now() - interval '7 days')
+union all
+select 'Séances terminées (7 derniers jours)', count(*)::text from ev where name = 'session_done' and at > now() - interval '7 days';

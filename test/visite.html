@@ -2068,7 +2068,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* --- texte tapé à la machine, comme les bulles de Nezumi --- */
 (function(){const el=ROOT.querySelector('#'+'txt'),btn=ROOT.querySelector('#'+'enter');
  el.innerHTML=MSG;el.style.minHeight=el.offsetHeight+'px';el.innerHTML='';const plain=MSG.replace(/<[^>]+>/g,'');let i=0;
- const done=()=>{el.innerHTML=MSG;ROOT.querySelector('#'+'goals').classList.add('on');btn.classList.add('on')};
+ const done=()=>{if(!el.isConnected)return;el.innerHTML=MSG;const g=ROOT.querySelector('#'+'goals');if(g)g.classList.add('on');if(btn)btn.classList.add('on')};
  if(RM){done();return}
  setTimeout(function tick(){i+=2;if(i>=plain.length)return done();
   let n=0,out='';for(const part of MSG.split(/(<[^>]+>)/)){if(part.startsWith('<')){out+=part;continue}const take=Math.max(0,Math.min(part.length,i-n));out+=part.slice(0,take);n+=part.length}
@@ -2184,14 +2184,26 @@ function lgHTML(){
  const me=VIEW?'':APP;const isMe=r=>APP==='gym'?(r.app==='gym'&&r.name===GN0):r.app===me;
  const mine=w=>{try{if(APP==='gym')return lgMine(w);if(all){const k=typeof k1Week==='function'?k1Week(w):null;return k?k.t:0}return lgMine(w)}catch(e){return 0}};
  const R=rows0.map(r=>{const p=isMe(r)?mine(ws):(all?lgPts(r,ws):(r.wk||{})[ws]);const l=all?(isMe(r)&&APP!=='gym'?(lw>=LG_ALL?mine(lw):undefined):(lw>=LG_ALL||r.app==='gym'?lgPts(r,lw):undefined)):(r.wk||{})[lw];return {...r,pts:+(p||0),last:l}}).sort((a,b)=>b.pts-a.pts||String(a.name).localeCompare(String(b.name)));
+ /* 21 déc. : classement par palier d'objectif (à effort égal, un petit objectif n'avantage plus), puis divisions de 30 */
+ const tierOf=r=>lgTier(isMe(r)?lgObj():(((r.wk||{}).o|0)||3)),myT=lgTier(lgObj()),selT=(all||APP==='gym')?(LG.t||myT):null;
+ const cnt={rep:0,reg:0,int:0};if(selT)R.forEach(r=>cnt[tierOf(r)]++);
+ let RT=selT?R.filter(r=>tierOf(r)===selT):R,nd=1,dv=0;
+ if(RT.length>30){const byLast=RT.slice().sort((a,b)=>(+b.last||0)-(+a.last||0)||String(a.name).localeCompare(String(b.name)));nd=Math.ceil(byLast.length/30);const di=new Map();byLast.forEach((r,i)=>di.set(r,Math.min(nd-1,Math.floor(i/30))));const m=RT.find(isMe);dv=m?di.get(m):0;RT=RT.filter(r=>di.get(r)===dv)}
  const md=['🥇','🥈','🥉'];
- const lastOk=R.length>1&&R.every(r=>typeof r.last==='number'),lastW=lastOk?R.slice().sort((a,b)=>b.last-a.last)[0]:null;
+ const lastOk=RT.length>1&&RT.every(r=>typeof r.last==='number'),lastW=lastOk?RT.slice().sort((a,b)=>b.last-a.last)[0]:null;
+ const mv=i=>nd<2?'':(dv>0&&i<3?' <small class="lgup">▲</small>':(dv<nd-1&&i>=RT.length-3?' <small class="lgdn">▼</small>':''));
  const img=r=>r.app==='gym'?(typeof gRowImg==='function'?`<img src="${gRowImg(r.crea,r.lvl)}" alt="" style="width:100%;height:100%;object-fit:contain">`:''):oppImg(r.app,r.lvl);
  const title=all||APP==='gym'?'Ligue Gymonsters':'Ligue';
- return `<div class="card lgcard"><h2>${title} · semaine du ${fmtD(ws)}</h2>${R.map((r,i)=>`<div class="lgrow${isMe(r)?' me':''}"><span class="lgm">${md[i]||i+1}</span><span class="lgi">${img(r)}</span><span class="lgn"><b>${esc(r.name||'')}${isMe(r)?' <small>(toi)</small>':''}</b><small>${esc(typeof r.crea==='string'?r.crea:'')}${r.status?' · '+esc(r.status):''}</small>${typeof dfBtn==='function'?dfBtn(r):''}</span><b class="lgp">${r.pts}</b></div>`).join('')}
+ return `<div class="card lgcard"><h2>${title} · semaine du ${fmtD(ws)}</h2>${selT?`<div class="lgtiers">${['rep','reg','int'].map(k=>`<button class="lgt${k===selT?' on':''}" data-lgt="${k}">${LGT[k]}${k===myT?' · toi':''} <small>${cnt[k]}</small></button>`).join('')}</div>${nd>1?`<p class="xs mut" style="margin:0 0 6px">Division ${dv+1} sur ${nd}${dv>0?' · les 3 premiers montent':''}${dv<nd-1?' · les 3 derniers descendent':''}, lundi.</p>`:''}`:''}${RT.length?'':'<p class="sm mut">Personne dans ce palier pour l’instant.</p>'}${RT.map((r,i)=>`<div class="lgrow${isMe(r)?' me':''}"><span class="lgm">${md[i]||i+1}</span><span class="lgi">${img(r)}</span><span class="lgn"><b>${esc(r.name||'')}${isMe(r)?' <small>(toi)</small>':''}</b><small>${esc(typeof r.crea==='string'?r.crea:'')}${r.status?' · '+esc(r.status):''}</small>${typeof dfBtn==='function'?dfBtn(r):''}</span><b class="lgp">${r.pts}${mv(i)}</b></div>`).join('')}
  ${lastW&&lastW.last>0?`<p class="xs mut" style="margin:10px 0 0">Semaine dernière : ${esc(lastW.name)} en tête avec ${lastW.last} pts.</p>`:''}
- ${all||APP==='gym'?`<p class="xs mut" style="margin:10px 0 0">Tous les joueurs sont classés ensemble, avec le score sur 1000 : chacun est jugé sur son propre objectif.${R.length<10?' Invite tes potes avec ton code : plus vous êtes, plus la ligue est chaude.':''}</p>`:''}
+ ${all||APP==='gym'?`<p class="xs mut" style="margin:10px 0 0">Tu es classé avec les joueurs qui visent le même nombre de séances que toi : à effort égal, un petit objectif n’avantage personne.${R.length<10?' Invite tes potes avec ton code : plus vous êtes, plus la ligue est chaude.':''}</p>`:''}
  <p class="xs mut" style="margin:6px 0 0">${all&&APP!=='gym'?'Ce score sert à la ligue. Votre duel Fré/Oli garde ses points habituels.':'Mêmes points que le duel.'} Les scores des autres se mettent à jour quand ils ouvrent leur appli.</p></div>`}
+const LGT={rep:'Reprise 1–2',reg:'Régulier 3',int:'Intense 4+'};
+const lgObj=()=>{try{return APP==='gym'?grO():3}catch(e){return 3}};
+const lgTier=o=>o<=2?'rep':o===3?'reg':'int';
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-lgt]');if(!b)return;e.stopPropagation();LG.t=b.dataset.lgt;try{rerender()}catch(_){}},true);
+/* 21 déc. : l'objectif de séances part avec le score, pour classer la ligue par palier */
+{const _dm=duelMine;duelMine=function(){const r=_dm();try{r.wk={...(r.wk||{}),o:(typeof lgObj==='function'?lgObj():3)}}catch(e){}return r}}
 /* 2e duel d'Oli */
 const OPP2={name:'Darli',lvl:0,crea:'',status:'',logs:[],chk:[],quests:{},ch:{}};let OPP2_ID=null,OPP2_ON=false;
 function withOpp(O,fn){const keep={...OPP};Object.assign(OPP,O);try{return fn()}finally{Object.assign(OPP,keep)}}
@@ -2209,6 +2221,7 @@ function duel2HTML(){if(APP!=='oli'||VIEW||!OPP2_ON)return '';
  ${rows.map(([t,k])=>`<div class="bar"><div><span>${t}</span><b><span style="color:#6b9dff">${w.m[k]||0}</span> · <span style="color:#4cd38a">${w.o[k]||0}</span></b></div></div>`).join('')}</div>`}
 (()=>{const st=document.createElement('style');st.textContent=`
 .lgrow{display:grid;grid-template-columns:28px 44px 1fr auto;align-items:center;gap:8px;padding:8px 6px;border-radius:10px}.lgrow+.lgrow{border-top:1px solid var(--line)}
+.lgtiers{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.lgt{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:5px 10px;font:600 12px Inter,sans-serif;cursor:pointer}.lgt.on{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.35)}.lgt small{opacity:.7}.lgup{color:#4cd38a;font-size:12px}.lgdn{color:#ff6b6b;font-size:12px}
 .lgrow.me{background:rgba(255,255,255,.05)}.lgm{font-size:20px;text-align:center}.lgi{width:44px;height:44px;display:block}.lgn b{display:block;font-size:15px}.lgn small{display:block;font-size:11.5px;color:var(--mut)}.lgn b small{display:inline;color:var(--mut);font-weight:500}.lgp{font-size:22px;font-weight:900}
 .d2{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;gap:6px}.d2 .vs{display:block;width:72px;height:72px;margin:0 auto}.d2 .vs canvas{width:100%;height:100%}.d2 b{display:block;font-size:30px;font-weight:900}.d2 small{color:var(--mut);font-size:12px}
 .d2bar{height:10px;border-radius:3px;overflow:hidden;background:#1f9d55;transform:skew(-15deg);margin:10px 4px 0}.d2bar i{display:block;height:100%;background:linear-gradient(90deg,#2563ff,#6b9dff)}`;document.head.appendChild(st)})();
@@ -2381,16 +2394,19 @@ function frCard(f){const n=f.name||'Ton ami',d=FR.data[f.uid];
  if(f.starts&&f.starts>today())return `<div class="card d2card"><h2>Duel ami · contre ${esc(n)}</h2><p class="sm" style="margin:0 0 8px">Défi accepté ! Votre duel commence le ${fmtD(f.starts)} : d’ici là, chauffe-toi contre l’Ombre.</p><button class="btn ghost frq" data-act="frquit" data-u="${f.uid}">${FR.quit===f.uid?'Sûr ? Touche encore pour annuler':'Annuler ce duel'}</button></div>`;
  const quit=`<button class="btn ghost frq" data-act="frquit" data-u="${f.uid}">${FR.quit===f.uid?'Sûr ? Touche encore pour quitter':'Quitter ce duel'}</button>`;
  if(!d)return `<div class="card d2card"><h2>Duel ami · ${esc(n)}</h2><p class="sm" style="margin:0 0 8px">Vous êtes liés. Le score s’affiche dès que ${esc(n)} ouvre son appli.</p>${quit}</div>`;
- const ws=wkStart(today()),w=frWeek(f,ws),a=w.m.t,b=w.o.t,T=Math.max(1,a+b),p=Math.round(a/T*100),dd=a-b;
+ const ws=wkStart(today()),w=frWeek(f,ws),g1=APP==='gym'&&window.GSC&&ws>=(window.GSC_FROM||'9');
+ /* 21 déc. : duel ami relatif — chacun comparé à son propre niveau de la semaine dernière (300 la 1re semaine, 150 au minimum) */
+ const fref=t=>(t|0)>0?Math.max(150,t|0):301,lw=addD(ws,-7);let ra=301,rb=301;if(g1){try{ra=fref(grWeek(lw).t)}catch(e){}rb=fref(d&&d.sk&&d.sk[lw]&&d.sk[lw].t)}
+ const a=g1?Math.round(100*w.m.t/ra):w.m.t,b=g1?Math.round(100*w.o.t/rb):w.o.t,T=Math.max(1,a+b),p=Math.round(a/T*100),dd=a-b,U=g1?' %':'';
  const C1=ME_C,C2=(COLOF[f.app]&&COLOF[f.app]!==ME_C)?COLOF[f.app]:'#ffb020';
  const opz=Array.isArray(d.pz)?d.pz.find(x=>x.f<=today()&&today()<x.t):null;
- const line=opz?`${n} est en pause jusqu’au ${fmtD(opz.t)}. Cette semaine ne comptera pas dans votre bilan si la pause dure.`:!a&&!b?`Nouvelle semaine contre ${n}. Le premier qui s’entraîne prend la tête.`:dd>0?`Tu mènes de ${dd} points contre ${n}.`:dd<0?`${n} mène de ${-dd} points. À toi de jouer.`:`Égalité parfaite avec ${n}.`;
+ const line=opz?`${n} est en pause jusqu’au ${fmtD(opz.t)}. Cette semaine ne comptera pas dans votre bilan si la pause dure.`:!a&&!b?`Nouvelle semaine contre ${n}. Le premier qui s’entraîne prend la tête.`:g1?(dd>0?`Tu mènes : ${a} % de ton niveau, contre ${b} % pour ${n}.`:dd<0?`${n} mène : ${b} % de son niveau, contre ${a} % pour toi. À toi de jouer.`:`Égalité parfaite avec ${n}.`):dd>0?`Tu mènes de ${dd} points contre ${n}.`:dd<0?`${n} mène de ${-dd} points. À toi de jouer.`:`Égalité parfaite avec ${n}.`;
  const g1k=APP==='gym'&&window.GSC&&ws>=(window.GSC_FROM||'9');const rows=g1k?[['Assiduité','s'],['Volume','x'],['Progression','ch'],['Cardio et activités','c'],['Quêtes','q'],['Bilan et défis','b'],['Duo','duo']]:[['Séances','s'],['Cardio','c'],['Quêtes','q'],['Bilan','b'],['Même jour','duo'],['Challenges','ch']];
  const tg=d.tgt||4,mt=FTGT();
- return `<div class="card d2card"><h2>Duel ami · contre ${esc(n)}</h2><div class="d2"><div><span class="vs">${sprite(S.st.lvl,'','')}</span><b style="color:${C1}">${a}</b><small>Toi</small></div><span class="it" style="font-size:22px;color:var(--gold)">VS</span><div><span class="vs">${frImg(f,d)}</span><b style="color:${C2}">${b}</b><small>${esc(n)}</small></div></div>
+ return `<div class="card d2card"><h2>Duel ami · contre ${esc(n)}</h2><div class="d2"><div><span class="vs">${sprite(S.st.lvl,'','')}</span><b style="color:${C1}">${a}${U}</b><small>Toi${g1?` · ${w.m.t} pts`:''}</small></div><span class="it" style="font-size:22px;color:var(--gold)">VS</span><div><span class="vs">${frImg(f,d)}</span><b style="color:${C2}">${b}${U}</b><small>${esc(n)}${g1?` · ${w.o.t} pts`:''}</small></div></div>
  <div class="d2bar" style="background:${C2}"><i style="width:${p}%;background:${C1}"></i></div><p class="sm" style="margin:8px 0 6px">${esc(line)}</p>
  ${rows.map(([t,k])=>`<div class="bar"><div><span>${t}</span><b><span style="color:${C1}">${w.m[k]||0}</span> · <span style="color:${C2}">${w.o[k]||0}</span></b></div></div>`).join('')}
- ${g1k?'<p class="xs mut" style="margin:8px 0">Score sur 1000, chacun jugé sur son propre objectif. +25 pour chacun par jour où vous vous entraînez tous les deux (5 max).</p>':`<p class="xs mut" style="margin:8px 0">Score équilibré : 4 séances par semaine comptent au maximum. Avec un objectif plus petit, chaque séance vaut plus${Math.min(tg,mt)<4?` (objectif à ${Math.min(tg,mt)} : ${Math.round(400/Math.min(tg,mt))} pts la séance)`:''}.</p>`}${quit}</div>`}
+ ${g1k?'<p class="xs mut" style="margin:8px 0">Duel relatif : on compare ton score sur 1000 à ton propre niveau de la semaine dernière, pareil pour ton ami. Le plus en progrès gagne, même face à plus fort. +25 pour chacun par jour où vous vous entraînez tous les deux (5 max).</p>':`<p class="xs mut" style="margin:8px 0">Score équilibré : 4 séances par semaine comptent au maximum. Avec un objectif plus petit, chaque séance vaut plus${Math.min(tg,mt)<4?` (objectif à ${Math.min(tg,mt)} : ${Math.round(400/Math.min(tg,mt))} pts la séance)`:''}.</p>`}${quit}</div>`}
 function frInvite(){const n=(FR.list||[]).length;if(n>=3)return '';
  return `<div class="card frinv"><h2>${n?'Défier un autre ami':'Défie un ami'}</h2><p class="sm" style="margin:0 0 10px">Envoie ton code à un pote, ou entre le sien. Vous vous affrontez chaque semaine, avec un score équilibré selon l’objectif de chacun.</p>
  <div class="frcode"><div><small>Ton code</small><b>${FR.code||'······'}</b></div><button class="btn" data-act="frshare"${FR.code?'':' disabled'}>Partager</button></div>
@@ -2824,9 +2840,10 @@ function grWeek(ws){const O=grO(),ss=grWkLogs(ws),we=addD(ws,6),cnt=grCounted();
  const h=bil+df;return {s:a,x:v,ch:pg,c,q,b:h,duo:0,t:a+v+pg+c+q+h,n:S7}}
 /* duo : +25 par jour où les deux ont une séance comptée, 5 jours au maximum */
 const grDuo=(ws,a,b)=>{const we=addD(ws,6),A=new Set((a||[]).filter(x=>x.date>=ws&&x.date<=we).map(x=>x.date));return Math.min(5,[...new Set((b||[]).filter(x=>x.date>=ws&&x.date<=we).map(x=>x.date))].filter(d=>A.has(d)).length)*25};
-/* l'Ombre : calquée sur ton propre rythme des 2 semaines précédentes, elle avance au fil de la semaine */
+/* l'Ombre : calquée sur ton propre rythme des 2 semaines précédentes (85 à 115 %), elle avance au fil de la semaine.
+   Depuis le 21 déc. : plus de plancher fixe ; la 1re semaine, une Ombre de départ à environ 300 points. */
 function grOmbre(ws){const prev=[addD(ws,-7),addD(ws,-14)].filter(w=>w>=wkStart(S.cfg.start||today())).map(w=>grWeek(w));
- const D0={s:175,x:0,ch:35,c:60,q:33,b:60,t:363};let base=prev.length?prev:[D0];if(base.reduce((a,w)=>a+w.t,0)/base.length<D0.t)base=[D0];const f=(.85+.3*ghSeed(ws+'o'));
+ const D0={s:145,x:0,ch:29,c:50,q:27,b:50,t:301};let base=prev.length?prev:[D0];const f=(.85+.3*ghSeed(ws+'o'));
  const td=today(),hr=new Date().getHours(),el=ws<wkStart(td)?1:Math.min(1,(Math.round((new Date(td+'T12:00')-new Date(ws+'T12:00'))/864e5)+(hr>=19?1:.5))/7);
  const o={duo:0};for(const k of ['s','x','ch','c','q','b'])o[k]=Math.round(base.reduce((a,w)=>a+(w[k]||0),0)/base.length*f*el);o.t=o.s+o.x+o.ch+o.c+o.q+o.b;return o}
 const _grOldDW=duelWeek;window.GSC_FROM=GR_FROM;
@@ -3274,6 +3291,122 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-vr]');if(!
 @keyframes vrfall{to{transform:translateY(105vh) rotate(540deg)}}
 @media (prefers-reduced-motion:reduce){.vrcf,.vrrays,.vrspr{animation:none}}`;document.head.appendChild(st)})();
 
+/* ---------- Le sport d'abord (21 déc.) : l'XP hors sport d'une semaine (quêtes, journée complète, coffre, bilan, défis)
+   ne dépasse pas 3/7 de l'XP des séances et activités comptées cette semaine-là : le sport fait toujours au moins 70 %.
+   Un petit minimum de 30 XP par semaine garde un intérêt aux quêtes une semaine sans séance. Rien n'est retiré avant le 21 déc. ---------- */
+const XPCAP_FROM='2026-12-21';
+function xpcapWeeks(){const out={},w=d=>{const k=wkStart(d);return out[k]||(out[k]={sp:0,ns:0})};
+ const c=ctx(),nq=(typeof grQN==='function'?grQN():5),cnt=grCounted();
+ for(const l of doneLogs())if(l.date>=XPCAP_FROM&&cnt.has(l.id))w(l.date).sp+=grXPLog(l);
+ try{const ok=actCounted();for(const x of ACTS())if(x.date>=XPCAP_FROM&&ok.has(x.id))w(x.date).sp+=actXP(x)}catch(e){}
+ for(const [d,q] of Object.entries(S.quests||{})){if(!q||d<XPCAP_FROM)continue;let n=0;try{n=Object.values(qDone(q,c)).filter(Boolean).length}catch(e){}
+  let v=n*2+(n>=nq?3:0);if(q.chest&&q.chest.xp)v+=(GR_CH[q.chest.xp]!=null?GR_CH[q.chest.xp]:q.chest.xp);
+  const ch=q.ch||{};for(const [k,x] of Object.entries(ch))if(/^ok_/.test(k)&&x)v+=10;w(d).ns+=v}
+ for(const b of S.checkins||[])if(b.date>=XPCAP_FROM)w(b.date).ns+=15;
+ for(const [k,o] of Object.entries(out)){o.cap=Math.max(30,Math.round(o.sp*3/7));o.cut=Math.max(0,o.ns-o.cap)}
+ return out}
+if(APP==='gym'){const _xp=xpCalc;xpCalc=function(){const r=_xp();try{const W=xpcapWeeks(),cw=wkStart(today());let cut=0;for(const o of Object.values(W))cut+=o.cut;
+  r.all=Math.max(0,r.all-cut);const c0=(W[cw]||{}).cut||0;r.day=Math.max(0,r.day-Math.min(r.day,c0))}catch(e){}return r};
+ window.__xpcap=()=>xpcapWeeks();window.__xpcapT={wk:wkStart,t:today,S:()=>S,calc:()=>xpCalc(),GQK:()=>GQK(),addD}}
+
+/* ---------- 21 déc. : trois écrans pour le cœur de cible ----------
+   1. « Comment gagner des points » : les règles lisibles en 20 secondes (bouton sous le score, accueil et duel).
+   2. « Défie un proche » : une seule fois, quand le joueur a un compte mais pas encore d'ami en duel ;
+      et l'aura d'or pour celui dont l'ami fait sa première séance.
+   3. La carte à partager quand la créature évolue (format story 1080 × 1920). */
+
+/* ---- 1. comment gagner ---- */
+function hwOpen(){document.getElementById('hw')?.remove();const el=document.createElement('div');el.id='hw';el.setAttribute('role','dialog');el.setAttribute('aria-label','Comment gagner des points');
+ const rows=[['Assiduité','290','tes séances, comparées à ton objectif'],['Progression','210','un record, ou une séance faite à 100 %'],['Cardio','150','tes minutes de cardio, comparées à ton objectif'],['Défis de la semaine','120','2 défis, 60 chacun'],['Volume','90','les séances en plus de ton objectif'],['Quêtes','80','5 quêtes validées par jour, et c’est le maximum'],['Bilan','60','ton bilan du week-end']];
+ el.innerHTML=`<div class="hwbox"><h2>Comment gagner des points</h2>
+ <p class="sm">Chaque semaine, tu as un score sur <b>1000</b>, calculé sur <b>ton propre objectif</b>. Un débutant qui fait 2 séances sur 2 peut battre un expert qui en fait 3 sur 5.</p>
+ <div class="hwt">${rows.map(r=>`<div><b>${r[1]}</b><span><i>${r[0]}</i>${r[2]}</span></div>`).join('')}</div>
+ <p class="sm"><b>+25</b> pour toi et ton ami par jour où vous vous entraînez tous les deux (5 jours max).</p>
+ <h3>Qui gagne ?</h3>
+ <p class="sm"><b>Contre l’Ombre</b> : ton double, qui copie ton niveau des 2 dernières semaines. Fais un peu mieux que d’habitude, et tu gagnes.<br><b>Contre un ami</b> : chacun est comparé à son propre niveau. Le plus en progrès gagne, même face à plus fort.</p>
+ <h3>Ta créature</h3>
+ <p class="sm">Elle évolue avec ton niveau d’XP. L’XP vient surtout du sport : les quêtes et le coffre aident, mais ne remplacent jamais une séance.</p>
+ <button class="btn gold full" data-act="hwclose">Compris</button></div>`;
+ document.body.appendChild(el)}
+document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;if(t.closest('[data-act=hwopen]')){ev.stopPropagation();hwOpen()}else if(t.closest('[data-act=hwclose]')||t.id==='hw'){ev.stopPropagation();document.getElementById('hw')?.remove()}},true);
+const hwLink=()=>`<button class="hwlink" data-act="hwopen">Comment gagner des points ?</button>`;
+if(APP==='gym'){const _vd=vDuel;vDuel=function(){let h=_vd.apply(this,arguments);try{if(!h.includes('data-act="hwopen"'))h=h.replace(/(<div class="card lgcard">)/,hwLink()+'$1')}catch(e){}return h}}
+
+/* ---- 2. défie un proche + récompense de l'inviteur ---- */
+const DPK='gz_defi_proche';
+function dpBusy(){return !!(document.getElementById('nz')||document.querySelector('#evo.on')||document.getElementById('rgc')||document.getElementById('qz')||document.getElementById('obp')||document.getElementById('hw')||document.getElementById('cfp')||document.getElementById('vr'))}
+function dpShow(code){document.getElementById('dp')?.remove();const el=document.createElement('div');el.id='dp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Défie un proche');
+ el.innerHTML=`<div class="hwbox"><h2>Défie un proche</h2>
+ <p class="sm">Ton ou ta partenaire, un pote de salle, un collègue : à deux, on tient beaucoup plus longtemps. Votre duel démarre dès qu’il ou elle s’inscrit avec ton code.</p>
+ <div class="dpcode"><small>Ton code</small><b>${esc(code)}</b></div>
+ <p class="xs mut">🎁 Ton ami reçoit l’Omamori du lien et l’aura d’or. Et toi, l’aura d’or pendant 7 jours dès qu’il fait sa première séance.</p>
+ <button class="btn gold full" data-act="dpshare">Envoyer mon code</button><button class="btn ghost full" style="margin-top:8px" data-act="dpclose">Plus tard</button></div>`;
+ document.body.appendChild(el)}
+async function dpShare(code){const url=location.origin+location.pathname+'?invite='+encodeURIComponent(code),text=`Viens me défier sur Gymonsters ! Mon code : ${code}`;
+ try{if(navigator.share){await navigator.share({title:'Gymonsters',text,url});return true}}catch(e){if(e&&e.name==='AbortError')return false}
+ try{await navigator.clipboard.writeText(text+' '+url);toast('Code et lien copiés : colle-les dans un message.');return true}catch(e){toast('Ton code : '+code);return false}}
+document.addEventListener('click',async ev=>{const t=ev.target;if(!t.closest)return;
+ if(t.closest('[data-act=dpclose]')){ev.stopPropagation();document.getElementById('dp')?.remove();try{mtr('defi_proche',{a:'plus_tard'})}catch(e){}}
+ else if(t.closest('[data-act=dpshare]')){ev.stopPropagation();const F=window.__FR;const ok=await dpShare((F&&F.code)||'');try{mtr('defi_proche',{a:ok?'envoye':'annule'})}catch(e){}if(ok)document.getElementById('dp')?.remove()}},true);
+function dpCheck(){if(APP!=='gym'||VIEW||!ME||/visite/.test(location.pathname))return;let seen=0;try{seen=+localStorage.getItem(DPK)||0}catch(e){}if(seen)return;
+ const F=window.__FR;if(!F)return;if(F.list===null){window.__frLoad&&window.__frLoad();return}if((F.list||[]).length){try{localStorage.setItem(DPK,'1')}catch(e){}return}
+ if(!F.code||dpBusy()||S.view!=='home')return;try{if(!localStorage.getItem('gym_cfg'))return}catch(e){return}
+ try{localStorage.setItem(DPK,'1')}catch(e){}dpShow(F.code)}
+async function invRewardCheck(){if(APP!=='gym'||VIEW||!ME||dpBusy())return;const F=window.__FR;if(!F||!Array.isArray(F.list))return;
+ for(const f of F.list){const d=F.data&&F.data[f.uid];if(!d||!Array.isArray(d.logs)||!d.logs.length)continue;const k='gz_invrw_'+f.uid;let done=0;try{done=+localStorage.getItem(k)||0}catch(e){}if(done)continue;
+  try{localStorage.setItem(k,'1')}catch(e){}
+  const day=today(),at=new Date().toISOString(),q={...(S.quests[day]||{})};const id='invrw_'+String(f.uid).slice(0,12);
+  if((Array.isArray(q.gift)?q.gift:[]).some(g=>g&&g.id===id))continue;
+  q.gift=(Array.isArray(q.gift)?q.gift:[]).concat([{id,item:'a_or',msg:'',from:'parrainage',at}]);S.quests={...S.quests,[day]:q};
+  try{szWear('a_or')}catch(e){}try{await put('quests',day,q)}catch(e){}
+  try{szModal({gift:1,from:'de parrainage',msg:`${f.name||'Ton ami'} a fait sa première séance. Merci de l’avoir embarqué : l’aura d’or brille sur ta créature pendant 7 jours.`,item:'a_or'})}catch(e){}
+  try{mtr('parrainage_recompense')}catch(e){}try{rerender()}catch(e){}return}}
+setInterval(()=>{try{dpCheck()}catch(e){}try{invRewardCheck()}catch(e){}},2500);
+
+/* ---- 3. carte à partager à l'évolution ---- */
+new MutationObserver(()=>{const ov=document.getElementById('evo');if(!ov||!ov.classList.contains('on'))return;const b=ov.querySelector('[data-act=evoclose]');if(b&&!ov.querySelector('[data-act=evoshare]'))b.insertAdjacentHTML('beforebegin',`<button class="btn full" style="margin-top:10px" data-act="evoshare">📸 Partager mon évolution</button>`)})
+ .observe(document.documentElement,{childList:true,subtree:true});
+function evoShWrap(c,txt,x,y,maxW,lh){const words=String(txt).split(' ');let line='',ly=y;for(const w of words){const t=line?line+' '+w:w;if(c.measureText(t).width>maxW&&line){c.fillText(line,x,ly);line=w;ly+=lh}else line=t}if(line)c.fillText(line,x,ly);return ly}
+async function evoShareCard(){const ov=document.getElementById('evo');const src=ov&&ov.querySelector('canvas');if(!src)return null;
+ const W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#14121f');g.addColorStop(.55,'#0b0a12');g.addColorStop(1,'#05050a');c.fillStyle=g;c.fillRect(0,0,W,H);
+ const glow=c.createRadialGradient(W/2,880,40,W/2,880,560);glow.addColorStop(0,'rgba(245,196,81,.35)');glow.addColorStop(1,'rgba(245,196,81,0)');c.fillStyle=glow;c.fillRect(0,300,W,1200);
+ try{const logo=await new Promise((res)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='logo-day.webp'});if(logo){const lw=760,lh=lw*logo.naturalHeight/logo.naturalWidth;c.drawImage(logo,(W-lw)/2,120,lw,lh)}}catch(e){}
+ c.imageSmoothingEnabled=true;c.drawImage(src,(W-760)/2,500,760,760);
+ const lines=((ov.querySelector('#evt')||{}).innerText||'').split('\n').filter(Boolean);
+ c.textAlign='center';c.fillStyle='#fff';c.font='900 74px Inter, system-ui, sans-serif';let y=evoShWrap(c,lines[0]||'Ma créature a évolué !',W/2,1380,940,86);
+ c.fillStyle='#f5c451';c.font='700 48px Inter, system-ui, sans-serif';if(lines[1])y=evoShWrap(c,lines[1],W/2,y+80,940,58);
+ let L=0;try{L=lvlAt(xpCalc().all)}catch(e){}c.fillStyle='rgba(255,255,255,.75)';c.font='600 40px Inter, system-ui, sans-serif';if(L)c.fillText('Niveau '+L,W/2,y+80);
+ const F=window.__FR,code=F&&F.code;c.fillStyle='#fff';c.font='800 46px Inter, system-ui, sans-serif';c.fillText(code?`Défie-moi sur Gymonsters · code ${code}`:'Viens me défier sur Gymonsters',W/2,1800);
+ return await new Promise(r=>cv.toBlob(r,'image/png'))}
+document.addEventListener('click',async ev=>{const b=ev.target.closest&&ev.target.closest('[data-act=evoshare]');if(!b)return;ev.stopPropagation();b.disabled=true;
+ try{const blob=await evoShareCard();if(!blob){toast('Impossible de préparer la carte.');return}const file=new File([blob],'gymonsters-evolution.png',{type:'image/png'});
+  try{mtr('evo_partage')}catch(e){}
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Gymonsters',text:'Ma créature a évolué sur Gymonsters !'});return}catch(e){if(e&&e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gymonsters-evolution.png';document.body.appendChild(a);a.click();a.remove();toast('Carte enregistrée : partage-la en story !')}
+ finally{b.disabled=false}},true);
+
+(()=>{const st=document.createElement('style');st.textContent=`
+#hw,#dp{position:fixed;inset:0;z-index:99400;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.hwbox{background:#15151d;border:2px solid #c9a24a;border-radius:16px;padding:18px;max-width:440px;width:100%;color:#f6efe2;max-height:92vh;overflow:auto}
+.hwbox h2{margin:0 0 8px}.hwbox h3{margin:14px 0 4px;font-size:15px}.hwbox .sm{margin:6px 0}
+.hwt{display:grid;gap:6px;margin:10px 0}.hwt div{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:center;padding:6px 8px;border-radius:10px;background:rgba(255,255,255,.04)}
+.hwt b{font-size:20px;font-weight:900;color:#f5c451;text-align:right}.hwt span{font-size:13px;line-height:1.3;color:#cfc6b4}.hwt i{display:block;font-style:normal;font-weight:700;color:#fff}
+.hwlink{display:block;margin:0 auto 12px;background:none;border:0;color:#f5c451;text-decoration:underline;font:600 13.5px Inter,sans-serif;cursor:pointer}
+.hwobj{display:block;margin-top:6px;font-size:12.5px;color:var(--mut)}.hwobj b{color:#fff}
+.dpcode{text-align:center;border:1px dashed #c9a24a;border-radius:12px;padding:10px;margin:10px 0}.dpcode small{display:block;color:#b9a888;font-size:12px}.dpcode b{font-size:34px;letter-spacing:6px;font-weight:900}`;document.head.appendChild(st)})();
+/* ---- 4. accueil, version légère : en haut la créature, puis le score de la semaine avec l'objectif, puis la séance du jour.
+   On déplace seulement des blocs existants (rien n'est supprimé) ; la carte des notifications descend en bas. ---- */
+function homeLight(){if(APP!=='gym'||VIEW||S.view!=='home')return;const w=document.querySelector('#app .wrap');if(!w)return;
+ const kids=[...w.children],panel=kids.find(c=>c.classList.contains('panel')),duel=kids.find(c=>c.classList.contains('rgduel')),cta=kids.find(c=>c.classList.contains('rgcta')),ver=kids.find(c=>c.classList.contains('ver'));
+ const notif=kids.find(c=>c.classList.contains('card')&&/Activer les notifications/.test(c.textContent||''));
+ if(panel&&duel){panel.after(duel);if(cta)duel.after(cta)}
+ if(duel&&!duel.querySelector('.hwobj')){let n=0,O=3;try{n=grWeek(wkStart(today())).n|0;O=grO()}catch(e){}duel.insertAdjacentHTML('beforeend',`<span class="hwobj">Score de la semaine sur 1000 · séances : <b>${n} / ${O}</b></span>`)}
+ if(duel&&!(duel.nextElementSibling&&duel.nextElementSibling.classList.contains('hwlink')))duel.insertAdjacentHTML('afterend',hwLink());
+ if(notif&&notif!==w.lastElementChild){ver?ver.before(notif):w.appendChild(notif)}}
+if(APP==='gym'){const _r=render;render=function(){const x=_r.apply(this,arguments);try{homeLight()}catch(e){}return x}}
+window.__ecr={dpShow,dpCheck,hwOpen};window.__dpDbg=()=>{let seen=null,cfg=null;try{seen=localStorage.getItem(DPK);cfg=!!localStorage.getItem('gym_cfg')}catch(e){}return {app:APP,view:S.view,me:!!ME,VIEW:!!VIEW,busy:dpBusy(),seen,cfg,path:location.pathname}};
+
 /* bonus d'effort : exo en plus +15 (max 2), cardio en plus +25 (max 1) */
 function bonusOf(l){const ex=(l.extra||[]).filter(e=>doneSets(e).length).length,cd=Math.max(0,(l.cardio||[]).filter(c=>num(c.q)>0).length-1);return Math.min(30,ex*15)+Math.min(25,cd*25)}
 /* ---------- cloud (Supabase) : synchro automatique entre les deux apps ---------- */
@@ -3293,7 +3426,7 @@ async function cOp(o){
 }
 let qBusy=false;
 async function qflush(){if(!SB||!ME||VIEW||qBusy)return;qBusy=true;
- try{let a=qload();while(a.length){try{await cOp(a[0])}catch(e){break}a=qload();a.shift();qsave(a)}}finally{qBusy=false}}
+ try{let a=qload();while(a.length){try{await cOp(a[0])}catch(e){try{const m=(e&&(e.message||e.code))||String(e);if(navigator.onLine!==false)elLog('Sauvegarde '+(a[0]&&a[0].col)+' : '+m,'sync','save')}catch(_){}break}a=qload();a.shift();qsave(a)}}finally{qBusy=false}}
 function qpush(o){if(VIEW)return;const a=qload().filter(x=>!(x.col===o.col&&x.id===o.id));a.push(o);qsave(a);qflush();pubSoon()}
 function applyOp(L,o){if(o.del){if(L[o.col])delete L[o.col][o.id];return}if(o.col==='config')L.config=o.data;else{L[o.col]=L[o.col]||{};L[o.col][o.id]=o.data}}
 async function put(col,id,data){
@@ -3358,7 +3491,7 @@ async function _doLogin(up,e,p,m){
  if(!e||p.length<6){m.textContent='Entre ton email et un mot de passe de 6 caractères minimum.';return}
  m.textContent='Un instant…';
  const r=up?await SB.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+location.pathname}}):await SB.auth.signInWithPassword({email:e,password:p});
- if(r.error){if(/not confirmed/i.test(r.error.message||'')&&typeof cfPop==='function'){m.textContent='';cfPop(e,'notconf');return}if(up&&/only request this after|rate limit/i.test(r.error.message||'')&&typeof cfPop==='function'){m.textContent='';cfPop(e);return}m.textContent=errFr(r.error);return}
+ if(r.error){if(/not confirmed/i.test(r.error.message||'')&&typeof cfPop==='function'){m.textContent='';cfPop(e,'notconf');return}if(up&&/only request this after|rate limit/i.test(r.error.message||'')&&typeof cfPop==='function'){m.textContent='';cfPop(e);return}try{if(!/invalid login|credentials|already registered|password/i.test(r.error.message||''))elLog('Connexion : '+(r.error.message||r.error.code||''),'auth','auth')}catch(_){}m.textContent=errFr(r.error);return}
  if(!r.data.session){if(typeof cfPop==='function'){m.textContent='Mail envoyé : regarde dans tes spams.';cfPop(e);return}m.innerHTML='Presque fini ! Ouvre le mail de confirmation et clique sur le lien (ça ouvre Safari, c’est normal). Puis <b>reviens ici, dans l’appli</b>, et appuie sur « Me connecter ».';return}
  $('#evo').classList.remove('on');$('#evo').innerHTML='';await afterLogin(r.data.session)}
 async function afterLogin(sess){ME=sess.user.id;
@@ -3394,7 +3527,7 @@ async function enablePush(silent){try{
  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
  if(!sub){const r=await fetch(SB_URL+'/functions/v1/duel-push?vapid=1');const V=(await r.text()).trim();if(!r.ok||V.length<40)throw new Error('vapid');sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(V)})}
  const {error}=await SB.from('state').upsert({owner:ME,key:'push',data:{subs:[sub.toJSON()],app:APP,at:Date.now()}},{onConflict:'owner,key'});if(error)throw error;
- if(!silent){toast('Notifications activées 🔔');rerender()}}catch(e){if(!silent)toast('Impossible d’activer les notifications ici.')}}
+ if(!silent){toast('Notifications activées 🔔');rerender()}}catch(e){try{elLog('Notifications : '+((e&&e.message)||e),'push','notif')}catch(_){}if(!silent)toast('Impossible d’activer les notifications ici.')}}
 function notifCard(){if(VIEW||!ME)return '';const s=pushSt(),who=OP_N;
  if(s==='default')return `<div class="card"><h2>🔔 Notifications</h2><p class="sm mut" style="margin:0 0 10px">${APP==='gym'?'Sois prévenu quand ta séance traîne, quand le duel est serré et pour tes quêtes du soir.':`Sois prévenu${APP==='fre'?'e':''} dès que ${who} termine une séance.`}</p><button class="btn full" data-act="push">Activer les notifications</button></div>`;
  if(s==='install')return `<div class="card"><h2>📲 Installe l’app</h2><p class="sm" style="margin:0">Pour l’avoir en icône et recevoir les notifications : dans Safari, touche <b>Partager</b> (le carré avec la flèche) → <b>Sur l’écran d’accueil</b> → <b>Ajouter</b>. Ensuite, ouvre l’app depuis l’icône et reconnecte-toi une fois.</p></div>`;

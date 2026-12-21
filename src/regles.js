@@ -65,9 +65,10 @@ function grWeek(ws){const O=grO(),ss=grWkLogs(ws),we=addD(ws,6),cnt=grCounted();
  const h=bil+df;return {s:a,x:v,ch:pg,c,q,b:h,duo:0,t:a+v+pg+c+q+h,n:S7}}
 /* duo : +25 par jour où les deux ont une séance comptée, 5 jours au maximum */
 const grDuo=(ws,a,b)=>{const we=addD(ws,6),A=new Set((a||[]).filter(x=>x.date>=ws&&x.date<=we).map(x=>x.date));return Math.min(5,[...new Set((b||[]).filter(x=>x.date>=ws&&x.date<=we).map(x=>x.date))].filter(d=>A.has(d)).length)*25};
-/* l'Ombre : calquée sur ton propre rythme des 2 semaines précédentes, elle avance au fil de la semaine */
+/* l'Ombre : calquée sur ton propre rythme des 2 semaines précédentes (85 à 115 %), elle avance au fil de la semaine.
+   Depuis le 21 déc. : plus de plancher fixe ; la 1re semaine, une Ombre de départ à environ 300 points. */
 function grOmbre(ws){const prev=[addD(ws,-7),addD(ws,-14)].filter(w=>w>=wkStart(S.cfg.start||today())).map(w=>grWeek(w));
- const D0={s:175,x:0,ch:35,c:60,q:33,b:60,t:363};let base=prev.length?prev:[D0];if(base.reduce((a,w)=>a+w.t,0)/base.length<D0.t)base=[D0];const f=(.85+.3*ghSeed(ws+'o'));
+ const D0={s:145,x:0,ch:29,c:50,q:27,b:50,t:301};let base=prev.length?prev:[D0];const f=(.85+.3*ghSeed(ws+'o'));
  const td=today(),hr=new Date().getHours(),el=ws<wkStart(td)?1:Math.min(1,(Math.round((new Date(td+'T12:00')-new Date(ws+'T12:00'))/864e5)+(hr>=19?1:.5))/7);
  const o={duo:0};for(const k of ['s','x','ch','c','q','b'])o[k]=Math.round(base.reduce((a,w)=>a+(w[k]||0),0)/base.length*f*el);o.t=o.s+o.x+o.ch+o.c+o.q+o.b;return o}
 const _grOldDW=duelWeek;window.GSC_FROM=GR_FROM;
