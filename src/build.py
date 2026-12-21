@@ -116,7 +116,7 @@ for _n in ['index','oli','gym']:
 _h=open('site/gym.html').read()
 _cdn=_re2.search(r'<script src="https://cdn\.jsdelivr\.net/npm/@supabase/supabase-js[^"]*"></script>',_h)
 assert _cdn
-_mk=open('test/mock.js').read()
+_mk=open('test/mock.js').read().replace('window.__LDFAST=1;','',1)
 for _a,_b in [("signUp:async({email,password})=>({data:{session:null},error:null})","signUp:async({email,password})=>{if((window.__USERS||{})[email])return {data:{},error:{message:'User already registered'}};const id='u-'+Math.random().toString(36).slice(2,8);window.__USERS[email]={id,p:password};sess={user:{id}};window.__SESS=sess;return {data:{session:sess},error:null}}"),
   ("sess={user:{id:u.id}};return {data:{session:sess},error:null}","sess={user:{id:u.id}};window.__SESS=sess;return {data:{session:sess},error:null}"),
   ("signOut:async()=>{sess=null}","signOut:async()=>{sess=null;window.__SESS=null}")]:

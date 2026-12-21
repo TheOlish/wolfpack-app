@@ -1,3 +1,4 @@
+window.__LDFAST=1;
 (()=>{const DB=window.__DB||(window.__DB={members:[],logs:[],checkins:[],quests:[],state:[]});DB.links=DB.links||[];DB.invites=DB.invites||[];
 const pk={logs:['id'],checkins:['owner','date'],quests:['owner','date'],state:['owner','key'],members:['user_id']};
 let sess=window.__SESS||null;window.__CH=[];
