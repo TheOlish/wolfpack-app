@@ -79,6 +79,9 @@ o_base=o
 o=common(o,open('oli_prev.js').read()+open('oli_extra.js').read(),'5.2','oli')
 o=o.replace('<div class="vs" style="margin:0 auto">${FREI}</div>','<div class="vs" style="margin:0 auto">${oppImg(\'fre\',OPP.lvl)}</div>')
 assert 'FREI}' not in o
+# appli d'Oli seulement : à partir de la 3e forme (Chasseur), son loup prend les illustrations du loup grand public (cybernétique)
+assert o.count('const SPR_CACHE={};')==1
+o=o.replace('const SPR_CACHE={};',"SPR_IMG[2]='creatures/loup2.png';SPR_IMG[3]='creatures/loup3.png';SPR_IMG[4]='creatures/loup4.png';const SPR_CACHE={};",1)
 open('site/oli.html','w').write(o)
 # ---- Darli (Gymonsters, maison)
 d=DSRC(o_base)

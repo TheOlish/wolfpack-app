@@ -180,7 +180,7 @@ function wolf(i){
 }
 const ICONS=Array.from({length:5},(_,i)=>()=>wolf(i));
 const svgOf=i=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">${ICONS[i]()}</svg>`;
-const SPR_CACHE={};
+SPR_IMG[2]='creatures/loup2.png';SPR_IMG[3]='creatures/loup3.png';SPR_IMG[4]='creatures/loup4.png';const SPR_CACHE={};
 function sprSrc(i){if(!SPR_CACHE[i])SPR_CACHE[i]=new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=SPR_IMG[i]||('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgOf(i)))});return SPR_CACHE[i]}
 const PX=256;
 async function paintCanvas(cv,i,mode){const im=await sprSrc(i);if(!im)return;const c=cv.getContext('2d');c.clearRect(0,0,PX,PX);c.imageSmoothingEnabled=true;c.drawImage(im,0,0,PX,PX);
