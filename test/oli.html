@@ -2864,8 +2864,10 @@ async function _doLogin(up,e,p,m){
  if(!r.data.session){if(typeof cfPop==='function'){m.textContent='Mail envoyé : regarde dans tes spams.';cfPop(e);return}m.innerHTML='Presque fini ! Ouvre le mail de confirmation et clique sur le lien (ça ouvre Safari, c’est normal). Puis <b>reviens ici, dans l’appli</b>, et appuie sur « Me connecter ».';return}
  $('#evo').classList.remove('on');$('#evo').innerHTML='';await afterLogin(r.data.session)}
 async function afterLogin(sess){ME=sess.user.id;
- let {data:m}=await SB.from('members').select('*');m=m||[];
- if(!m.some(x=>x.user_id===ME)){await SB.from('members').insert({user_id:ME,name:APP_WHO,app:APP});({data:m}=await SB.from('members').select('*'));m=m||[]}
+ /* Gymonsters : on ne charge que sa propre ligne (5 000 joueurs = 400 ko évités à chaque ouverture) */
+ const mq=()=>APP==='gym'?SB.from('members').select('*').eq('user_id',ME):SB.from('members').select('*');
+ let {data:m}=await mq();m=m||[];
+ if(!m.some(x=>x.user_id===ME)){await SB.from('members').insert({user_id:ME,name:APP_WHO,app:APP});({data:m}=await mq());m=m||[]}
  if(!m.some(x=>x.user_id===ME)){await SB.auth.signOut();loginView('Ce compte n’est pas relié à la ligue. Chacun crée son compte sur SA propre app.');return}
  const tg=m.find(x=>x.app===APP&&(APP!=='gym'||x.user_id===ME)),mine=m.find(x=>x.user_id===ME);
  /* fusion : Gymonsters est la porte d'entrée unique ; un compte fondateur y est renvoyé vers son appli (même dossier, session gardée) */
