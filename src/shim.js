@@ -82,8 +82,8 @@ async function _doLogin(up,e,p,m){
  if(!e||p.length<6){m.textContent='Entre ton email et un mot de passe de 6 caractères minimum.';return}
  m.textContent='Un instant…';
  const r=up?await SB.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+location.pathname}}):await SB.auth.signInWithPassword({email:e,password:p});
- if(r.error){m.textContent=errFr(r.error);return}
- if(!r.data.session){m.innerHTML='Presque fini ! Ouvre le mail de confirmation et clique sur le lien (ça ouvre Safari, c’est normal). Puis <b>reviens ici, dans l’appli</b>, et appuie sur « Me connecter ».';return}
+ if(r.error){if(/not confirmed/i.test(r.error.message||'')&&typeof cfPop==='function'){m.textContent='';cfPop(e,'notconf');return}if(up&&/only request this after|rate limit/i.test(r.error.message||'')&&typeof cfPop==='function'){m.textContent='';cfPop(e);return}m.textContent=errFr(r.error);return}
+ if(!r.data.session){if(typeof cfPop==='function'){m.textContent='Mail envoyé : regarde dans tes spams.';cfPop(e);return}m.innerHTML='Presque fini ! Ouvre le mail de confirmation et clique sur le lien (ça ouvre Safari, c’est normal). Puis <b>reviens ici, dans l’appli</b>, et appuie sur « Me connecter ».';return}
  $('#evo').classList.remove('on');$('#evo').innerHTML='';await afterLogin(r.data.session)}
 async function afterLogin(sess){ME=sess.user.id;
  let {data:m}=await SB.from('members').select('*');m=m||[];

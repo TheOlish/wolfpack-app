@@ -14,7 +14,7 @@ Q.prototype.then=function(res,rej){if(Array.isArray(this.r)&&(this.op==='insert'
  return Promise.resolve(out).then(res,rej)};
 window.supabase={createClient:()=>({auth:{resetPasswordForEmail:async(e,o)=>{window.__LOG.push(['reset',e,o&&o.redirectTo]);return {error:null}},updateUser:async(u)=>{window.__LOG.push(['upd',!!u.password]);return {data:{},error:null}},getSession:async()=>({data:{session:sess}}),
  signInWithPassword:async({email,password})=>{const u=(window.__USERS||{})[email];if(!u||u.p!==password)return {data:{},error:{message:'Invalid login credentials'}};sess={user:{id:u.id}};return {data:{session:sess},error:null}},
- signUp:async({email,password})=>({data:{session:null},error:null}),signOut:async()=>{sess=null}},
+ signUp:async({email,password})=>({data:{session:null},error:null}),resend:async(o)=>{window.__LOG.push(['resend',o.email]);return {error:null}},verifyOtp:async({email,token})=>token==='123456'?(sess={user:{id:'u-'+email.split('@')[0]}},{data:{session:sess},error:null}):({data:{},error:{message:'Token has expired or is invalid'}}),signOut:async()=>{sess=null}},
  rpc:async(n,args)=>{const me=sess&&sess.user.id;
  if(n==='delete_me'){const m=DB.members.find(x=>x.user_id===me);if(!m||m.app!=='gym')return {data:'La suppression depuis l’appli est réservée aux comptes Gymonsters.',error:null};for(const t of ['logs','checkins','quests','state'])DB[t]=DB[t].filter(x=>x.owner!==me);DB.members=DB.members.filter(x=>x.user_id!==me);DB.links=DB.links.filter(l=>l.a!==me&&l.b!==me);return {data:'ok',error:null}}
  DB.challenges=DB.challenges||[];
