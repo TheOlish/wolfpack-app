@@ -27,8 +27,8 @@ function nzLessons(){const who=ME_N,opp=OP_N,cr=CREA[S.st.lvl],e=FEM?'e':'';
   {go:()=>nzNav('home'),sel:'#app .rgcta',i:'montre',x:`Ton programme est prêt. Ta prochaine séance t’attend ici. Touche-la pour voir les exercices avant de commencer. Toutes tes séances sont dans l’onglet Séance.`},
   {go:()=>nzNav('home'),sel:null,i:'content',x:`Termine ta première séance et tu gagneras tes premiers points d’XP. Reviens demain : j’aurai autre chose à te montrer.`,xa:`Termine une séance et tu gagnes de l’XP. Mais ce n’est pas tout, suis-moi.`}]},
  2:{t:'Les quêtes',s:[
-  {go:()=>nzNav('home'),sel:'#app .rgday',i:'montre',x:`Aujourd’hui, tes <b>quêtes du jour</b>. Il y en a 4 chaque jour : boucle-les toutes et tu gagnes un bonus.`},
-  {go:()=>nzNav('home'),sel:'#app .qcard',i:'pense',x:`L’eau et les pas sont les mêmes pour tout le monde. Les 2 autres, je les ai choisies pour toi, selon les habitudes que tu veux changer.`},
+  {go:()=>nzNav('home'),sel:'#app .rgday',i:'montre',x:APP==='gym'?`Aujourd’hui, tes <b>quêtes du jour</b> : celles que tu as choisies au quiz. Valides-en 5 chaque jour et tu prends tous les points de quêtes du duel.`:`Aujourd’hui, tes <b>quêtes du jour</b>. Il y en a 4 chaque jour : boucle-les toutes et tu gagnes un bonus.`},
+  {go:()=>nzNav('home'),sel:'#app .qcard:has([data-k=eau])',i:'pense',x:APP==='gym'?`L’eau et les pas sont les mêmes pour tout le monde. Les autres, tu les as choisies au quiz selon les habitudes que tu veux changer. Tu peux les modifier dans « Tes quêtes ».`:`L’eau et les pas sont les mêmes pour tout le monde. Les 2 autres, je les ai choisies pour toi, selon les habitudes que tu veux changer.`},
   {go:()=>nzNav('home'),sel:'#app .rgchest',i:'content',x:`Et chaque jour, j’ai un coffre pour toi. Même un jour de repos, tes quêtes te rapportent de l’XP.`}]},
  3:{t:'Le duel',s:[
   {go:()=>nzNav('home'),sel:'#nav [data-v=duel]',i:'montre',x:`Il est temps de parler du <b>duel</b>. Chaque semaine, tu affrontes <b>${opp}</b>.`},
@@ -36,7 +36,7 @@ function nzLessons(){const who=ME_N,opp=OP_N,cr=CREA[S.st.lvl],e=FEM?'e':'';
   {go:()=>nzNav('duel'),sel:null,i:'content',x:`Que ${FEM?'la':'le'} meilleur${e} gagne… gentiment. Le but est de se tirer vers le haut, pas de s’écraser.`}]},
  4:{t:'Ton dojo',s:[
   {go:()=>nzNav('home'),sel:'#app .djgo',i:'montre',x:`Ce dojo est le tien. Touche ici pour y entrer.`},
-  {go:()=>nzNav('home'),sel:'#app .panel',i:'content',x:`Choisis sa couleur, et regarde tes trophées s’installer sur l’étagère au fil des semaines.`}]},
+  {go:()=>nzNav('home'),sel:'#app .djgo',i:'content',x:`Dans ton dojo, choisis sa couleur, et regarde tes trophées s’installer sur l’étagère au fil des semaines.`}]},
  5:{t:'Ta semaine',s:[
   {go:()=>nzNav('home'),sel:'#nav [data-v=suivi]',i:'montre',x:`Ici, <b>tes progrès</b> : ton évolution, tes courbes, ta salle des trophées et ton bilan.`},
   {go:()=>nzNav('suivi'),sel:null,i:'pense',x:`Remplis ton bilan à la fin de chaque semaine. C’est lui qui ajuste ton programme, et il rapporte de l’XP.`}]},
@@ -45,7 +45,7 @@ function nzLessons(){const who=ME_N,opp=OP_N,cr=CREA[S.st.lvl],e=FEM?'e':'';
   {go:()=>nzNav('home'),sel:'#app .infob',i:'montre',x:`Touche ici si tu oublies ce que chacune veut dire. Même un vieux maître a besoin de ses notes.`}]},
  7:{t:'L’évolution',s:[
   {go:()=>nzNav('suivi'),sel:'#app .dex',i:'surpris',x:`Oh ! Personne ne te l’a dit ? Ta créature peut <b>évoluer</b> !`},
-  {go:()=>nzNav('suivi'),sel:null,i:'content',x:`Regarde ici ce qu’il te faut pour la prochaine forme. Ta première semaine est terminée : tu connais maintenant tout mon dojo. À toi de jouer.`,xa:`Regarde ici ce qu’il te faut pour la prochaine forme. Le reste, je te le montrerai en chemin. À toi de jouer : ta séance du jour t’attend au dojo.`}]}}}
+  {go:()=>nzNav('suivi'),sel:'#app .dex',i:'content',x:`Regarde ici ce qu’il te faut pour la prochaine forme. Ta première semaine est terminée : tu connais maintenant tout mon dojo. À toi de jouer.`,xa:`Regarde ici ce qu’il te faut pour la prochaine forme. Le reste, je te le montrerai en chemin. À toi de jouer : ta séance du jour t’attend au dojo.`}]}}}
 let NZ=null;
 function nzStart(day){const A=nzLessons();let L=A[day];
  if(day==='all'){const KEEP={1:[0,1,2],2:[0,2],3:[0,1],7:[0,1]};L={t:'Bienvenue',s:[]};Object.keys(KEEP).forEach(k=>KEEP[k].forEach(j=>{const s=A[k].s[j];L.s.push({...s,x:s.xa||s.x,tag:A[k].t})}))}

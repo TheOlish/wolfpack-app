@@ -1104,7 +1104,8 @@ const GQFAM=[['Bouger',['etire','gain','dehors','escalier','bouge','mobil']],['S
 let GQMAX=()=>2;const GQK=()=>(GCFG.quests||[]).filter(k=>GQ[k]).slice(0,GQMAX());
 if((GCFG.lvl|0)<=1)STEPS.splice(0,3,6000,7000,8000);
 function qDone(q,c){q=q||{};const o={pas:num(q.pas)>=STEPS[c.b-1],eau:num(q.eau)>=(S.cfg.eau||2.5)};for(const k of GQK())o[k]=k==='sommeil'?num(q.sommeil)>=7:!!q[k];return o}
-const gqArt=k=>QIMG[k]?qArt(k):`<div class="bgart" style="background:radial-gradient(circle at 80% 40%,#3a2c66,#15121f 70%)"><span style="position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:64px;opacity:.9">${GQ[k].ic||'⭐'}</span></div>`;
+const GQIMG={'etire':'etire','mobil':'etire','respir':'etire','medit':'etire','gain':'perso','escalier':'perso','gratitude':'perso','dehors':'pas','bouge':'pas','sommeil':'sommeil','coucher':'sommeil','sieste':'sommeil','lever':'reveil','ecran':'ecran','ecranj':'ecran','reseaux':'ecran','cafe':'ecran','vert':'vert','fastfood':'vert','fruit':'vert','prot':'prot','cuisine':'prot','petitdej':'prot','sucre':'sucre','grignot':'sucre','soda':'eau','alcool':'eau','cig':'cig','lecture':'lecture','journal':'lecture','proche':'reveil','range':'lecture'};
+const gqArt=k=>(QIMG[k]||GQIMG[k])?`<img class="bgart qimg" src="${QIMG[k]||('q-'+GQIMG[k]+'.jpg?v=2')}" alt="" loading="lazy"><i class="qshade"></i>`:`<div class="bgart" style="background:radial-gradient(circle at 80% 40%,#3a2c66,#15121f 70%)"><span style="position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:64px;opacity:.9">${GQ[k].ic||'⭐'}</span></div>`;
 function vQuests(c,q,qd){
  const tgt=STEPS[c.b-1],eau=S.cfg.eau||2.5;
  const card=(k,title,meta,ctl,on)=>`<div class="qcard${on?' done':''}">${gqArt(k)}<div class="in"><div><h3>${title}</h3><div class="qmeta">${meta}</div></div><button class="box${on?' on':''}" data-act="qchk" data-k="${k}" aria-label="Valider">${on?'✓':''}</button></div>${ctl?`<div class="qctl">${ctl}</div>`:''}</div>`;
@@ -1653,8 +1654,8 @@ function nzLessons(){const who=ME_N,opp=OP_N,cr=CREA[S.st.lvl],e=FEM?'e':'';
   {go:()=>nzNav('home'),sel:'#app .rgcta',i:'montre',x:`Ton programme est prêt. Ta prochaine séance t’attend ici. Touche-la pour voir les exercices avant de commencer. Toutes tes séances sont dans l’onglet Séance.`},
   {go:()=>nzNav('home'),sel:null,i:'content',x:`Termine ta première séance et tu gagneras tes premiers points d’XP. Reviens demain : j’aurai autre chose à te montrer.`,xa:`Termine une séance et tu gagnes de l’XP. Mais ce n’est pas tout, suis-moi.`}]},
  2:{t:'Les quêtes',s:[
-  {go:()=>nzNav('home'),sel:'#app .rgday',i:'montre',x:`Aujourd’hui, tes <b>quêtes du jour</b>. Il y en a 4 chaque jour : boucle-les toutes et tu gagnes un bonus.`},
-  {go:()=>nzNav('home'),sel:'#app .qcard',i:'pense',x:`L’eau et les pas sont les mêmes pour tout le monde. Les 2 autres, je les ai choisies pour toi, selon les habitudes que tu veux changer.`},
+  {go:()=>nzNav('home'),sel:'#app .rgday',i:'montre',x:APP==='gym'?`Aujourd’hui, tes <b>quêtes du jour</b> : celles que tu as choisies au quiz. Valides-en 5 chaque jour et tu prends tous les points de quêtes du duel.`:`Aujourd’hui, tes <b>quêtes du jour</b>. Il y en a 4 chaque jour : boucle-les toutes et tu gagnes un bonus.`},
+  {go:()=>nzNav('home'),sel:'#app .qcard:has([data-k=eau])',i:'pense',x:APP==='gym'?`L’eau et les pas sont les mêmes pour tout le monde. Les autres, tu les as choisies au quiz selon les habitudes que tu veux changer. Tu peux les modifier dans « Tes quêtes ».`:`L’eau et les pas sont les mêmes pour tout le monde. Les 2 autres, je les ai choisies pour toi, selon les habitudes que tu veux changer.`},
   {go:()=>nzNav('home'),sel:'#app .rgchest',i:'content',x:`Et chaque jour, j’ai un coffre pour toi. Même un jour de repos, tes quêtes te rapportent de l’XP.`}]},
  3:{t:'Le duel',s:[
   {go:()=>nzNav('home'),sel:'#nav [data-v=duel]',i:'montre',x:`Il est temps de parler du <b>duel</b>. Chaque semaine, tu affrontes <b>${opp}</b>.`},
@@ -1662,7 +1663,7 @@ function nzLessons(){const who=ME_N,opp=OP_N,cr=CREA[S.st.lvl],e=FEM?'e':'';
   {go:()=>nzNav('duel'),sel:null,i:'content',x:`Que ${FEM?'la':'le'} meilleur${e} gagne… gentiment. Le but est de se tirer vers le haut, pas de s’écraser.`}]},
  4:{t:'Ton dojo',s:[
   {go:()=>nzNav('home'),sel:'#app .djgo',i:'montre',x:`Ce dojo est le tien. Touche ici pour y entrer.`},
-  {go:()=>nzNav('home'),sel:'#app .panel',i:'content',x:`Choisis sa couleur, et regarde tes trophées s’installer sur l’étagère au fil des semaines.`}]},
+  {go:()=>nzNav('home'),sel:'#app .djgo',i:'content',x:`Dans ton dojo, choisis sa couleur, et regarde tes trophées s’installer sur l’étagère au fil des semaines.`}]},
  5:{t:'Ta semaine',s:[
   {go:()=>nzNav('home'),sel:'#nav [data-v=suivi]',i:'montre',x:`Ici, <b>tes progrès</b> : ton évolution, tes courbes, ta salle des trophées et ton bilan.`},
   {go:()=>nzNav('suivi'),sel:null,i:'pense',x:`Remplis ton bilan à la fin de chaque semaine. C’est lui qui ajuste ton programme, et il rapporte de l’XP.`}]},
@@ -1671,7 +1672,7 @@ function nzLessons(){const who=ME_N,opp=OP_N,cr=CREA[S.st.lvl],e=FEM?'e':'';
   {go:()=>nzNav('home'),sel:'#app .infob',i:'montre',x:`Touche ici si tu oublies ce que chacune veut dire. Même un vieux maître a besoin de ses notes.`}]},
  7:{t:'L’évolution',s:[
   {go:()=>nzNav('suivi'),sel:'#app .dex',i:'surpris',x:`Oh ! Personne ne te l’a dit ? Ta créature peut <b>évoluer</b> !`},
-  {go:()=>nzNav('suivi'),sel:null,i:'content',x:`Regarde ici ce qu’il te faut pour la prochaine forme. Ta première semaine est terminée : tu connais maintenant tout mon dojo. À toi de jouer.`,xa:`Regarde ici ce qu’il te faut pour la prochaine forme. Le reste, je te le montrerai en chemin. À toi de jouer : ta séance du jour t’attend au dojo.`}]}}}
+  {go:()=>nzNav('suivi'),sel:'#app .dex',i:'content',x:`Regarde ici ce qu’il te faut pour la prochaine forme. Ta première semaine est terminée : tu connais maintenant tout mon dojo. À toi de jouer.`,xa:`Regarde ici ce qu’il te faut pour la prochaine forme. Le reste, je te le montrerai en chemin. À toi de jouer : ta séance du jour t’attend au dojo.`}]}}}
 let NZ=null;
 function nzStart(day){const A=nzLessons();let L=A[day];
  if(day==='all'){const KEEP={1:[0,1,2],2:[0,2],3:[0,1],7:[0,1]};L={t:'Bienvenue',s:[]};Object.keys(KEEP).forEach(k=>KEEP[k].forEach(j=>{const s=A[k].s[j];L.s.push({...s,x:s.xa||s.x,tag:A[k].t})}))}
@@ -2743,7 +2744,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act=lgup
 /* compte connecté : on enregistre l'accord donné à l'inscription, ou on le demande une fois aux comptes plus anciens */
 (()=>{let n=0;const go=()=>{n++;try{if(ME&&S.mode==='cloud'&&!VIEW&&window.GSYNCED){const L=lload(),c=L.state&&L.state.consent,loc=csLocal();
   if(!c&&loc)put('state','consent',loc);else if(c&&(!loc||loc.at!==c.at))localStorage.setItem(CSK,JSON.stringify(c));csBody();return}}catch(e){}if(n<200)setTimeout(go,1500)};setTimeout(go,2500)})();
-{const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(S.view==='home'&&ME&&!VIEW&&window.GSYNCED&&!csGet()){const w=document.querySelector('#app .wrap');if(w&&!w.querySelector('.cscard')){
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{if(false&&S.view==='home'&&ME&&!VIEW&&window.GSYNCED&&!csGet()){const w=document.querySelector('#app .wrap');if(w&&!w.querySelector('.cscard')){
  const h=`<div class="card cscard"><span class="badge go">CONFIDENTIALITÉ</span><h3 style="margin:8px 0 4px">Tes douleurs et ressentis</h3><p class="sm mut" style="margin:0 0 10px">Pour adapter tes séances, Gymonsters peut enregistrer les douleurs et ressentis que tu notes. Ce sont des données de santé : elles ne servent qu’à ton suivi, et tu peux les effacer quand tu veux. Sans ton accord, l’appli marche pareil, sans les enregistrer.</p><button class="btn full" data-act="csyes">J’accepte</button><button class="btn ghost full" style="margin-top:8px" data-act="csno">Non merci</button></div>`;
  const tp=w.querySelector('.top');if(tp)tp.insertAdjacentHTML('afterend',h);else w.insertAdjacentHTML('afterbegin',h)}}}catch(e){}return x}}
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act=csyes],[data-act=csno]');if(!b)return;ev.stopPropagation();const ok=b.dataset.act==='csyes';csSet(ok);
