@@ -12,7 +12,7 @@ async def main():
     if await p.query_selector('#acc .enter'): await p.click('#acc .enter')
     await p.wait_for_timeout(2000)
     print('qz',await p.evaluate("!!document.getElementById('qz')"))
-    await p.fill('#gzname','Rayan');await p.click('[data-gz=next]');await p.wait_for_timeout(200)
+    await p.fill('#gzname','Rayan');await p.click('#qz [data-gz=genre][data-v=f]');print('genre on',await p.evaluate("!!document.querySelector('#qz .qzgen .qzo.on[data-v=f]')"),await p.evaluate("document.getElementById('gzname').value"));await p.screenshot(path='/tmp/qz_genre.png');await p.click('[data-gz=next]');await p.wait_for_timeout(200)
     seq=[('opt',1),('next',None),('opt',1),('next',None),('opt',0),('opt',1),('opt',0),('opt',4),('opt',3),('opt',0),('next',None),('opt',0),('next',None),('opt',0),('opt',5),('opt',6),('next',None),('opt',0),('opt',2)]
     for a,j in seq:
       if a=='opt': await p.click(f'#qz [data-gz=opt][data-j="{j}"]')
@@ -25,11 +25,13 @@ async def main():
     await p.set_viewport_size({'width':390,'height':844})
     await p.evaluate("document.querySelectorAll('#nz').forEach(n=>n.remove());document.querySelectorAll('#evo.on').forEach(n=>n.classList.remove('on'));localStorage.setItem('gz_defi_proche','1')")
     await p.evaluate("window.__trDemo=1;document.querySelector('#nav [data-v=suivi]').click()");await p.wait_for_timeout(1200)
+    print('busts',await p.evaluate("JSON.parse(localStorage.getItem('gym_cfg')||'{}').genre"))
     print('imgs wall',await p.evaluate("document.querySelectorAll('#grwall .trf img').length"),await p.evaluate("!!document.querySelector('#grwall .trgo')"))
     await p.evaluate("document.querySelector('#grwall').scrollIntoView()");await p.wait_for_timeout(1500);await p.screenshot(path='/tmp/s_wall.png')
     for vw,vh in [(390,844),(375,667),(430,932)]:
       await p.set_viewport_size({'width':vw,'height':vh})
       await p.evaluate("document.querySelector('#grwall .trgo').click()");await p.wait_for_timeout(1800)
+      print('bustimg',await p.evaluate("[...document.querySelectorAll('#trs [data-tr=b] img')].map(i=>i.src.split('/').pop()).join(',')"))
       print('salle',vw,await p.evaluate("document.querySelectorAll('#trs .slot').length"),await p.evaluate("[...document.querySelectorAll('#trs img')].filter(i=>!i.complete||!i.naturalWidth).length"))
       await p.screenshot(path=f'/tmp/s_salle_{vw}.png')
       await p.evaluate("document.querySelector('#trs [data-tr=x]').click()");await p.wait_for_timeout(300)
