@@ -1,0 +1,41 @@
+import asyncio,json,sys
+src=open('tdar.py').read();exec(src[:src.index('async def main():\n  async with')])
+ANS=json.loads(sys.argv[1]) if len(sys.argv)>1 else None
+async def main():
+  async with async_playwright() as pw:
+    b=await pw.chromium.launch(executable_path='/usr/bin/google-chrome')
+    ctx=await b.new_context(viewport={'width':390,'height':800})
+    await ctx.add_init_script("window.__DB=%s;window.__USERS={};window.__SESS={user:{id:'u-ray'}};window.__LOG=[];"%json.dumps(db))
+    await ctx.route("https://cdn.jsdelivr.net/**",lambda r:r.fulfill(body=MOCK,content_type='application/javascript'))
+    p=await ctx.new_page();errs=[];p.on('pageerror',lambda e:errs.append(str(e)))
+    await p.goto('http://localhost:8765/gym.html?meteo=clear');await p.wait_for_timeout(2500)
+    if await p.query_selector('#acc .enter'): await p.click('#acc .enter')
+    await p.wait_for_timeout(2000)
+    print('qz',await p.evaluate("!!document.getElementById('qz')"))
+    await p.fill('#gzname','Rayan');await p.click('[data-gz=next]');await p.wait_for_timeout(200)
+    seq=[('opt',1),('next',None),('opt',1),('next',None),('opt',0),('opt',1),('opt',0),('opt',4),('opt',3),('opt',0),('next',None),('opt',0),('next',None),('opt',0),('opt',5),('opt',6),('next',None),('opt',0),('opt',2)]
+    for a,j in seq:
+      if a=='opt': await p.click(f'#qz [data-gz=opt][data-j="{j}"]')
+      else: await p.click('#qz [data-gz=next]')
+      await p.wait_for_timeout(150)
+    await p.screenshot(path='g_crea.png')
+    print('creas',await p.evaluate("[...document.querySelectorAll('[data-gz=crea]')].map(b=>b.dataset.k).join(',')"))
+    await p.click('#qz [data-gz=crea]');await p.wait_for_timeout(300);await p.screenshot(path='g_recap.png')
+    await p.click('#qz [data-gz=go]');await p.wait_for_timeout(4500)
+    await p.set_viewport_size({'width':390,'height':844})
+    await p.evaluate("document.querySelectorAll('#nz').forEach(n=>n.remove());document.querySelectorAll('#evo.on').forEach(n=>n.classList.remove('on'));localStorage.setItem('gz_defi_proche','1')")
+    await p.evaluate("window.__trDemo=1;document.querySelector('#nav [data-v=suivi]').click()");await p.wait_for_timeout(1200)
+    print('imgs wall',await p.evaluate("document.querySelectorAll('#grwall .trf img').length"),await p.evaluate("!!document.querySelector('#grwall .trgo')"))
+    await p.evaluate("document.querySelector('#grwall').scrollIntoView()");await p.wait_for_timeout(1500);await p.screenshot(path='/tmp/s_wall.png')
+    for vw,vh in [(390,844),(375,667),(430,932)]:
+      await p.set_viewport_size({'width':vw,'height':vh})
+      await p.evaluate("document.querySelector('#grwall .trgo').click()");await p.wait_for_timeout(1800)
+      print('salle',vw,await p.evaluate("document.querySelectorAll('#trs .slot').length"),await p.evaluate("[...document.querySelectorAll('#trs img')].filter(i=>!i.complete||!i.naturalWidth).length"))
+      await p.screenshot(path=f'/tmp/s_salle_{vw}.png')
+      await p.evaluate("document.querySelector('#trs [data-tr=x]').click()");await p.wait_for_timeout(300)
+    await p.evaluate("document.querySelector('#grwall .trgo').click()");await p.wait_for_timeout(800)
+    await p.evaluate("document.querySelector('#trs .slot').click()");await p.wait_for_timeout(800)
+    print('detail',await p.evaluate("document.querySelector('#hw h2')?.textContent"));await p.screenshot(path='/tmp/s_detail.png')
+    print('ERR',errs)
+    await b.close()
+asyncio.run(main())
