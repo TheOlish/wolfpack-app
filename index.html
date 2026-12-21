@@ -2694,12 +2694,14 @@ if(typeof dojoOpen==='function'){const _o=dojoOpen;dojoOpen=function(){_o.apply(
 /* ---------- 21 déc. soir : salle des trophées illustrée (style « reliquaire du dojo ») ----------
    Images : trophees/<modèle>_<bronze|argent|or>.webp (or généré, bronze et argent teintés par script),
    fond trophees/salle.webp. Un trophée gagné scintille ; un trophée à gagner est une silhouette. */
-const TRIMG={gym:'haltere',cardio:'flamme',eau:'goutte',pas:'basket',som:'lune',sem:'rouleau',rec:'etoile',plus:'plus',duo:'poings',duel:'coupe',tot:'soleil',nuit:'hibou'};
+const TRIMG={gym:'haltere',cardio:'flamme',eau:'goutte',pas:'basket',som:'lune',lect:'livre',sem:'rouleau',rec:'etoile',plus:'plus',duo:'poings',duel:'coupe',tot:'soleil',nuit:'hibou'};
 const TRT=['bronze','argent','or'];
 const trSrc=(m,lv)=>`trophees/${m}_${TRT[Math.max(0,Math.min(3,lv)-1)]}.webp`;
 function trFig(m,lv,sec){if(!m)return '';const on=lv>0,src=trSrc(m,on?(sec?3:lv):3),tier=on?TRT[(sec?3:lv)-1]:'lock';
  const n=on?(tier==='or'?3:tier==='argent'?2:1):0;let sp='';for(let k=0;k<n;k++)sp+=`<i class="spk" style="left:${[18,72,44][k]}%;top:${[22,38,8][k]}%;animation-delay:${(k*.7+(m.length%3)*.3).toFixed(1)}s"></i>`;
  return `<span class="trf ${tier}"><img src="${src}" alt="" loading="lazy" decoding="async">${on?`<i class="shn" style="-webkit-mask-image:url(${src});mask-image:url(${src})"></i>`:''}${sp}</span>`}
+/* buste : Fré a le sien ; une joueuse Gymonsters aura le buste féminin si le quiz demande un jour le genre (GCFG.genre === 'f') */
+const trBust=()=>APP==='fre'?'buste_fre':(typeof GCFG!=='undefined'&&GCFG&&GCFG.genre==='f')?'buste_f':'buste';
 const trLvOf=t=>{if(window.__trDemo)return [3,2,1,0][TRO.indexOf(t)%4];try{return troLv(t).lv}catch(e){return 0}};
 const trBustLv=k=>{if(window.__trDemo)return 2;try{const n=djRecs(k).n;return n>=6?3:n>=3?2:n>=1?1:0}catch(e){return 0}};
 const trCupLv=()=>{if(window.__trDemo)return 3;try{const v=vrRec().v;return v>=6?3:v>=3?2:v>=1?1:0}catch(e){return 0}};
@@ -2733,7 +2735,7 @@ function trSalle(){document.getElementById('trs')?.remove();const el=document.cr
  TRO.slice(0,12).forEach((t,i)=>{const lv=trLvOf(t),hid=t.sec&&!lv,m=TRIMG[t.id];
   h+=`<button class="slot" data-tr="t" data-i="${i}" style="left:${X[i%3]}%;top:${Y[Math.floor(i/3)]}%;height:10.5%;width:24%" aria-label="${esc(hid?'Trophée secret':t.n)}">${m?trFig(m,lv,t.sec):`<span style="font-size:30px">${t.ic}</span>`}${hid?'<b class="q">?</b>':''}</button>`});
  const bx=(typeof BUSTX!=='undefined'?BUSTX:[]).slice(0,3),nb=bx.length+(APP==='gym'?1:0),xs=Array.from({length:nb},(_,i)=>50+(i-(nb-1)/2)*20);let j=0;
- bx.forEach(([k,lab])=>{h+=`<button class="slot" data-tr="b" data-k="${esc(k)}" style="left:${xs[j++]}%;top:78.6%;height:6.2%;width:15%" aria-label="Buste ${esc(lab)}">${trFig('buste',trBustLv(k))}</button>`});
+ bx.forEach(([k,lab])=>{h+=`<button class="slot" data-tr="b" data-k="${esc(k)}" style="left:${xs[j++]}%;top:78.6%;height:6.2%;width:15%" aria-label="Buste ${esc(lab)}">${trFig(trBust(),trBustLv(k))}</button>`});
  if(APP==='gym')h+=`<button class="slot" data-tr="c" style="left:${xs[j]}%;top:78.6%;height:6.2%;width:15%" aria-label="Coupe du duel">${trFig('coupe',trCupLv())}</button>`;
  const n=TRO.filter(t=>trLvOf(t)>0).length;
  el.innerHTML=`<div class="trw">${h}</div><div class="trbar"><h2>Salle des trophées</h2><button data-act="troinfo">ⓘ</button><button data-tr="x" aria-label="Fermer">✕</button></div><div class="trn">${n}/${TRO.length} débloqués · touche un trophée pour le détail</div>`;
@@ -2743,7 +2745,7 @@ function trDetail(kind,key){document.getElementById('hw')?.remove();const el=doc
   fig=TRIMG[t.id]?trFig(TRIMG[t.id],r.lv,t.sec):`<span style="font-size:60px;line-height:150px">${t.ic}</span>`;name=hid?'Trophée secret':t.n;d=hid?'À toi de le découvrir…':t.d;
   prog=hid?'':r.lv>=t.t.length?(t.sec?'Débloqué !':'Or atteint, le maximum !'):`${r.lv?TRT[r.lv-1].replace(/^./,c=>c.toUpperCase())+' · ':''}${Math.min(r.v,nx)} / ${nx} pour ${t.t.length===1?'le débloquer':TIER[r.lv]}`}
  else if(kind==='b'){const lv=trBustLv(key),n=(()=>{try{return djRecs(key).n}catch(e){return 0}})(),lab=((typeof BUSTX!=='undefined'?BUSTX:[]).find(b=>b[0]===key)||['',''])[1];
-  fig=trFig('buste',lv);name='Buste · '+lab.charAt(0)+lab.slice(1).toLowerCase();d='Un buste par exercice clé, qui monte avec tes records.';prog=lv>=3?'Or atteint !':`${n} record${n>1?'s':''} · prochain palier à ${[1,3,6][lv]}`}
+  fig=trFig(trBust(),lv);name='Buste · '+lab.charAt(0)+lab.slice(1).toLowerCase();d='Un buste par exercice clé, qui monte avec tes records.';prog=lv>=3?'Or atteint !':`${n} record${n>1?'s':''} · prochain palier à ${[1,3,6][lv]}`}
  else{const lv=trCupLv(),v=(()=>{try{return vrRec().v}catch(e){return 0}})();fig=trFig('coupe',lv);name='Coupe du duel';d='Les semaines de duel gagnées.';prog=lv>=3?'Or atteint !':`${v} victoire${v>1?'s':''} · prochain palier à ${[1,3,6][lv]}`}
  el.innerHTML=`<div class="hwbox" style="text-align:center"><div class="trbig">${fig}</div><h2>${esc(name)}</h2><p class="sm">${esc(d)}</p>${prog?`<p class="sm"><b>${esc(prog)}</b></p>`:''}<p class="xs mut">Un trophée gagné ne se perd jamais.</p><button class="btn gold full" data-act="hwclose">OK</button></div>`;
  document.body.appendChild(el)}
@@ -2755,7 +2757,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
  const w=document.getElementById('grwall')||[...document.querySelectorAll('#app .card')].find(c=>c.querySelector('.troom'));if(!w||w.dataset.trimg)return r;w.dataset.trimg='1';
  const rows=w.querySelectorAll('.troom');
  if(rows[0])[...rows[0].querySelectorAll('.tro')].forEach((d,i)=>{const t=TRO[i];if(!t||!TRIMG[t.id])return;const lv=trLvOf(t);d.querySelector('.i').innerHTML=trFig(TRIMG[t.id],lv,t.sec)+(t.sec&&!lv?'':'');d.setAttribute('data-tr','t');d.dataset.i=i;d.style.cursor='pointer'});
- if(rows[1]&&typeof BUSTX!=='undefined')[...rows[1].querySelectorAll('.tro')].forEach((d,i)=>{const b=BUSTX[i];if(!b)return;d.querySelector('.i').innerHTML=trFig('buste',trBustLv(b[0]));d.setAttribute('data-tr','b');d.dataset.k=b[0];d.style.cursor='pointer'});
+ if(rows[1]&&typeof BUSTX!=='undefined')[...rows[1].querySelectorAll('.tro')].forEach((d,i)=>{const b=BUSTX[i];if(!b)return;d.querySelector('.i').innerHTML=trFig(trBust(),trBustLv(b[0]));d.setAttribute('data-tr','b');d.dataset.k=b[0];d.style.cursor='pointer'});
  if(rows[2]){const d=rows[2].querySelector('.tro');if(d){d.querySelector('.i').innerHTML=trFig('coupe',trCupLv());d.setAttribute('data-tr','c');d.style.cursor='pointer'}}
  const h2=w.querySelector('h2');const sub=h2&&h2.nextElementSibling;(sub||h2).insertAdjacentHTML('afterend','<button class="trgo" data-tr="open"><span>Entrer dans la salle des trophées ▸</span></button>')}catch(e){try{elLog('trophees '+e.message,'ui','tro')}catch(x){}}return r}}
 
