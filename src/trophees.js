@@ -39,7 +39,7 @@ function trSalle(){document.getElementById('trs')?.remove();const el=document.cr
  const Y=[22.9,39.2,55.6,72.1],X=[26.5,50,73.4];let h='';
  TRO.slice(0,12).forEach((t,i)=>{const lv=trLvOf(t),hid=t.sec&&!lv,m=TRIMG[t.id];
   h+=`<button class="slot" data-tr="t" data-i="${i}" style="left:${X[i%3]}%;top:${Y[Math.floor(i/3)]}%;height:10.5%;width:24%" aria-label="${esc(hid?'Trophée secret':t.n)}">${m?trFig(m,lv,t.sec):`<span style="font-size:30px">${t.ic}</span>`}${hid?'<b class="q">?</b>':''}</button>`});
- const bx=(typeof BUSTX!=='undefined'?BUSTX:[]).slice(0,3),xs=[20,40,60,80];let j=0;
+ const bx=(typeof BUSTX!=='undefined'?BUSTX:[]).slice(0,3),nb=bx.length+(APP==='gym'?1:0),xs=Array.from({length:nb},(_,i)=>50+(i-(nb-1)/2)*20);let j=0;
  bx.forEach(([k,lab])=>{h+=`<button class="slot" data-tr="b" data-k="${esc(k)}" style="left:${xs[j++]}%;top:78.6%;height:6.2%;width:15%" aria-label="Buste ${esc(lab)}">${trFig('buste',trBustLv(k))}</button>`});
  if(APP==='gym')h+=`<button class="slot" data-tr="c" style="left:${xs[j]}%;top:78.6%;height:6.2%;width:15%" aria-label="Coupe du duel">${trFig('coupe',trCupLv())}</button>`;
  const n=TRO.filter(t=>trLvOf(t)>0).length;
