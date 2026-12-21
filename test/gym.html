@@ -3465,6 +3465,15 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
  if(rows[2]){const d=rows[2].querySelector('.tro');if(d){d.querySelector('.i').innerHTML=trFig('coupe',trCupLv());d.setAttribute('data-tr','c');d.style.cursor='pointer'}}
  const h2=w.querySelector('h2');const sub=h2&&h2.nextElementSibling;(sub||h2).insertAdjacentHTML('afterend','<button class="trgo" data-tr="open"><span>Entrer dans la salle des trophées ▸</span></button>')}catch(e){try{elLog('trophees '+e.message,'ui','tro')}catch(x){}}return r}}
 
+/* genre (quiz ou menu) : accords des trophées au féminin pour les joueuses Gymonsters, sans changer la liste des trophées */
+if(APP==='gym'&&typeof GCFG!=='undefined'&&GCFG&&GCFG.genre==='f'){const M={'Grand buveur':'Grande buveuse','Marcheur':'Marcheuse','Régulier':'Régulière','Recordman':'Recordwoman','Champion':'Championne'};TRO.forEach(t=>{if(M[t.n])t.n=M[t.n]})}
+if(APP==='gym'&&typeof rgMenu==='function'){const GENL={h:'Un homme',f:'Une femme','':'Non précisé'};
+ const _m=rgMenu;rgMenu=function(){_m.apply(this,arguments);try{const a=document.querySelector('#rgm [data-rg=wall]')||document.querySelector('#rgm [data-rg=dojo]');if(a&&!document.querySelector('#rgm [data-rg=genre]')){const g=(GCFG&&GCFG.genre)||'';
+  a.insertAdjacentHTML('afterend',`<button class="rgmi" data-rg="genre"><span>👤</span><div>Je suis…<small>${GENL[g]} · touche pour changer (accords et buste)</small></div></button>`)}}catch(e){}};
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rg=genre]');if(!b)return;e.preventDefault();e.stopPropagation();
+  try{const c=JSON.parse(localStorage.getItem('gym_cfg')||'{}'),cur=c.genre||'',nx=cur==='h'?'f':cur==='f'?'':'h';c.genre=nx;c.at=Date.now();localStorage.setItem('gym_cfg',JSON.stringify(c));
+   b.querySelector('small').textContent=GENL[nx]+' · enregistré, l’appli se recharge…';setTimeout(()=>location.reload(),900)}catch(x){}},true)}
+
 /* bonus d'effort : exo en plus +15 (max 2), cardio en plus +25 (max 1) */
 function bonusOf(l){const ex=(l.extra||[]).filter(e=>doneSets(e).length).length,cd=Math.max(0,(l.cardio||[]).filter(c=>num(c.q)>0).length-1);return Math.min(30,ex*15)+Math.min(25,cd*25)}
 /* ---------- cloud (Supabase) : synchro automatique entre les deux apps ---------- */
