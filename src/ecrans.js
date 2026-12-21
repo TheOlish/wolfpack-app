@@ -95,3 +95,25 @@ function homeLight(){if(APP!=='gym'||VIEW||S.view!=='home')return;const w=docume
  if(notif&&notif!==w.lastElementChild){ver?ver.before(notif):w.appendChild(notif)}}
 if(APP==='gym'){const _r=render;render=function(){const x=_r.apply(this,arguments);try{homeLight()}catch(e){}return x}}
 window.__ecr={dpShow,dpCheck,hwOpen};window.__dpDbg=()=>{let seen=null,cfg=null;try{seen=localStorage.getItem(DPK);cfg=!!localStorage.getItem('gym_cfg')}catch(e){}return {app:APP,view:S.view,me:!!ME,VIEW:!!VIEW,busy:dpBusy(),seen,cfg,path:location.pathname}};
+
+/* ---- 4. point info des trophées (21 déc. soir) : bouton ⓘ sur le mur des trophées et sur l'étagère du dojo ---- */
+function troInfo(){document.getElementById('hw')?.remove();const el=document.createElement('div');el.id='hw';el.setAttribute('role','dialog');el.setAttribute('aria-label','Les trophées');
+ const lv=t=>{try{return troLv(t)}catch(e){return {lv:0,v:0}}};
+ const list=TRO.map(t=>{const r=lv(t),hid=t.sec&&!r.lv,th=t.t.length===1?(t.sec?'Secret · une fois suffit':`Dès ${t.t[0]}`):t.t.map((x,i)=>`<i style="color:${TCOL[i]}">${TIER[i]} ${x}</i>`).join(' · ');
+  return `<div class="tri${r.lv?'':' off'}"><span>${hid?'❓':t.ic}</span><div><b>${hid?'Trophée secret':esc(t.n)}</b><small>${hid?'À toi de le découvrir…':esc(t.d)}</small><small>${hid?'':th}</small></div><em>${r.lv?(t.sec?'✓':TIER[r.lv-1]):''}</em></div>`}).join('');
+ el.innerHTML=`<div class="hwbox"><h2>Les trophées</h2>
+ <p class="sm">Ils récompensent ce que tu fais <b>dans la durée</b>. Un trophée gagné <b>ne se perd jamais</b>, et il s’installe sur l’étagère de ton dojo.</p>
+ <h3>3 niveaux</h3><p class="sm">Chaque trophée monte de <b style="color:${TCOL[0]}">Bronze</b> à <b style="color:${TCOL[1]}">Argent</b> puis <b style="color:${TCOL[2]}">Or</b> quand tu atteins le palier suivant.</p>
+ <h3>3 familles</h3><p class="sm"><b>Régularité</b> : séances, cardio, eau, pas, sommeil, semaines tenues…<br><b>Records</b> : un buste par exercice clé. Bronze au 1er record, argent à 3, or à 6.<br><b>Duels</b> : la coupe. Bronze dès 1 victoire, argent à 3, or à 6.</p>
+ <h3>Le détail</h3><div class="trl">${list}</div>
+ <p class="xs mut">Les trophées secrets restent cachés jusqu’au jour où tu les débloques.</p>
+ <button class="btn gold full" data-act="hwclose">Compris</button></div>`;
+ document.body.appendChild(el)}
+(()=>{const st=document.createElement('style');st.textContent=`.trinfo{float:right;margin-top:-2px;background:none;border:1px solid var(--line);color:var(--gold,#f5c451);border-radius:999px;width:28px;height:28px;font:800 15px/1 Georgia,serif;cursor:pointer}
+.djinfo{display:inline-block;margin-top:6px;background:rgba(0,0,0,.6);border:1px solid #c9a24a;color:#f5c451;border-radius:999px;font:700 12px Inter,sans-serif;padding:6px 10px;cursor:pointer}
+.trl{display:flex;flex-direction:column;gap:6px;margin:6px 0 10px}.tri{display:flex;gap:10px;align-items:center;background:var(--card2,#1a1a1f);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.tri>span{font-size:24px;width:30px;text-align:center}.tri>div{flex:1;min-width:0}.tri b{display:block;font-size:14px}.tri small{display:block;font-size:11.5px;color:var(--mut);line-height:1.35}.tri small i{font-style:normal;font-weight:700}
+.tri em{font-style:normal;font-size:11px;font-weight:800;color:#f5c451}.tri.off>span{filter:grayscale(1);opacity:.55}`;document.head.appendChild(st)})();
+document.addEventListener('click',ev=>{const t=ev.target;if(t.closest&&t.closest('[data-act=troinfo]')){ev.preventDefault();ev.stopPropagation();troInfo()}},true);
+if(typeof grWall==='function'){const _w=grWall;grWall=function(){return _w.apply(this,arguments).replace('<h2>🏆 Mur des trophées</h2>','<h2>🏆 Mur des trophées<button class="trinfo" data-act="troinfo" aria-label="Comment marchent les trophées">i</button></h2>')}}
+if(typeof dojoOpen==='function'){const _o=dojoOpen;dojoOpen=function(){_o.apply(this,arguments);try{const a=document.querySelector('#dojo .djtop>div');if(a&&!a.querySelector('.djinfo'))a.insertAdjacentHTML('beforeend','<button class="djinfo" data-act="troinfo">ⓘ Les trophées</button>')}catch(e){}}}

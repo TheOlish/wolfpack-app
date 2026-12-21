@@ -5,7 +5,7 @@
 #nz .nzspot.none{left:50%!important;top:40%!important;width:0!important;height:0!important;border:0}
 @keyframes nzpulse{0%,100%{outline:0 solid rgba(245,196,81,.5)}50%{outline:6px solid rgba(245,196,81,0)}}
 #nz .nzbox{position:fixed;left:50%;transform:translateX(-50%);width:min(94vw,440px);display:flex;align-items:flex-end;gap:0}
-#nz .nzbox.bot{bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}#nz .nzbox.top{top:calc(env(safe-area-inset-top,0px) + 12px)}
+#nz .nzbox.bot{bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}#nz .nzbox.top{top:calc(env(safe-area-inset-top,0px) + 50px)}
 #nz .nzimg{width:112px;height:112px;object-fit:contain;flex:none;margin-right:-14px;margin-bottom:-4px;position:relative;z-index:2;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));animation:nzin .35s cubic-bezier(.3,1.5,.5,1)}
 @keyframes nzin{from{transform:translateY(14px) scale(.9);opacity:0}to{transform:none;opacity:1}}
 #nz .nzdlg{flex:1;background:linear-gradient(180deg,#221a12,#140f0a);border:2px solid #c9a24a;border-radius:14px;padding:12px 14px 10px 22px;color:#f6efe2;box-shadow:0 12px 30px rgba(0,0,0,.6);position:relative;min-height:96px}
@@ -16,7 +16,7 @@
 #nz .nzdots{display:flex;gap:4px;margin-right:auto}#nz .nzdots i{width:6px;height:6px;border-radius:50%;background:#5a4a33}#nz .nzdots i.on{background:#f5c451}#nz .nzn{font:800 12px Inter,sans-serif;color:#c9a24a;font-style:normal}
 #nz .nzskip{background:none;border:0;color:#b9a888;font:600 12px Inter,sans-serif;cursor:pointer;padding:8px}
 #nz .nznext{background:#f5c451;color:#1a1208;border:0;border-radius:10px;font:800 13px Inter,sans-serif;padding:9px 14px;cursor:pointer}
-#nz .nzday{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;background:rgba(0,0,0,.6);color:#f5c451;border:1px solid #c9a24a;border-radius:999px;font:800 11px Inter,sans-serif;padding:5px 9px;letter-spacing:.08em}`;document.head.appendChild(st)})();
+#nz .nzquit{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;background:rgba(0,0,0,.6);color:#f6efe2;border:1px solid rgba(255,255,255,.35);border-radius:999px;font:700 12px Inter,sans-serif;padding:7px 12px;cursor:pointer;z-index:2}#nz .nzday{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:10px;background:rgba(0,0,0,.6);color:#f5c451;border:1px solid #c9a24a;border-radius:999px;font:800 11px Inter,sans-serif;padding:5px 9px;letter-spacing:.08em}`;document.head.appendChild(st)})();
 const NZI=k=>`nz-${k}.webp`;
 const nzNav=v=>{const b=document.querySelector(`#nav [data-act=nav][data-v=${v}]`);if(b&&!b.classList.contains('on'))b.click()};
 const nzTab=v=>{nzNav('home');const b=document.querySelector(`[data-act=tab][data-v=${v}]`);if(b&&!b.classList.contains('on'))b.click()};
@@ -32,7 +32,7 @@ function nzLessons(){const who=ME_N,opp=OP_N,cr=CREA[S.st.lvl],e=FEM?'e':'';
   {go:()=>nzNav('home'),sel:'#app .rgchest',i:'content',x:`Et chaque jour, j’ai un coffre pour toi. Même un jour de repos, tes quêtes te rapportent de l’XP.`}]},
  3:{t:'Le duel',s:[
   {go:()=>nzNav('home'),sel:'#nav [data-v=duel]',i:'montre',x:`Il est temps de parler du <b>duel</b>. Chaque semaine, tu affrontes <b>${opp}</b>.`},
-  {go:()=>nzNav('duel'),sel:'#app',i:'pense',x:`Séances, cardio, bilans, quêtes : tout rapporte des points. Le compteur repart à zéro chaque lundi.`},
+  {go:()=>nzNav('duel'),sel:'#app .panel',i:'pense',x:`Séances, cardio, bilans, quêtes : tout rapporte des points. Le compteur repart à zéro chaque lundi.`},
   {go:()=>nzNav('duel'),sel:null,i:'content',x:`Que ${FEM?'la':'le'} meilleur${e} gagne… gentiment. Le but est de se tirer vers le haut, pas de s’écraser.`}]},
  4:{t:'Ton dojo',s:[
   {go:()=>nzNav('home'),sel:'#app .djgo',i:'montre',x:`Ce dojo est le tien. Touche ici pour y entrer.`},
@@ -50,18 +50,24 @@ let NZ=null;
 function nzStart(day){const A=nzLessons();let L=A[day];
  if(day==='all'){const KEEP={1:[0,1,2],2:[0,2],3:[0,1],7:[0,1]};L={t:'Bienvenue',s:[]};Object.keys(KEEP).forEach(k=>KEEP[k].forEach(j=>{const s=A[k].s[j];L.s.push({...s,x:s.xa||s.x,tag:A[k].t})}))}
  if(!L)return;NZ={day,L,i:0};let el=document.getElementById('nz');if(!el){el=document.createElement('div');el.id='nz';el.setAttribute('role','dialog');el.setAttribute('aria-label','Maître Nezumi');document.body.appendChild(el)}
- el.innerHTML=`<i class="nzspot none"></i><span class="nzday">${day==='all'?'':`JOUR ${day} · ${L.t.toUpperCase()}`}</span><div class="nzbox bot"><img class="nzimg" alt=""><div class="nzdlg"><span class="nzname">MAÎTRE NEZUMI</span><p class="nztxt"></p><div class="nzrow"><span class="nzdots">${L.s.length>8?'<em class="nzn"></em>':L.s.map(()=>'<i></i>').join('')}</span><button class="nzskip" data-nz="skip">Passer</button><button class="nznext" data-nz="next">Suivant ▸</button></div></div></div>`;
+ el.innerHTML=`<i class="nzspot none"></i><button class="nzquit" data-nz="skip">Passer le guide ✕</button><span class="nzday">${day==='all'?'':`JOUR ${day} · ${L.t.toUpperCase()}`}</span><div class="nzbox bot"><img class="nzimg" alt=""><div class="nzdlg"><span class="nzname">MAÎTRE NEZUMI</span><p class="nztxt"></p><div class="nzrow"><span class="nzdots">${L.s.length>8?'<em class="nzn"></em>':L.s.map(()=>'<i></i>').join('')}</span><button class="nzskip" data-nz="skip">Passer</button><button class="nznext" data-nz="next">Suivant ▸</button></div></div></div>`;
  nzStep()}
 function nzStep(){const el=document.getElementById('nz'),s=NZ.L.s[NZ.i];try{s.go()}catch(e){}
- setTimeout(()=>{const t=s.sel?document.querySelector(s.sel):null,sp=el.querySelector('.nzspot'),box=el.querySelector('.nzbox');
-  if(t){t.scrollIntoView({block:'center',behavior:'instant'});}
-  setTimeout(()=>{if(t){const r=t.getBoundingClientRect(),p=6,h=Math.min(r.height+2*p,innerHeight*.5);sp.classList.remove('none');Object.assign(sp.style,{left:(r.left-p)+'px',top:(r.top-p)+'px',width:(r.width+2*p)+'px',height:h+'px'});
-    const low=r.top+h/2>innerHeight*.52;box.className='nzbox '+(low?'top':'bot')}else{sp.classList.add('none');box.className='nzbox bot'}
-   const im=el.querySelector('.nzimg');im.style.animation='none';im.offsetWidth;im.style.animation='';im.src=NZI(s.i);
+ setTimeout(()=>{const t=s.sel?document.querySelector(s.sel):null,sp=el.querySelector('.nzspot'),box=el.querySelector('.nzbox'),p=el.querySelector('.nztxt');
+  if(t){const r0=t.getBoundingClientRect();t.scrollIntoView({block:r0.height>innerHeight*.45?'start':'center',behavior:'instant'})}
+  setTimeout(()=>{
    el.querySelectorAll('.nzdots i').forEach((d,k)=>d.classList.toggle('on',k<=NZ.i));const nn=el.querySelector('.nzn');if(nn)nn.textContent=`${NZ.i+1}/${NZ.L.s.length}`;
    if(s.tag)el.querySelector('.nzday').textContent=s.tag.toUpperCase();
    el.querySelector('.nznext').textContent=NZ.i===NZ.L.s.length-1?'Compris !':'Suivant ▸';
-   nzType(el.querySelector('.nztxt'),s.x)},t?120:0)},60)}
+   clearInterval(NZ.tm);p.style.minHeight='';p.innerHTML=s.x;const ph=p.offsetHeight;p.style.minHeight=ph+'px';
+   const H=innerHeight;box.className='nzbox bot';const botTop=box.getBoundingClientRect().top;box.className='nzbox top';const topBot=box.getBoundingClientRect().bottom;
+   if(t){const r=t.getBoundingClientRect(),pd=6;let T=Math.max(r.top-pd,4),B=Math.min(r.bottom+pd,H-2);
+    const below=botTop-8>=B,above=topBot+8<=T;let pos=below?'bot':above?'top':null;
+    if(!pos){const spBelow=(botTop-8)-T,spAbove=B-(topBot+8);if(spBelow>=spAbove){pos='bot';B=Math.max(T+44,botTop-8)}else{pos='top';T=Math.min(B-44,topBot+8)}}
+    sp.classList.remove('none');Object.assign(sp.style,{left:Math.max(r.left-pd,4)+'px',top:T+'px',width:(Math.min(r.right+pd,innerWidth-4)-Math.max(r.left-pd,4))+'px',height:(B-T)+'px'});box.className='nzbox '+pos}
+   else{sp.classList.add('none');box.className='nzbox bot'}
+   const im=el.querySelector('.nzimg');im.style.animation='none';im.offsetWidth;im.style.animation='';im.src=NZI(s.i);
+   nzType(p,s.x)},t?140:0)},60)}
 function nzType(p,html){clearInterval(NZ.tm);const tmp=document.createElement('div');tmp.innerHTML=html;const full=tmp.textContent;let n=0;p.dataset.full=html;p.textContent='';
  NZ.tm=setInterval(()=>{n+=2;if(n>=full.length){clearInterval(NZ.tm);p.innerHTML=html}else p.textContent=full.slice(0,n)},16)}
 function nzEnd(){if(NZ&&NZ.day==='all'){try{localStorage.setItem(LK+'_nztest','1')}catch(e){}}clearInterval(NZ&&NZ.tm);const el=document.getElementById('nz');if(el)el.remove();NZ=null;nzNav('home');try{const u=new URL(location.href);u.searchParams.delete('nezumi');history.replaceState(null,'',u)}catch(e){}}
