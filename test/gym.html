@@ -3256,7 +3256,7 @@ function errFr(e){const m=(e&&e.message)||'';
  if(/Invalid login/i.test(m))return 'Email ou mot de passe incorrect.';
  if(/already registered|already exists/i.test(m))return 'Ce compte existe déjà : clique sur « Me connecter ».';
  if(/not confirmed/i.test(m))return 'Confirme d’abord ton email : clique sur le lien reçu par mail, puis reviens ici.';
- if(/rate limit/i.test(m))return 'Trop d’essais, attends quelques minutes.';
+ if(/rate limit|only request this after/i.test(m))return 'Un mail vient déjà de partir : regarde ta boîte (et les spams) avant de réessayer.';
  if(/Password should be/i.test(m))return 'Mot de passe trop court (6 caractères minimum).';
  if(/valid email|invalid format/i.test(m))return 'Cet email n’a pas l’air valide.';
  return m||'Ça n’a pas marché, réessaie.'}
@@ -3269,7 +3269,12 @@ function loginView(msg){const ov=$('#evo');
  <button class="btn ghost full" style="margin-top:8px" data-act="lgup">Première fois : créer le compte ${esc(APP_FOR)}</button>
  <p id="lg_m" class="sm" style="margin:12px 0 0">${msg||''}</p></div>`;
  ov.classList.add('on')}
-async function doLogin(up){const e=$('#lg_e').value.trim(),p=$('#lg_p').value,m=$('#lg_m');
+let _lgBusy=0;
+async function doLogin(up){if(_lgBusy)return;const e=$('#lg_e').value.trim(),p=$('#lg_p').value,m=$('#lg_m');
+ /* le message s'affiche sous les boutons : on le met en évidence et on le fait défiler à l'écran */
+ if(m&&!m.dataset.vis){m.dataset.vis=1;m.style.cssText+=';font-weight:600;color:#ffd166;font-size:15px';new MutationObserver(()=>{if(m.textContent.trim())try{m.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}}).observe(m,{childList:true,characterData:true,subtree:true})}
+ _lgBusy=1;try{await _doLogin(up,e,p,m)}finally{_lgBusy=0}}
+async function _doLogin(up,e,p,m){
  if(!e||p.length<6){m.textContent='Entre ton email et un mot de passe de 6 caractères minimum.';return}
  m.textContent='Un instant…';
  const r=up?await SB.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+location.pathname}}):await SB.auth.signInWithPassword({email:e,password:p});
