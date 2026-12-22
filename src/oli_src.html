@@ -222,8 +222,8 @@ const KB_C='Swing : la puissance vient des hanches, pas des bras. Dos plat, char
 const P={
 J1:{n:'Push — Force',s:'Développé couché lourd + épaules/triceps',min:70,fin:'run',ex:[
  {id:'dc',v:['dc','dc_db','dc_m'],t:'top',bo:2,rest:180,c:'Omoplates serrées, pieds ancrés, barre au bas des pecs, poussée explosive. Sans pareur, garde 1 rep de marge sur la lourde.'},
- {id:'inc',v:['inc','inc_db','inc_m'],t:'dp',sets:3,rr:[6,10],rpe:8,rest:120,c:'Banc à 30°, descente contrôlée, pas de rebond.'},
  {id:'ohp',v:['ohp','ohp_db','ohp_m'],t:'dp',sets:3,rr:[6,10],rpe:8,rest:120,c:'Gainage serré, fessiers serrés, pas de cambrure excessive.'},
+ {id:'inc',v:['inc','inc_db','inc_m'],t:'dp',sets:3,rr:[6,10],rpe:8,rest:120,c:'Banc à 30°, descente contrôlée, pas de rebond.'},
  {id:'latr',v:['latr','latr_m','latr_c'],t:'dp',sets:3,rr:[12,20],rpe:9,rest:60,c:'Monte à hauteur d’épaules, descente lente.'},
  {id:'dips',v:['dips','dips_m'],t:'dp',sets:3,rr:[8,12],rpe:8,rest:90,c:'Buste droit = triceps. Lest progressif.'},
  {id:'tri',v:['tri','tri_barre','tri_db'],t:'dp',sets:3,rr:[10,15],rpe:9,rest:60,c:'Coudes fixes le long du corps.'}]},
@@ -288,6 +288,8 @@ const doneLogs=()=>S.logs.filter(l=>l.status==='done');
 const lkey=l=>(l.date||'')+(l.doneAt||'');
 function hist(key,excl){return doneLogs().filter(l=>l.id!==excl&&l.ex&&l.ex[key]&&!l.ex[key].alt&&doneSets(l.ex[key]).length).sort((a,b)=>lkey(b).localeCompare(lkey(a)))}
 const setE1=s=>e1(num(s.kg),num(s.reps),num(s.rpe)||8);
+/* 22/12 : si une série de dégagement est plus forte que la lourde (ex. 100 × 5 puis 110 × 5), c'est elle qui compte */
+const bestTop=e=>{const ds=doneSets(e).filter(s=>s.k==='top'||s.k==='bo');return ds.length?ds.reduce((a,x)=>setE1(x)>setE1(a)?x:a):null};
 function bestE1(key){const h=hist(key)[0];if(!h)return null;return {e:Math.max(...doneSets(h.ex[key]).map(setE1)),d:h.date}}
 function estE1(key){
  const v=VAR[key];if(!v||!v.g)return null;const c=[];
@@ -298,7 +300,7 @@ function estE1(key){
 }
 function refE1(key,excl){
  let soft=null;
- for(const l of hist(key,excl)){const t=doneSets(l.ex[key]).find(s=>s.k==='top');if(!t)continue;const e=setE1(t);if(l.recup){soft=Math.max(soft||0,e);continue}return Math.max(soft||0,e)}
+ for(const l of hist(key,excl)){const t=bestTop(l.ex[key]);if(!t)continue;const e=setE1(t);if(l.recup){soft=Math.max(soft||0,e);continue}return Math.max(soft||0,e)}
  if(soft)return soft;
  const sd=S.cfg.seeds&&S.cfg.seeds[key];if(sd)return e1(sd.w,sd.r,sd.rpe||8);
  return null;
@@ -321,7 +323,7 @@ function ladReady(){
 const cardioDone=l=>(l.cardio||[]).some(c=>num(c.q)>0)||num(l.fin&&l.fin.v)>0;
 
 /* ---------- progression, XP, stats ---------- */
-function mainSeries(){return doneLogs().filter(l=>l.ex&&l.ex.dc&&!l.ex.dc.alt).sort((a,b)=>lkey(a).localeCompare(lkey(b))).map(l=>{const t=doneSets(l.ex.dc).find(s=>s.k==='top');return t?setE1(t):null}).filter(Boolean)}
+function mainSeries(){return doneLogs().filter(l=>l.ex&&l.ex.dc&&!l.ex.dc.alt).sort((a,b)=>lkey(a).localeCompare(lkey(b))).map(l=>{const t=bestTop(l.ex.dc);return t?setE1(t):null}).filter(Boolean)}
 function stats(){
  const dl=doneLogs();const m=mainSeries();const base=m[0]||null,best=m.length?Math.max(...m):null;
  return {s:dl.length,f:dl.filter(cardioDone).length,str:base&&best?best/base:1,kb:S.lad};
@@ -532,6 +534,13 @@ function advice(){
  return 'Une semaine ne veut rien dire. La régularité d’abord. On continue.';
 }
 function topKgs(key){return doneLogs().filter(l=>l.ex&&l.ex[key]&&!l.ex[key].alt).sort((a,b)=>a.date.localeCompare(b.date)).map(l=>{const ss=doneSets(l.ex[key]);return ss.length?Math.max(...ss.map(s=>num(s.kg))):null}).filter(v=>v!=null)}
+function dcGoal(){const m=mainSeries();if(!m.length)return '';const cur=Math.max(...m),base=m[0],G=[[130,'mars'],[140,'juin'],[150,'fin 2027']];
+ const ok=g=>cur>=g[0]+3,nx=G.find(g=>!ok(g))||G[2],pct=Math.max(0,Math.min(100,Math.round((cur-base)/(140-base)*100)));
+ return `<div class="card"><h2>🎯 Objectif développé couché</h2><p class="sm">Max estimé aujourd’hui : <b>${fr(Math.round(cur))} kg</b> <span class="mut">(départ ${fr(Math.round(base))} kg)</span></p>
+ <div style="height:10px;border-radius:99px;background:#2a2b33;overflow:hidden;margin:8px 0"><i style="display:block;height:100%;width:${pct}%;background:var(--acc)"></i></div>
+ <p class="xs mut">${G.map(g=>`${ok(g)?'✅':'⬜'} ${g[0]} kg · ${g[1]}`).join(' &nbsp; ')}</p>${(()=>{const b=k=>{const h=doneLogs().filter(l=>l.ex&&l.ex[k]&&!l.ex[k].alt);let m=0;for(const l of h)for(const x of doneSets(l.ex[k]))m=Math.max(m,setE1(x));return m};const sq=b('sq'),dl=b('dl'),T=Math.round(sq+dl+cur);
+  return sq&&dl?`<details style="margin-top:10px"><summary class="xs mut" style="cursor:pointer">🔒 Objectif caché</summary><p class="sm" style="margin:8px 0 4px">Total SBD estimé : <b>${T} kg</b> / 500 kg <span class="mut">(squat ${Math.round(sq)} · couché ${Math.round(cur)} · soulevé ${Math.round(dl)})</span></p><div style="height:8px;border-radius:99px;background:#2a2b33;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,Math.round(T/5))}%;background:#f5c451"></i></div></details>`:''})()}
+ <p class="xs mut">Prochain cap : ${nx[0]} kg. Ton vrai max est souvent un peu sous l’estimation : tente 1 rep, avec pareur, quand l’estimation dépasse ${nx[0]+3} kg.</p></div>`}
 function vSuivi(){
  const c=ctx(),b=S.bil;const prog=[['dc','Développé couché'],['sq','Squat'],['dl','Soulevé de terre'],['row','Rowing']].map(([k,n])=>{const v=topKgs(k);return v.length?{n,v}:null}).filter(Boolean);
  const lastB=S.checkins.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
@@ -542,6 +551,7 @@ function vSuivi(){
  <p class="q">Tes pas en moyenne par jour</p><input inputmode="numeric" id="b_pas" value="${esc(b.pas||'')}" placeholder="Objectif ${STEPS[c.b-1].toLocaleString('fr-FR')}">
  <p class="q">Ta semaine en quelques mots</p><textarea id="b_note" placeholder="Fatigue, boulot de nuit, motivation, ce qui t’a plu…">${esc(b.note||'')}</textarea>
  <button class="btn ${S.bilSent?'ghost ':''}full" style="margin-top:12px" data-act="bilsave">Enregistrer mon bilan</button></div>
+${APP==='oli'?dcGoal():''}
  <div class="card"><h2>Tes charges</h2>${prog.length?prog.map(p=>`<p style="margin:10px 0 0"><b>${p.n}</b> <span class="mut">${p.v.length>1?fr(p.v[0])+' kg → ':''}${fr(p.v[p.v.length-1])} kg</span></p>${spark(p.v)}`).join(''):'<p class="sm mut">Tes progrès apparaîtront ici.</p>'}</div>
  <div class="card"><h2>Ta nutrition</h2><div class="grid2">${[[S.cfg.kcal,'kcal par jour'],[S.cfg.p+' g','protéines'],[S.cfg.c+' g','glucides'],[S.cfg.f+' g','lipides']].map(([v,l])=>`<div><span class="num" style="font-size:28px;color:var(--acc2)">${v}</span><span class="xs mut" style="display:block">${l}</span></div>`).join('')}</div></div>
  <div class="card"><h2>Sauvegarde du mois</h2><p class="sm mut" style="margin:-6px 0 12px">Une fois par mois, copie ce code et garde-le. Il sert de sauvegarde si tu changes de téléphone.</p>
