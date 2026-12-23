@@ -321,7 +321,12 @@ function gymProg(cfg){
   const fm=G.fin.map(x=>Math.round(x*(cfg.dur===30?.6:cfg.dur>=60?1.3:1)));
   const cl=(Array.isArray(cfg.cardio)?cfg.cardio:[cfg.cardio]).filter(Boolean);FIN['f'+key]={m:cl.length?cl[d%cl.length]:'Tapis',v:fm,dl:Math.round(fm[0]*.7)};
   const names=[...new Set(ex.filter(e=>!/^(CO|MO|ST)/.test(e.id)).map(e=>GPAT[e.id.slice(0,2)]))].slice(0,3);
-  P[key]={n:`Séance ${String.fromCharCode(65+d)} — ${G.n}`,s:names.join(', ')+(ex.some(e=>/^CO/.test(e.id))?' + gainage':''),min:cfg.dur,fin:'f'+key,ex}}
+  /* 23/12 : chaque séance est nommée par ce qu'elle contient (zone + exercice principal), pour que A à F ne se ressemblent plus */
+  const main=ex.filter(e=>!/^(CO|MO|ST)/.test(e.id)),pz=main.map(e=>e.id.slice(0,2)),up=pz.filter(p=>/^(PH|PV|RH|RV|AR|TR|SH)$/.test(p)).length,lo=pz.filter(p=>/^(SQ|HI|GL|LU|CA)$/.test(p)).length;
+  const zone=up&&lo&&Math.min(up,lo)>=2?'Corps entier':up>lo?'Haut du corps':lo>up?'Bas du corps':G.n;
+  const short=k=>GLIB[k][0].replace(/\s*\(.*\)$/,'');
+  const head=main[0]?short(main[0].v[0]):G.n,others=main.slice(1,4).map(e=>short(e.v[0]));
+  P[key]={n:`${zone} · ${head}`,s:others.join(', ')+(ex.some(e=>/^CO/.test(e.id))?' + gainage':''),min:cfg.dur,fin:'f'+key,ex}}
  return {P,FIN,G}}
 
 const GLINE={paresseux:['Flemmi','Lambinou','Griffelent','Kaïzen','Mékazen'],gorille:['Bananou','Poingo','Mékagor','Titanback','Kongros'],panthere:['Nuitine','Félyx','Néonyx','Lamenoire','Nyxaros'],lapin:['Pompon','Sprinty','Lapitek','Cyblapin','Lapocalypse'],taureau:['Taurette','Mécataure','Cybotaure','Minotaure','Super Minotaure'],requin:['Ailerin','Squalo','Mékasquale','Marteaulame','Mégalodroïde'],loup:['Louvi','Ombrelou','Voltacroc','Spectrocroc','Fenrir'],aigle:['Plumichon','Aquilor','Aérotek','Volcair','Tempestor'],serpent:['Zigzi','Souplo','Ondatek','Vertébrax','Ouroboros'],kangourou:['Pochou','Swingo','Kangatek','Crochetron','Kangarok'],chimpanze:['Chimpi','Barro','Mékachimp','Simiotron','Primatox'],araignee:['Fifil','Grimpo','Arachnotek','Filacier','Tarantox']};
