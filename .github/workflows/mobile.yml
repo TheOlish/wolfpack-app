@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
     paths: ['mobile/**', 'gym.html', '.github/workflows/mobile.yml']
+permissions:
+  contents: write
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -19,6 +21,12 @@ jobs:
       - run: cd android && ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with: { name: gymonsters-android-debug, path: mobile/android/app/build/outputs/apk/debug/app-debug.apk }
+      - name: Lien de téléchargement fixe pour les testeurs Android
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk Gymonsters-beta.apk
+          gh release view beta-android >/dev/null 2>&1 || gh release create beta-android --prerelease --title "Gymonsters bêta Android" --notes "Version de test. Android : autoriser l'installation depuis cette source."
+          gh release upload beta-android Gymonsters-beta.apk --clobber
   ios:
     runs-on: macos-latest
     defaults: { run: { working-directory: mobile } }
