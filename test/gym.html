@@ -496,6 +496,7 @@ function refE1(key,excl){
 function dpSugg(sl,key,pr,excl){
  const inc=vInc(key);const hs=hist(key,excl);const h=hs.find(l=>!l.recup)||hs[0];
  if(!h){const sd=S.cfg.seeds&&S.cfg.seeds[key];if(sd)return {kg:sd.w,tag:''};
+  if(LESTK.has(key))return {kg:0,tag:key==='pullup_bw'?'Poids de corps : 0 kg de lest. Quand toutes tes séries sont en haut de la fourchette, ajoute 2,5 kg de lest.':'Note le lest que tu portes (0 si aucun).'};
   const E=estE1(key);if(E){const mid=Math.round((pr.rr[0]+pr.rr[1])/2);return {kg:Math.max(inc,rnd(wFor(E,mid,pr.rpe),inc)),tag:'Charge estimée d’après tes autres exos : ajuste si besoin',est:1}}
   return {kg:'',tag:'Première fois : prends une charge où il te reste 2 reps.'}}
  const ss=doneSets(h.ex[key]);const w=num(ss[0].kg),top=ss.every(s=>num(s.reps)>=pr.rr[1]),mx=Math.max(0,...ss.map(s=>num(s.rpe)||0));
@@ -503,7 +504,10 @@ function dpSugg(sl,key,pr,excl){
  if(num(ss[0].reps)<pr.rr[0]&&!h.recup)return {kg:rnd(w*.95,inc),tag:'On allège un peu cette fois'};
  return {kg:w,tag:'+1 REP : même charge, bats ta dernière fois',rep:1};
 }
-function lastTxt(key,excl){const h=hist(key,excl)[0];if(!h)return '';return 'Dernière fois : '+doneSets(h.ex[key]).map(s=>fr(s.kg)+' kg × '+s.reps).join(' · ')}
+/* 23/12 : tractions et dips au poids du corps, le champ kg = le lest ajouté (0 = sans lest) */
+const LESTK=new Set(['pullup','pullup_bw','dips']);
+const lestTxt=(key,kg)=>LESTK.has(key)?(num(kg)?'+'+fr(kg)+' kg':'poids de corps'):fr(kg)+' kg';
+function lastTxt(key,excl){const h=hist(key,excl)[0];if(!h)return '';return 'Dernière fois : '+doneSets(h.ex[key]).map(s=>lestTxt(key,s.kg)+' × '+s.reps).join(' · ')}
 function ladReady(){
  if(S.lad>=3)return false;const hs=hist('kb'+S.lad).slice(0,2);if(hs.length<2)return false;
  return hs.every(l=>{const ss=doneSets(l.ex['kb'+S.lad]);return ss.length>=2&&ss.every(s=>num(s.reps)>=16&&(!num(s.rpe)||num(s.rpe)<=8))});
@@ -679,10 +683,10 @@ function vSess(){
   h+=`<div class="card ex">${sl.ss?`<span class="tag" style="margin:0 0 8px">Superset ${sl.ss} · ${ssI+1}/2 — ${ssI===0?'enchaîne direct':'puis repos'}</span><br>`:''}${sl.t==='kb'?`<span class="xs mut">Kettlebell · niveau ${S.lad+1}/4 (${KB_W[S.lad]} kg)</span>`:''}<h3>${esc(ent.alt?ent.alt:ent.n)}</h3><p class="pres">${line}</p>${tag}
   ${lt&&!ent.alt?`<p class="xs mut" style="margin:8px 0 0">${esc(lt)}</p>`:''}${opts}
   ${(ent.altOn||ent.alt)?`<input class="vsel" data-f="alt" data-k="${key}" value="${esc(ent.alt||'')}" placeholder="Nom de l’exercice fait à la place">`:''}
-  <div class="sets"><div class="row head"><span></span><span>Prévu</span><span>kg</span><span>reps</span><span>Encore ?</span></div>`;
-  ent.sets.forEach((s,i)=>{const ok=num(s.reps)!=='';const pv=(s.tkg!==''?fr(s.tkg)+' kg':'à toi')+' × '+s.tr;
+  <div class="sets"><div class="row head"><span></span><span>Prévu</span><span>${LESTK.has(key)?'lest':'kg'}</span><span>reps</span><span>Encore ?</span></div>`;
+  ent.sets.forEach((s,i)=>{const ok=num(s.reps)!=='';const pv=(s.tkg!==''?(LESTK.has(key)?(num(s.tkg)?'+'+fr(s.tkg)+' kg':'PDC'):fr(s.tkg)+' kg'):'à toi')+' × '+s.tr;
    h+=`<div class="row${ok?' done':''}" id="r-${key}-${i}"><span class="lb">${i+1}</span><span class="pv" id="pv-${key}-${i}">${pv}${s.k==='top'?'<small>la lourde</small>':''}</span>
-   <input inputmode="decimal" aria-label="kg faits" data-f="kg" data-k="${key}" data-i="${i}" value="${esc(s.kg===''?'':fr(s.kg))}" placeholder="kg">
+   <input inputmode="decimal" aria-label="kg faits" data-f="kg" data-k="${key}" data-i="${i}" value="${esc(s.kg===''?'':fr(s.kg))}" placeholder="${LESTK.has(key)?'lest':'kg'}">
    <input inputmode="numeric" aria-label="reps faites" data-f="reps" data-k="${key}" data-i="${i}" value="${esc(s.reps)}" placeholder="reps">
    <select aria-label="reps encore possibles" data-f="enc" data-k="${key}" data-i="${i}">${ENC.map(([v,l])=>`<option value="${v}"${String(s.enc)===v?' selected':''}>${l||'–'}</option>`).join('')}</select></div>`});
   h+=`</div>${sl.c?`<details><summary>Comment bien le faire</summary><p class="sm" style="margin:6px 0 0">${esc(sl.c)}</p></details>`:''}`;
