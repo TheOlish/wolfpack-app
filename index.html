@@ -261,7 +261,8 @@ J4:{n:'Bonus — Pump + cardio',s:'Optionnel : léger + cardio tranquille',min:5
  {id:'kick',v:['kick','kick_m','hyper'],t:'dp',sets:3,rr:[12,15],rpe:8,rest:45,uni:1,c:'Sangle à la cheville, buste légèrement penché, pousse le talon vers l’arrière en serrant la fesse, sans cambrer. Contrôle le retour.'},
  {id:'abd2',v:['abd2','abd_cable'],t:'dp',sets:3,rr:[20,30],rpe:9,rest:45},
  {id:'lat2',v:['lat2','lat','lat_m'],t:'dp',sets:2,rr:[10,15],rpe:8,rest:60}]}};
-const TOPS=[[[10,7],[8,7.5],[8,8]],[[8,7.5],[6,8],[6,8.5]],[[6,8],[5,8.5],[5,9]]];
+/* 23/12 : jamais moins de 6 reps sur la série lourde (bloc 3 : 6 reps au lieu de 5), Fré est en déficit et vise un peu d'hypertrophie */
+const TOPS=[[[10,7],[8,7.5],[8,8]],[[8,7.5],[6,8],[6,8.5]],[[6,8],[6,8.5],[6,9]]];
 const SPD=['Marche inclinée','Tapis','Course','Vélo','Elliptique'];/* allure (min/km) <-> vitesse (km/h) : remplir l'une remplit l'autre */const paceKmh=v=>{const m=String(v||'').trim().match(/^(\d{1,2})\s*[:'’h]\s*(\d{1,2})$/);if(!m)return '';const p=+m[1]+(+m[2])/60;return p>=2.5&&p<=15?String(Math.round(600/p)/10).replace('.',','):''};const kmhPace=v=>{const k=parseFloat(String(v||'').replace(',','.'));if(!(k>=3&&k<=30))return '';const t=Math.round(3600/k),m=Math.floor(t/60),sec=t%60;return m+':'+String(sec).padStart(2,'0')};const MACH=['Stairmaster','Marche inclinée','Tapis 10-20-30','Tapis','Vélo','Elliptique','Sled','Rameur','Corde à sauter','Autre'];
 const FIN={stair:{m:'Stairmaster',v:[8,10,12],dl:6},walk:{m:'Marche inclinée',v:[15,20,25],dl:15},sled:{m:'Sled',v:[6,8,8],dl:4},z2:{m:'Vélo',v:[25,30,35],dl:20}};
 /* nouveau cardio de Fré, introduit progressivement à partir de la semaine 5 (21 déc.) */
@@ -281,9 +282,11 @@ function finOf(d,c){const o=FIN[(P[d]||{}).fin]||FIN.walk,W=c.W,dl=c.dl;
  if(d==='J2'){if(W<6)return S('Marche inclinée',20,FH.walk);
   if(W<7)return {m:'Marche inclinée',v:25,how:FH.walk+' Puis, pour finir, un premier bloc de 10-20-30 : '+FH.bloc,lab:'20 min + 1 bloc de 10-20-30 pour finir'};
   const n=dl?1:W<9?2:W<11?3:4,mn={1:15,2:20,3:27,4:34}[n];
-  return {m:'Tapis 10-20-30',v:mn,how:FH.hiit+FH.bloc,lab:`${n} bloc${n>1?'s':''}, environ ${mn} min${dl?' (semaine allégée)':''}`}}
+  /* 23/12 : séance haut du corps courte, donc cardio plus long : marche inclinée après les blocs, +5 min par semaine jusqu'à ~45 min */
+  const wk=dl?0:W<8?10:W<9?15:W<10?13:W<11?15:10,tot=mn+wk;
+  return {m:'Tapis 10-20-30',v:tot,how:FH.hiit+FH.bloc+(wk?` Puis ${wk} min de marche inclinée (pente 10 à 12 %) pour finir.`:''),lab:`${n} bloc${n>1?'s':''} + ${wk?wk+' min de marche inclinée, ':''}environ ${tot} min${dl?' (semaine allégée)':''}`}}
  if(d==='J3')return S('Marche inclinée',W<7?15:W<9?20:25,FH.walk);
- if(d==='J4'){const v=W%2;return S(v?'Vélo':'Tapis',W<9?30:35,v?FH.velo:FH.tapis)}
+ if(d==='J4'){const v=W%2;/* 23/12 : séance bonus = le cardio long, +5 min par semaine jusqu'à 45 min */return S(v?'Vélo':'Tapis',W<6?30:W<7?35:W<8?40:45,v?FH.velo:FH.tapis)}
  return {m:o.m,v:dl?o.dl:o.v[c.b-1]}}
 const unitOf=m=>m==='Sled'?'allers':'min';
 const lvlOf=m=>m==='Marche inclinée'?'pente %':m==='Sled'?'kg':m==='Tapis 10-20-30'?'km/h sprint':'niveau';
@@ -2770,6 +2773,35 @@ if(APP==='gym'&&typeof rgMenu==='function'){const GENL={h:'Un homme',f:'Une femm
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rg=genre]');if(!b)return;e.preventDefault();e.stopPropagation();
   try{const c=JSON.parse(localStorage.getItem('gym_cfg')||'{}'),cur=c.genre||'',nx=cur==='h'?'f':cur==='f'?'':'h';c.genre=nx;c.at=Date.now();localStorage.setItem('gym_cfg',JSON.stringify(c));
    b.querySelector('small').textContent=GENL[nx]+' · enregistré, l’appli se recharge…';setTimeout(()=>location.reload(),900)}catch(x){}},true)}
+
+/* ---------- 23 déc. : « Objectif Pro, bientôt » (fausse porte pendant la bêta, Gymonsters seulement) ----------
+   Mesure la demande et le prix avant de coder le Pro : moitié des joueurs voit 7,99 €, l'autre 9,99 € (tirage fixe par compte).
+   Événements : pro_vu (fiche ouverte), pro_choix {prix, choix: abo | pass | non}. Rien n'est vendu, rien n'est débité. */
+const PROK='gz_pro_choix';
+const proPrix=()=>{const id=String((typeof ME!=='undefined'&&ME)||'x');let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return h%2?'9,99':'7,99'};
+function proOpen(){document.getElementById('hw')?.remove();const p=proPrix(),ch=localStorage.getItem(PROK);const el=document.createElement('div');el.id='hw';el.setAttribute('role','dialog');el.setAttribute('aria-label','Objectif Pro');
+ el.innerHTML=`<div class="hwbox"><h2>⭐ Objectif Pro <span style="font:700 12px Inter;background:#f5c451;color:#111;border-radius:99px;padding:3px 8px;vertical-align:middle">BIENTÔT</span></h2>
+ <p class="sm">Tu choisis un objectif et une date (« 130 kg au couché en mars », « -6 kg avant l’été », « finir un semi »). L’appli construit ton plan à rebours et l’adapte chaque semaine.</p>
+ <ul class="sm" style="margin:6px 0 10px 18px;line-height:1.55"><li>Plan ajusté selon tes vraies séances, tes ratés et tes records</li><li>Prévision : « à ce rythme, tu y es le 15 mars »</li><li>Bilan de la semaine fait par Nezumi</li><li>Tests de max au bon moment</li><li>Sans aucune pub</li></ul>
+ <p class="xs mut">Le jeu reste le même pour tout le monde : le Pro ne donne ni XP ni points en plus.</p>
+ ${ch?`<p class="sm" style="margin-top:12px"><b>Merci, c’est noté.</b> On te prévient dans l’appli dès que ça sort, avec le tarif fondateur.</p><button class="btn gold full" data-act="hwclose">OK</button>`
+ :`<h3>Comment tu préférerais y accéder ?</h3>
+ <div style="display:flex;flex-direction:column;gap:8px;margin:8px 0 6px">
+  <button class="btn gold full" data-pro="abo">${p} €/mois (ou 59,99 €/an)</button>
+  <button class="btn full" data-pro="pass">Regarder une pub = 24 h de Pro</button>
+  <button class="btn full" data-pro="non" style="opacity:.75">Ça ne m’intéresse pas</button></div>
+ <p class="xs mut">Rien n’est payé aujourd’hui : on veut juste savoir ce qui te plairait.</p>`}</div>`;
+ document.body.appendChild(el);try{mtr('pro_vu',{prix:p,deja:!!ch})}catch(e){}}
+document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
+ if(t.closest('[data-act=proopen]')){ev.preventDefault();ev.stopPropagation();proOpen();return}
+ const b=t.closest('[data-pro]');if(b){ev.stopPropagation();const c=b.dataset.pro;try{localStorage.setItem(PROK,c);mtr('pro_choix',{prix:proPrix(),choix:c})}catch(e){}proOpen()}},true);
+if(APP==='gym'){
+ (()=>{const st=document.createElement('style');st.textContent=`.procard{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0;border:1px solid #c9a24a;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,rgba(245,196,81,.14),rgba(245,196,81,.03));color:inherit;text-align:left;cursor:pointer}
+ .procard b{display:block;font:800 15px Inter,sans-serif;color:#f5c451}.procard small{display:block;font:500 12.5px Inter,sans-serif;opacity:.8;margin-top:2px}.procard>span{font-size:26px}`;document.head.appendChild(st)})();
+ /* une entrée dans le menu, et une carte discrète en bas de l'accueil */
+ if(typeof rgMenu==='function'){const _m=rgMenu;rgMenu=function(){_m.apply(this,arguments);try{const a=document.querySelector('#rgm [data-rg=nz]');if(a&&!document.querySelector('#rgm [data-act=proopen]'))a.insertAdjacentHTML('beforebegin','<button class="rgmi" data-act="proopen"><span>⭐</span><div>Objectif Pro<small>Bientôt : ton plan construit autour de ton objectif</small></div></button>')}catch(e){}}}
+ if(typeof render==='function'){const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(S.view!=='home'||VIEW)return r;const app=document.getElementById('app');if(app&&!app.querySelector('.procard')&&!localStorage.getItem(PROK)&&(typeof doneLogs!=='function'||doneLogs().length>=2))app.insertAdjacentHTML('beforeend','<button class="procard" data-act="proopen"><span>⭐</span><div><b>Objectif Pro · bientôt</b><small>Un objectif, une date, un plan qui s’adapte. Dis-nous ce que tu en penses.</small></div></button>')}catch(e){}return r}}
+}
 
 /* bonus d'effort : exo en plus +15 (max 2), cardio en plus +25 (max 1) */
 function bonusOf(l){const ex=(l.extra||[]).filter(e=>doneSets(e).length).length,cd=Math.max(0,(l.cardio||[]).filter(c=>num(c.q)>0).length-1);return Math.min(30,ex*15)+Math.min(25,cd*25)}

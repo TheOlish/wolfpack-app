@@ -96,7 +96,7 @@ def darli_src(o):
     o=re.sub(r"const MACH=\[[^\]]*\];","const MACH=['Marche rapide','Course','Vélo','Corde à sauter','Rameur','Tapis','Elliptique','Autre'];",o,count=1)
     o=re.sub(r"const DEF=\{start:.*?\}\}\};",DEF,o,count=1,flags=re.S)
     o=rep(o,[
-     ("function mainSeries(){return doneLogs().filter(l=>l.ex&&l.ex.dc&&!l.ex.dc.alt).sort((a,b)=>lkey(a).localeCompare(lkey(b))).map(l=>{const t=doneSets(l.ex.dc).find(s=>s.k==='top');return t?setE1(t):null}).filter(Boolean)}",
+     ("function mainSeries(){return doneLogs().filter(l=>l.ex&&l.ex.dc&&!l.ex.dc.alt).sort((a,b)=>lkey(a).localeCompare(lkey(b))).map(l=>{const t=bestTop(l.ex.dc);return t?setE1(t):null}).filter(Boolean)}",
       "function mainSeries(){return doneLogs().filter(l=>l.ex&&l.ex.d_gsq&&!l.ex.d_gsq.alt).sort((a,b)=>lkey(a).localeCompare(lkey(b))).map(l=>{const ss=doneSets(l.ex.d_gsq).filter(s=>num(s.kg)>0);return ss.length?Math.max(...ss.map(setE1)):null}).filter(Boolean)}"),
      ("{l:'Force au développé couché',","{l:'Force au goblet squat',"),
      ("['TEC',(S.lad+1)*5,'#6b9dff']","['TEC',dTec(),'#4cd38a']"),

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Auto-contrôle avant chaque mise en ligne : Nezumi (texte = bonne cible), duel Fré/Oli intact, parcours Gymonsters.
 cd "$(dirname "$0")"; ok=1
+(cd .. && python3 build.py >/dev/null 2>&1) || { echo "BUILD ECHEC : une étape du build a planté"; ok=0; }
 r=$(timeout 200 python3 tload.py 2>&1); echo "$r" | grep "^LOAD" | grep -v " OK "; echo "$r" | grep -q "LOAD TOTAL 0" || ok=0
 r=$(timeout 300 python3 tnz.py 2>&1); echo "$r" | grep -E "NEZUMI|DECALAGE|MANQUE"; echo "$r" | grep -q "NEZUMI OK" || ok=0
 r=$(timeout 600 python3 tnztour.py 2>&1); echo "$r" | grep -E "^NZTOUR"; echo "$r" | grep -q "NZTOUR OK" || ok=0

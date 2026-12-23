@@ -240,7 +240,8 @@ J4:{n:'Bonus — Pump + cardio',s:'Optionnel : léger + cardio tranquille',min:5
  {id:'kick',v:['kick','kick_m','hyper'],t:'dp',sets:3,rr:[12,15],rpe:8,rest:45,uni:1,c:'Sangle à la cheville, buste légèrement penché, pousse le talon vers l’arrière en serrant la fesse, sans cambrer. Contrôle le retour.'},
  {id:'abd2',v:['abd2','abd_cable'],t:'dp',sets:3,rr:[20,30],rpe:9,rest:45},
  {id:'lat2',v:['lat2','lat','lat_m'],t:'dp',sets:2,rr:[10,15],rpe:8,rest:60}]}};
-const TOPS=[[[10,7],[8,7.5],[8,8]],[[8,7.5],[6,8],[6,8.5]],[[6,8],[5,8.5],[5,9]]];
+/* 23/12 : jamais moins de 6 reps sur la série lourde (bloc 3 : 6 reps au lieu de 5), Fré est en déficit et vise un peu d'hypertrophie */
+const TOPS=[[[10,7],[8,7.5],[8,8]],[[8,7.5],[6,8],[6,8.5]],[[6,8],[6,8.5],[6,9]]];
 const MACH=['Stairmaster','Marche inclinée','Tapis 10-20-30','Tapis','Vélo','Elliptique','Sled','Rameur','Corde à sauter','Autre'];
 const FIN={stair:{m:'Stairmaster',v:[8,10,12],dl:6},walk:{m:'Marche inclinée',v:[15,20,25],dl:15},sled:{m:'Sled',v:[6,8,8],dl:4},z2:{m:'Vélo',v:[25,30,35],dl:20}};
 /* nouveau cardio de Fré, introduit progressivement à partir de la semaine 5 (21 déc.) */
@@ -260,9 +261,11 @@ function finOf(d,c){const o=FIN[(P[d]||{}).fin]||FIN.walk,W=c.W,dl=c.dl;
  if(d==='J2'){if(W<6)return S('Marche inclinée',20,FH.walk);
   if(W<7)return {m:'Marche inclinée',v:25,how:FH.walk+' Puis, pour finir, un premier bloc de 10-20-30 : '+FH.bloc,lab:'20 min + 1 bloc de 10-20-30 pour finir'};
   const n=dl?1:W<9?2:W<11?3:4,mn={1:15,2:20,3:27,4:34}[n];
-  return {m:'Tapis 10-20-30',v:mn,how:FH.hiit+FH.bloc,lab:`${n} bloc${n>1?'s':''}, environ ${mn} min${dl?' (semaine allégée)':''}`}}
+  /* 23/12 : séance haut du corps courte, donc cardio plus long : marche inclinée après les blocs, +5 min par semaine jusqu'à ~45 min */
+  const wk=dl?0:W<8?10:W<9?15:W<10?13:W<11?15:10,tot=mn+wk;
+  return {m:'Tapis 10-20-30',v:tot,how:FH.hiit+FH.bloc+(wk?` Puis ${wk} min de marche inclinée (pente 10 à 12 %) pour finir.`:''),lab:`${n} bloc${n>1?'s':''} + ${wk?wk+' min de marche inclinée, ':''}environ ${tot} min${dl?' (semaine allégée)':''}`}}
  if(d==='J3')return S('Marche inclinée',W<7?15:W<9?20:25,FH.walk);
- if(d==='J4'){const v=W%2;return S(v?'Vélo':'Tapis',W<9?30:35,v?FH.velo:FH.tapis)}
+ if(d==='J4'){const v=W%2;/* 23/12 : séance bonus = le cardio long, +5 min par semaine jusqu'à 45 min */return S(v?'Vélo':'Tapis',W<6?30:W<7?35:W<8?40:45,v?FH.velo:FH.tapis)}
  return {m:o.m,v:dl?o.dl:o.v[c.b-1]}}
 const unitOf=m=>m==='Sled'?'allers':'min';
 const lvlOf=m=>m==='Marche inclinée'?'pente %':m==='Sled'?'kg':m==='Tapis 10-20-30'?'km/h sprint':'niveau';

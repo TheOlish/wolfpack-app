@@ -56,4 +56,12 @@ select 'H8 · coffres ouverts / séances terminées (7 derniers jours)',
   (select count(*) from ev where name = 'chest_open' and at > now() - interval '7 days') || ' / ' ||
   (select count(*) from ev where name = 'session_done' and at > now() - interval '7 days')
 union all
-select 'Séances terminées (7 derniers jours)', count(*)::text from ev where name = 'session_done' and at > now() - interval '7 days';
+select 'Séances terminées (7 derniers jours)', count(*)::text from ev where name = 'session_done' and at > now() - interval '7 days'
+union all
+-- Objectif Pro (fausse porte du 23/12) : intérêt et prix. Un joueur ne compte qu'une fois (son dernier choix).
+select 'Pro · joueurs ayant ouvert la fiche', count(distinct owner)::text from ev where name = 'pro_vu'
+union all
+select 'Pro · choix par prix (abo / pass pub / non)',
+  string_agg(prix || ' € : ' || abo || ' / ' || pass || ' / ' || non, ' · ' order by prix)
+from (select prix, count(*) filter (where choix = 'abo') abo, count(*) filter (where choix = 'pass') pass, count(*) filter (where choix = 'non') non
+      from (select distinct on (owner) owner, data->>'prix' prix, data->>'choix' choix from ev where name = 'pro_choix' order by owner, at desc) d group by prix) t;

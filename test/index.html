@@ -261,7 +261,8 @@ J4:{n:'Bonus — Pump + cardio',s:'Optionnel : léger + cardio tranquille',min:5
  {id:'kick',v:['kick','kick_m','hyper'],t:'dp',sets:3,rr:[12,15],rpe:8,rest:45,uni:1,c:'Sangle à la cheville, buste légèrement penché, pousse le talon vers l’arrière en serrant la fesse, sans cambrer. Contrôle le retour.'},
  {id:'abd2',v:['abd2','abd_cable'],t:'dp',sets:3,rr:[20,30],rpe:9,rest:45},
  {id:'lat2',v:['lat2','lat','lat_m'],t:'dp',sets:2,rr:[10,15],rpe:8,rest:60}]}};
-const TOPS=[[[10,7],[8,7.5],[8,8]],[[8,7.5],[6,8],[6,8.5]],[[6,8],[5,8.5],[5,9]]];
+/* 23/12 : jamais moins de 6 reps sur la série lourde (bloc 3 : 6 reps au lieu de 5), Fré est en déficit et vise un peu d'hypertrophie */
+const TOPS=[[[10,7],[8,7.5],[8,8]],[[8,7.5],[6,8],[6,8.5]],[[6,8],[6,8.5],[6,9]]];
 const SPD=['Marche inclinée','Tapis','Course','Vélo','Elliptique'];/* allure (min/km) <-> vitesse (km/h) : remplir l'une remplit l'autre */const paceKmh=v=>{const m=String(v||'').trim().match(/^(\d{1,2})\s*[:'’h]\s*(\d{1,2})$/);if(!m)return '';const p=+m[1]+(+m[2])/60;return p>=2.5&&p<=15?String(Math.round(600/p)/10).replace('.',','):''};const kmhPace=v=>{const k=parseFloat(String(v||'').replace(',','.'));if(!(k>=3&&k<=30))return '';const t=Math.round(3600/k),m=Math.floor(t/60),sec=t%60;return m+':'+String(sec).padStart(2,'0')};const MACH=['Stairmaster','Marche inclinée','Tapis 10-20-30','Tapis','Vélo','Elliptique','Sled','Rameur','Corde à sauter','Autre'];
 const FIN={stair:{m:'Stairmaster',v:[8,10,12],dl:6},walk:{m:'Marche inclinée',v:[15,20,25],dl:15},sled:{m:'Sled',v:[6,8,8],dl:4},z2:{m:'Vélo',v:[25,30,35],dl:20}};
 /* nouveau cardio de Fré, introduit progressivement à partir de la semaine 5 (21 déc.) */
@@ -281,9 +282,11 @@ function finOf(d,c){const o=FIN[(P[d]||{}).fin]||FIN.walk,W=c.W,dl=c.dl;
  if(d==='J2'){if(W<6)return S('Marche inclinée',20,FH.walk);
   if(W<7)return {m:'Marche inclinée',v:25,how:FH.walk+' Puis, pour finir, un premier bloc de 10-20-30 : '+FH.bloc,lab:'20 min + 1 bloc de 10-20-30 pour finir'};
   const n=dl?1:W<9?2:W<11?3:4,mn={1:15,2:20,3:27,4:34}[n];
-  return {m:'Tapis 10-20-30',v:mn,how:FH.hiit+FH.bloc,lab:`${n} bloc${n>1?'s':''}, environ ${mn} min${dl?' (semaine allégée)':''}`}}
+  /* 23/12 : séance haut du corps courte, donc cardio plus long : marche inclinée après les blocs, +5 min par semaine jusqu'à ~45 min */
+  const wk=dl?0:W<8?10:W<9?15:W<10?13:W<11?15:10,tot=mn+wk;
+  return {m:'Tapis 10-20-30',v:tot,how:FH.hiit+FH.bloc+(wk?` Puis ${wk} min de marche inclinée (pente 10 à 12 %) pour finir.`:''),lab:`${n} bloc${n>1?'s':''} + ${wk?wk+' min de marche inclinée, ':''}environ ${tot} min${dl?' (semaine allégée)':''}`}}
  if(d==='J3')return S('Marche inclinée',W<7?15:W<9?20:25,FH.walk);
- if(d==='J4'){const v=W%2;return S(v?'Vélo':'Tapis',W<9?30:35,v?FH.velo:FH.tapis)}
+ if(d==='J4'){const v=W%2;/* 23/12 : séance bonus = le cardio long, +5 min par semaine jusqu'à 45 min */return S(v?'Vélo':'Tapis',W<6?30:W<7?35:W<8?40:45,v?FH.velo:FH.tapis)}
  return {m:o.m,v:dl?o.dl:o.v[c.b-1]}}
 const unitOf=m=>m==='Sled'?'allers':'min';
 const lvlOf=m=>m==='Marche inclinée'?'pente %':m==='Sled'?'kg':m==='Tapis 10-20-30'?'km/h sprint':'niveau';
@@ -1430,7 +1433,7 @@ const VZD={};let VZN=0;
 const vzDay=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'}).replace('.','');
 const vzF=(v,dp=0)=>fr(Math.round(v*10**dp)/10**dp);
 function vzE1(k){const ls=doneLogs().filter(l=>l.ex&&l.ex[k]&&!l.ex[k].alt).sort((a,b)=>lkey(a).localeCompare(lkey(b)));let mx=0;const o=[];
- for(const l of ls){const ss=doneSets(l.ex[k]).filter(s=>num(s.kg)>0&&num(s.reps)>0);if(!ss.length)continue;const s=ss.reduce((a,b)=>setE1(b)>setE1(a)?b:a),e=setE1(s);o.push({d:l.date,v:e,kg:num(s.kg),r:num(s.reps),rec:mx>0&&e>mx+.5});mx=Math.max(mx,e)}return o}
+ for(const l of ls){const ss=doneSets(l.ex[k]).filter(s=>num(s.kg)>0&&num(s.reps)>0);if(!ss.length)continue;const s=ss.reduce((a,b)=>setE1(b)>setE1(a)?b:a),e=setE1(s);const hv=ss.reduce((a,b)=>num(b.kg)>num(a.kg)||(num(b.kg)===num(a.kg)&&num(b.reps)>num(a.reps))?b:a);o.push({d:l.date,v:e,kg:num(s.kg),r:num(s.reps),o:num(hv.kg),or:num(hv.reps),rec:mx>0&&e>mx+.5});mx=Math.max(mx,e)}return o}
 function vzWeeks(n=8){const w0=wkStart(today()),o=[];const f=doneLogs().map(l=>l.date).sort()[0];const s=f?wkStart(f):w0;for(let i=n-1;i>=0;i--){const w=iso(new Date(new Date(w0+'T12:00').getTime()-i*7*864e5));if(w>=s||i<4)o.push(w)}return o}
 const vzInW=(d,ws)=>{const we=iso(new Date(new Date(ws+'T12:00').getTime()+7*864e5));return d>=ws&&d<we};
 function vzWeekly(ty){const W=vzWeeks();return W.map(ws=>{const ls=doneLogs().filter(l=>vzInW(l.date,ws));
@@ -1463,7 +1466,7 @@ function vzLine(id,pts,col,opt={}){/* pts:[{d,v,...}] ; opt.o: second series val
  return `<svg class="vz" viewBox="0 0 ${VW} ${VH}" data-vz="${id}" role="img" aria-label="${esc(opt.al||'')}"><defs><linearGradient id="${gid}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
  ${grid}${xl}${area}${two&&B.length>1?`<path d="${vzPath(B)}" fill="none" stroke="${VZO}" stroke-width="2" stroke-linecap="round" opacity=".9"/>`:''}
  ${A.length>1?`<path d="${vzPath(A)}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linecap="round"/>`:''}${stars}
- ${two&&B?(()=>{const q=B[B.length-1].slice();if(Math.abs(q[1]-L[1])<14)q[1]=L[1]+(q[1]>=L[1]?14:-14);return `<circle cx="${B[B.length-1][0]}" cy="${B[B.length-1][1]}" r="5" fill="${VZO}" stroke="var(--card)" stroke-width="2"/><text x="${q[0]+9}" y="${q[1]+4}" class="vzv">${VZOP} ${pts[pts.length-1].o}</text>`})():''}${end(L,col,0,opt.endLab||vzF(pts[pts.length-1].v))}
+ ${two&&B?(()=>{const q=B[B.length-1].slice();if(Math.abs(q[1]-L[1])<14)q[1]=L[1]+(q[1]>=L[1]?14:-14);return `<circle cx="${B[B.length-1][0]}" cy="${B[B.length-1][1]}" r="5" fill="${VZO}" stroke="var(--card)" stroke-width="2"/><text x="${q[0]+9}" y="${q[1]+4}" class="vzv">${opt.olab!=null?opt.olab+vzF(pts[pts.length-1].o,pts[pts.length-1].o%1?1:0):VZOP+' '+pts[pts.length-1].o}</text>`})():''}${end(L,col,0,opt.endLab||vzF(pts[pts.length-1].v))}
  <line class="vzx" x1="0" x2="0" y1="${PT}" y2="${VH-PB}"/><circle class="vzdot" r="5" fill="${col}" stroke="var(--card)" stroke-width="2"/>${two?`<circle class="vzdot2" r="4.5" fill="${VZO}" stroke="var(--card)" stroke-width="2"/>`:''}
  <rect x="0" y="0" width="${VW}" height="${VH}" fill="transparent" class="vzhit"/></svg>`}
 function vzStar(x,y,r){let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;d+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1)}return d+'Z'}
@@ -1480,7 +1483,8 @@ function vzBars(id,pts,col,opt={}){const vals=pts.map(p=>p.v).concat(pts.map(p=>
 function vzCard(c){const id=++VZN;let head='',sub='',svg='',rows=[],empty='';
  if(c.k){const p=vzE1(c.k);if(p.length<2){empty=p.length?`1 séance enregistrée (${vzF(p[0].kg)} kg × ${p[0].r}). La courbe démarre à la prochaine.`:'Pas encore de séance sur cet exercice.'}
   else{const a=p[0].v,z=p[p.length-1].v,dl=z-a,rc=p.filter(x=>x.rec).length;head=`${vzF(z)} kg`;sub=`force estimée · ${dl>=0?'+':''}${vzF(dl)} kg depuis le ${vzDay(p[0].d)}${rc?` · ${rc} record${rc>1?'s':''} ★`:''}`;
-   VZD[id]={ty:'l',pts:p,tip:x=>`<b>${vzDay(x.d)}</b><br>${vzF(x.kg,1)} kg × ${x.r}<br>force estimée ${vzF(x.v)} kg${x.rec?'<br>★ record':''}`};svg=vzLine(id,p,VZC,{al:`${c.t} : force estimée de ${vzF(a)} à ${vzF(z)} kg`,endLab:vzF(z)});rows=p.map(x=>[vzDay(x.d),`${vzF(x.kg,1)} × ${x.r}`,`${vzF(x.v)} kg`])}}
+   const ra=p[0].o,rz=p[p.length-1].o,rm=Math.max(...p.map(x=>x.o));sub+=`<br>charge réelle la plus lourde : ${vzF(ra,ra%1?1:0)} → ${vzF(rz,rz%1?1:0)} kg${rm>rz?` (record ${vzF(rm,rm%1?1:0)} kg)`:''}`;
+   VZD[id]={ty:'l',two:1,pts:p,tip:x=>`<b>${vzDay(x.d)}</b><br><i class="vzk" style="background:${VZC}"></i>force estimée ${vzF(x.v)} kg (${vzF(x.kg,1)} × ${x.r})<br><i class="vzk" style="background:${VZO}"></i>charge réelle ${vzF(x.o,1)} kg × ${x.or}${x.rec?'<br>★ record':''}`};svg=vzLine(id,p,VZC,{two:1,olab:'',al:`${c.t} : force estimée de ${vzF(a)} à ${vzF(z)} kg, charge réelle de ${vzF(ra)} à ${vzF(rz)} kg`,endLab:vzF(z)})+`<div class="vzleg"><span><i style="background:${VZC}"></i>force estimée</span><span><i style="background:${VZO}"></i>charge réelle la plus lourde</span></div>`;rows=p.map(x=>[vzDay(x.d),`${vzF(x.o,1)} × ${x.or}`,`${vzF(x.v)} kg`])}}
  else if(c.ty==='total'){const p=vzTotal();if(p.length<2)empty=p.length?`Premier total : ${vzF(p[0].v)} kg. La courbe démarre à la prochaine séance.`:'Il faut au moins une séance de squat, de développé couché et de soulevé de terre.';
   else{const a=p[0].v,z=p[p.length-1].v;head=`${vzF(z)} kg`;sub=`squat + développé couché + soulevé de terre (force estimée) · ${z-a>=0?'+':''}${vzF(z-a)} kg depuis le ${vzDay(p[0].d)}`;
    VZD[id]={ty:'l',pts:p,tip:x=>`<b>${vzDay(x.d)}</b><br>Total ${vzF(x.v)} kg<br>squat ${vzF(x.sq)} · couché ${vzF(x.dc)} · terre ${vzF(x.dl)}${x.rec?'<br>★ record':''}`};svg=vzLine(id,p,VZC,{al:`Total des 3 : de ${vzF(a)} à ${vzF(z)} kg`});rows=p.map(x=>[vzDay(x.d),`${vzF(x.sq)} / ${vzF(x.dc)} / ${vzF(x.dl)}`,`${vzF(x.v)} kg`])}}
@@ -1494,7 +1498,7 @@ function vzCard(c){const id=++VZN;let head='',sub='',svg='',rows=[],empty='';
   head=`${vzF(cur.v,cur.v%1?1:0)} ${u}`;sub=c.ty==='run'?`cette semaine · objectif ${vzF(cur.tg||0,1)} km · cap semi puis marathon`:`cette semaine · moyenne ${vzF(avg,1)} sur les ${p.length-1} précédentes`;
   VZD[id]={ty:'b',pts:p,tip:x=>`<b>Semaine du ${vzDay(x.d)}</b><br>${vzF(x.v,x.v%1?1:0)} ${u}${x.tg?`<br>objectif ${vzF(x.tg,1)} km`:''}`};
   svg=vzBars(id,p,VZC,{target:c.ty==='sess'?3:0,tlab:'3 / sem',al:`${c.t} sur 8 semaines`});rows=p.map(x=>[vzDay(x.d),`${vzF(x.v,1)} ${u}`].concat(c.ty==='run'?[`${vzF(x.tg||0,1)} km`]:[]))}
- const th=c.k?['Date','Série','Force estimée']:c.ty==='total'?['Date','Squat / couché / terre','Total']:c.ty==='kb'?['Date','Swing','Palier']:c.ty==='duel'?['Semaine',VZME,VZOP]:c.ty==='run'?['Semaine','Distance','Objectif']:['Semaine','Total'];
+ const th=c.k?['Date','Charge réelle','Force estimée']:c.ty==='total'?['Date','Squat / couché / terre','Total']:c.ty==='kb'?['Date','Swing','Palier']:c.ty==='duel'?['Semaine',VZME,VZOP]:c.ty==='run'?['Semaine','Distance','Objectif']:['Semaine','Total'];
  return `<div class="vzc"><div class="vzh"><h3>${esc(c.t)}</h3>${head?`<b>${head}</b>`:''}</div>${sub?`<p class="vzs">${sub}</p>`:''}
  ${empty?`<p class="vzs vze">${empty}</p>`:`<div class="vzw">${svg}<div class="vztip" hidden></div></div><details class="vztab"><summary>Voir les données</summary><table><tr>${th.map(h=>`<th>${esc(String(h))}</th>`).join('')}</tr>${rows.slice().reverse().map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table></details>`}</div>`}
 function vzHTML(){VZN=0;for(const k in VZD)delete VZD[k];return `<div class="card vzcard"><h2>Tes courbes</h2><p class="sm mut" style="margin:-6px 0 4px">${esc(VZPROG.n)}</p>${VZPROG.c.map(vzCard).join('')}</div>`}
@@ -2769,6 +2773,35 @@ if(APP==='gym'&&typeof rgMenu==='function'){const GENL={h:'Un homme',f:'Une femm
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rg=genre]');if(!b)return;e.preventDefault();e.stopPropagation();
   try{const c=JSON.parse(localStorage.getItem('gym_cfg')||'{}'),cur=c.genre||'',nx=cur==='h'?'f':cur==='f'?'':'h';c.genre=nx;c.at=Date.now();localStorage.setItem('gym_cfg',JSON.stringify(c));
    b.querySelector('small').textContent=GENL[nx]+' · enregistré, l’appli se recharge…';setTimeout(()=>location.reload(),900)}catch(x){}},true)}
+
+/* ---------- 23 déc. : « Objectif Pro, bientôt » (fausse porte pendant la bêta, Gymonsters seulement) ----------
+   Mesure la demande et le prix avant de coder le Pro : moitié des joueurs voit 7,99 €, l'autre 9,99 € (tirage fixe par compte).
+   Événements : pro_vu (fiche ouverte), pro_choix {prix, choix: abo | pass | non}. Rien n'est vendu, rien n'est débité. */
+const PROK='gz_pro_choix';
+const proPrix=()=>{const id=String((typeof ME!=='undefined'&&ME)||'x');let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))>>>0;return h%2?'9,99':'7,99'};
+function proOpen(){document.getElementById('hw')?.remove();const p=proPrix(),ch=localStorage.getItem(PROK);const el=document.createElement('div');el.id='hw';el.setAttribute('role','dialog');el.setAttribute('aria-label','Objectif Pro');
+ el.innerHTML=`<div class="hwbox"><h2>⭐ Objectif Pro <span style="font:700 12px Inter;background:#f5c451;color:#111;border-radius:99px;padding:3px 8px;vertical-align:middle">BIENTÔT</span></h2>
+ <p class="sm">Tu choisis un objectif et une date (« 130 kg au couché en mars », « -6 kg avant l’été », « finir un semi »). L’appli construit ton plan à rebours et l’adapte chaque semaine.</p>
+ <ul class="sm" style="margin:6px 0 10px 18px;line-height:1.55"><li>Plan ajusté selon tes vraies séances, tes ratés et tes records</li><li>Prévision : « à ce rythme, tu y es le 15 mars »</li><li>Bilan de la semaine fait par Nezumi</li><li>Tests de max au bon moment</li><li>Sans aucune pub</li></ul>
+ <p class="xs mut">Le jeu reste le même pour tout le monde : le Pro ne donne ni XP ni points en plus.</p>
+ ${ch?`<p class="sm" style="margin-top:12px"><b>Merci, c’est noté.</b> On te prévient dans l’appli dès que ça sort, avec le tarif fondateur.</p><button class="btn gold full" data-act="hwclose">OK</button>`
+ :`<h3>Comment tu préférerais y accéder ?</h3>
+ <div style="display:flex;flex-direction:column;gap:8px;margin:8px 0 6px">
+  <button class="btn gold full" data-pro="abo">${p} €/mois (ou 59,99 €/an)</button>
+  <button class="btn full" data-pro="pass">Regarder une pub = 24 h de Pro</button>
+  <button class="btn full" data-pro="non" style="opacity:.75">Ça ne m’intéresse pas</button></div>
+ <p class="xs mut">Rien n’est payé aujourd’hui : on veut juste savoir ce qui te plairait.</p>`}</div>`;
+ document.body.appendChild(el);try{mtr('pro_vu',{prix:p,deja:!!ch})}catch(e){}}
+document.addEventListener('click',ev=>{const t=ev.target;if(!t.closest)return;
+ if(t.closest('[data-act=proopen]')){ev.preventDefault();ev.stopPropagation();proOpen();return}
+ const b=t.closest('[data-pro]');if(b){ev.stopPropagation();const c=b.dataset.pro;try{localStorage.setItem(PROK,c);mtr('pro_choix',{prix:proPrix(),choix:c})}catch(e){}proOpen()}},true);
+if(APP==='gym'){
+ (()=>{const st=document.createElement('style');st.textContent=`.procard{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0;border:1px solid #c9a24a;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,rgba(245,196,81,.14),rgba(245,196,81,.03));color:inherit;text-align:left;cursor:pointer}
+ .procard b{display:block;font:800 15px Inter,sans-serif;color:#f5c451}.procard small{display:block;font:500 12.5px Inter,sans-serif;opacity:.8;margin-top:2px}.procard>span{font-size:26px}`;document.head.appendChild(st)})();
+ /* une entrée dans le menu, et une carte discrète en bas de l'accueil */
+ if(typeof rgMenu==='function'){const _m=rgMenu;rgMenu=function(){_m.apply(this,arguments);try{const a=document.querySelector('#rgm [data-rg=nz]');if(a&&!document.querySelector('#rgm [data-act=proopen]'))a.insertAdjacentHTML('beforebegin','<button class="rgmi" data-act="proopen"><span>⭐</span><div>Objectif Pro<small>Bientôt : ton plan construit autour de ton objectif</small></div></button>')}catch(e){}}}
+ if(typeof render==='function'){const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(S.view!=='home'||VIEW)return r;const app=document.getElementById('app');if(app&&!app.querySelector('.procard')&&!localStorage.getItem(PROK)&&(typeof doneLogs!=='function'||doneLogs().length>=2))app.insertAdjacentHTML('beforeend','<button class="procard" data-act="proopen"><span>⭐</span><div><b>Objectif Pro · bientôt</b><small>Un objectif, une date, un plan qui s’adapte. Dis-nous ce que tu en penses.</small></div></button>')}catch(e){}return r}}
+}
 
 /* bonus d'effort : exo en plus +15 (max 2), cardio en plus +25 (max 1) */
 function bonusOf(l){const ex=(l.extra||[]).filter(e=>doneSets(e).length).length,cd=Math.max(0,(l.cardio||[]).filter(c=>num(c.q)>0).length-1);return Math.min(30,ex*15)+Math.min(25,cd*25)}
