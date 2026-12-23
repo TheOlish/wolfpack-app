@@ -1,3 +1,5 @@
+/* appli mobile (Capacitor) : les liens des e-mails (confirmation, mot de passe) ouvrent la version web, l'appli n'a pas d'adresse joignable */
+function webRet(){try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())return 'https://theolish.github.io/wolfpack-app/gym.html'}catch(e){}return location.origin+location.pathname}
 /* bonus d'effort : exo en plus +15 (max 2), cardio en plus +25 (max 1) */
 function bonusOf(l){const ex=(l.extra||[]).filter(e=>doneSets(e).length).length,cd=Math.max(0,(l.cardio||[]).filter(c=>num(c.q)>0).length-1);return Math.min(30,ex*15)+Math.min(25,cd*25)}
 /* ---------- cloud (Supabase) : synchro automatique entre les deux apps ---------- */
@@ -81,7 +83,7 @@ async function doLogin(up){if(_lgBusy)return;const e=$('#lg_e').value.trim(),p=$
 async function _doLogin(up,e,p,m){
  if(!e||p.length<6){m.textContent='Entre ton email et un mot de passe de 6 caractères minimum.';return}
  m.textContent='Un instant…';
- const r=up?await SB.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+location.pathname}}):await SB.auth.signInWithPassword({email:e,password:p});
+ const r=up?await SB.auth.signUp({email:e,password:p,options:{emailRedirectTo:webRet()}}):await SB.auth.signInWithPassword({email:e,password:p});
  if(r.error){if(/not confirmed/i.test(r.error.message||'')&&typeof cfPop==='function'){m.textContent='';cfPop(e,'notconf');return}if(up&&/only request this after|rate limit/i.test(r.error.message||'')&&typeof cfPop==='function'){m.textContent='';cfPop(e);return}try{if(!/invalid login|credentials|already registered|password/i.test(r.error.message||''))elLog('Connexion : '+(r.error.message||r.error.code||''),'auth','auth')}catch(_){}m.textContent=errFr(r.error);return}
  if(!r.data.session){if(typeof cfPop==='function'){m.textContent='Mail envoyé : regarde dans tes spams.';cfPop(e);return}m.innerHTML='Presque fini ! Ouvre le mail de confirmation et clique sur le lien (ça ouvre Safari, c’est normal). Puis <b>reviens ici, dans l’appli</b>, et appuie sur « Me connecter ».';return}
  $('#evo').classList.remove('on');$('#evo').innerHTML='';await afterLogin(r.data.session)}

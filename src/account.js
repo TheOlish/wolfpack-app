@@ -5,7 +5,7 @@ let AC_EMAIL='';
 async function acForgot(){const ei=$('#lg_e'),m=$('#lg_m'),e=ei?ei.value.trim():'';
  if(!e){m.textContent='Écris d’abord ton email au-dessus, puis touche « Mot de passe oublié ? ».';if(ei)ei.focus();return}
  m.textContent='Un instant…';
- try{const {error}=await SB.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});if(error){m.textContent=errFr(error);return}}catch(err){m.textContent='Pas de réseau ? Réessaie dans un instant.';return}
+ try{const {error}=await SB.auth.resetPasswordForEmail(e,{redirectTo:webRet()});if(error){m.textContent=errFr(error);return}}catch(err){m.textContent='Pas de réseau ? Réessaie dans un instant.';return}
  m.innerHTML='Mail envoyé ✔️ Ouvre-le et touche le lien : une page s’ouvre pour choisir ton nouveau mot de passe. Pense à regarder dans les spams.'}
 /* retour depuis le lien du mail : on choisit le nouveau mot de passe */
 function acNewPass(){if(document.getElementById('acnp'))return;const d=document.createElement('div');d.id='acnp';

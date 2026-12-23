@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Gymonsters</string>
+    <string name="title_activity_main">Gymonsters</string>
+    <string name="package_name">com.gymonsters.app</string>
+    <string name="custom_url_scheme">com.gymonsters.app</string>
+</resources>
