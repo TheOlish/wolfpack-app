@@ -1185,8 +1185,10 @@ function gzStep(){const el=document.getElementById('qz');if(!el)return;const Q=G
  el.innerHTML=`<div class="qzbox">${gzHead('nz-montre.webp',`Parfait${GZ.a.name?' '+esc(GZ.a.name):''}. Voici ton programme. Tu pourras le changer plus tard depuis le menu.`)}
  <div class="qzrec"><img class="qzcr" src="creatures/${GZ.crea}0.png" alt=""><div><b>${esc(GANI[GZ.crea].n)}</b><span>Programme <b>${esc(G.n)}</b> · ${L}</span>${G.need?`<span>${esc(G.need)}</span>`:''}<span>${GZ.a.days} séances par semaine · ${GZ.a.dur>60?'plus d’1 h':GZ.a.dur+' min'} · ${lieu}</span>${(GZ.a.pains||[]).length?`<span>Exercices adaptés : ${GZ.a.pains.map(p=>p==='autre'?(GZ.a.painTxt||'autre zone'):({genou:'genou',dos:'dos',epaule:'épaule',nuque:'nuque',coude:'coude',poignet:'poignet',hanche:'hanche',cheville:'cheville'})[p]).join(', ')}</span>`:''}</div></div>
  <label class="xs" style="display:block;margin:14px 2px 6px;opacity:.8">Changer de programme</label><select id="gzprog" style="width:100%;padding:12px;border-radius:12px;font-size:15px">${Object.entries(GPROG).filter(([k])=>gzOk(k)).map(([k,g])=>`<option value="${k}"${k===GZ.a.prog?' selected':''}>${esc(g.n)}</option>`).join('')}</select>
+ ${typeof gmSrc==='function'&&gmSrc()?'':`<p class="xs" style="margin:14px 2px 6px;opacity:.8">Tu nous as connus comment ? <span style="opacity:.7">(facultatif)</span></p><div class="qzg qzgen qzsrc">${[['TikTok','tiktok'],['Instagram','instagram'],['YouTube','youtube'],['Reddit','reddit'],['Un ami','ami'],['Autre','autre']].map(([t,v])=>`<button class="qzo${GZ.a.src===v?' on':''}" data-gz="src" data-v="${v}">${t}</button>`).join('')}</div>`}
  <button class="btn full" style="margin-top:14px" data-gz="go">C’est parti !</button><button class="mini" data-gz="back">← Retour</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!b)return;e.preventDefault();e.stopPropagation();const act=b.dataset.gz,Q=GQZ[GZ.i];
+ if(act==='src'){GZ.a.src=b.dataset.v;document.querySelectorAll('#qz .qzsrc .qzo').forEach(x=>x.classList.toggle('on',x===b));return}
  if(act==='genre'){GZ.a.genre=b.dataset.v;document.querySelectorAll('#qz .qzgen .qzo').forEach(x=>x.classList.toggle('on',x===b));return}
  if(act==='back'){if(GZ.crea&&GZ.i>=GQZ.length)GZ.crea=null;else GZ.i=Math.max(0,GZ.i-1);return gzStep()}
  if(act==='opt'){const v=(Q.k==='prog'&&GZ.po?GZ.po:Q.o)[+b.dataset.j][1];
@@ -1204,7 +1206,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!
  if(act==='go'){const prog=(document.getElementById('gzprog')||{}).value||GZ.a.prog;
   const cfg={...GDEF,...GZ.a,prog,crea:GZ.crea,start:today(),at:Date.now()};delete cfg.style;
   try{localStorage.setItem('gym_cfg',JSON.stringify(cfg));if(!ME)localStorage.setItem('gz_anon','1')}catch(_){}
-  try{mtr('quiz_done',{prog:cfg.prog,lvl:cfg.lvl,lieu:cfg.lieu,days:cfg.days,goals:cfg.goals,sport:cfg.sport,rec:(gzRank()[0]||[[0,'']])[0][1]})}catch(_){}
+  try{mtr('quiz_done',{prog:cfg.prog,lvl:cfg.lvl,lieu:cfg.lieu,days:cfg.days,goals:cfg.goals,sport:cfg.sport,rec:(gzRank()[0]||[[0,'']])[0][1],src:(typeof gmSrc==='function'&&gmSrc())||GZ.a.src||''})}catch(_){}
   document.getElementById('qz').innerHTML=`<div class="qzbox" style="text-align:center"><img src="dojo-${GZ.crea}.jpg" alt="" style="width:100%;border-radius:12px;max-height:46vh;object-fit:cover"><h2 style="margin:14px 0 4px">Ton dojo est prêt !</h2><p class="sm">Dernière étape : créer ton compte, pour garder ta progression.</p></div>`;
   setTimeout(()=>location.reload(),1600)}},true);
 (()=>{const st=document.createElement('style');st.textContent=`#qz{position:fixed;inset:0;z-index:99000;background:radial-gradient(circle at 50% 0%,#2a2140,#0b0a10 70%);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);color:#f6efe2}
@@ -1237,6 +1239,11 @@ let gzCloud=0;
 /* mesure d'usage (lot 2) : quelques étapes clés du parcours, sans contenu personnel.
    Les évènements attendent dans le téléphone et partent dans la table « events » une fois connecté. */
 const MQK='gm_evq';
+/* 24/12 : d'où vient le joueur. Dans le lien : ?src=reddit (ou utm_source=…). Un lien d'invitation compte comme « ami ».
+   Le premier canal connu gagne. Sinon, le joueur peut le dire au quiz (facultatif). */
+const SRCK='gm_src';
+(()=>{try{const q=new URLSearchParams(location.search);let s=(q.get('src')||q.get('utm_source')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,24);if(!s&&q.get('invite'))s='ami';if(s&&!localStorage.getItem(SRCK))localStorage.setItem(SRCK,s)}catch(e){}})();
+const gmSrc=()=>{try{return localStorage.getItem(SRCK)||(localStorage.getItem('fr_inv')?'ami':'')}catch(e){return ''}};
 function mtr(name,data){try{const q=JSON.parse(localStorage.getItem(MQK)||'[]');q.push({name,at:new Date().toISOString(),app:APP,v:VERSION,data:data||{}});localStorage.setItem(MQK,JSON.stringify(q.slice(-200)))}catch(e){}mtrSoon()}
 let mtrT=0;function mtrSoon(){clearTimeout(mtrT);mtrT=setTimeout(mtrFlush,4000)}
 async function mtrFlush(){try{if(!ME||typeof SB==='undefined'||!SB)return;const q=JSON.parse(localStorage.getItem(MQK)||'[]');if(!q.length)return;

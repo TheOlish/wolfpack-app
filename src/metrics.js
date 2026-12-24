@@ -1,6 +1,11 @@
 /* mesure d'usage (lot 2) : quelques étapes clés du parcours, sans contenu personnel.
    Les évènements attendent dans le téléphone et partent dans la table « events » une fois connecté. */
 const MQK='gm_evq';
+/* 24/12 : d'où vient le joueur. Dans le lien : ?src=reddit (ou utm_source=…). Un lien d'invitation compte comme « ami ».
+   Le premier canal connu gagne. Sinon, le joueur peut le dire au quiz (facultatif). */
+const SRCK='gm_src';
+(()=>{try{const q=new URLSearchParams(location.search);let s=(q.get('src')||q.get('utm_source')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,24);if(!s&&q.get('invite'))s='ami';if(s&&!localStorage.getItem(SRCK))localStorage.setItem(SRCK,s)}catch(e){}})();
+const gmSrc=()=>{try{return localStorage.getItem(SRCK)||(localStorage.getItem('fr_inv')?'ami':'')}catch(e){return ''}};
 function mtr(name,data){try{const q=JSON.parse(localStorage.getItem(MQK)||'[]');q.push({name,at:new Date().toISOString(),app:APP,v:VERSION,data:data||{}});localStorage.setItem(MQK,JSON.stringify(q.slice(-200)))}catch(e){}mtrSoon()}
 let mtrT=0;function mtrSoon(){clearTimeout(mtrT);mtrT=setTimeout(mtrFlush,4000)}
 async function mtrFlush(){try{if(!ME||typeof SB==='undefined'||!SB)return;const q=JSON.parse(localStorage.getItem(MQK)||'[]');if(!q.length)return;

@@ -7,7 +7,9 @@ with joueurs as (
 ),
 ev as (select e.* from public.events e join joueurs j on j.user_id = e.owner where e.app = 'gym'),
 premiere as (select owner, min(at) as t from ev where name = 'session_done' group by owner),
-quiz as (select owner, min(at) as t, max(data->>'lieu') as lieu, max((data->>'days')::int) as obj from ev where name = 'quiz_done' group by owner),
+quiz as (select owner, min(at) as t, max(data->>'lieu') as lieu, max((data->>'days')::int) as obj, max(nullif(data->>'src', '')) as src from ev where name = 'quiz_done' group by owner),
+seances as (select owner, at from ev where name = 'session_done'),
+canal as (select j.user_id, j.inscrit, coalesce(q.src, 'inconnu') as src from joueurs j left join quiz q on q.owner = j.user_id),
 ouvertures as (select owner, (at at time zone 'Europe/Paris')::date as jour from ev where name = 'open' group by 1, 2)
 select 'Joueurs inscrits' as indicateur, count(*)::text as valeur from joueurs
 union all
@@ -32,6 +34,35 @@ select 'Retour à J30 (part des inscrits depuis au moins 30 jours)',
   round(100.0 * count(distinct j.user_id) filter (where o.jour >= (j.inscrit at time zone 'Europe/Paris')::date + 30)
   / nullif(count(distinct j.user_id) filter (where j.inscrit <= now() - interval '30 days'), 0)) || ' %'
 from joueurs j left join ouvertures o on o.owner = j.user_id
+union all
+-- 24/12 : rétention mesurée en séances (et plus seulement en ouvertures de l'appli)
+select 'Retour le lendemain (ouverture à J1, inscrits depuis au moins 1 jour)',
+  round(100.0 * count(distinct j.user_id) filter (where o.jour = (j.inscrit at time zone 'Europe/Paris')::date + 1)
+  / nullif(count(distinct j.user_id) filter (where j.inscrit <= now() - interval '1 day'), 0)) || ' %'
+from joueurs j left join ouvertures o on o.owner = j.user_id
+union all
+select 'Séance en semaine 2 (jours 8 à 14, inscrits depuis au moins 14 jours)',
+  round(100.0 * count(distinct j.user_id) filter (where s.at >= j.inscrit + interval '7 days' and s.at < j.inscrit + interval '14 days')
+  / nullif(count(distinct j.user_id) filter (where j.inscrit <= now() - interval '14 days'), 0)) || ' %'
+from joueurs j left join seances s on s.owner = j.user_id
+union all
+select 'Séance en semaine 4 (jours 22 à 28, inscrits depuis au moins 28 jours)',
+  round(100.0 * count(distinct j.user_id) filter (where s.at >= j.inscrit + interval '21 days' and s.at < j.inscrit + interval '28 days')
+  / nullif(count(distinct j.user_id) filter (where j.inscrit <= now() - interval '28 days'), 0)) || ' %'
+from joueurs j left join seances s on s.owner = j.user_id
+union all
+-- 24/12 : d'où viennent les joueurs (lien ?src=… ou réponse au quiz)
+select 'Source · inscrits par canal', string_agg(src || ' ' || n, ' · ' order by n desc, src)
+from (select src, count(*) n from canal group by src) t
+union all
+select 'Source · 1re séance en moins de 48 h, par canal', string_agg(src || ' ' || pct || ' %', ' · ' order by src)
+from (select c.src, round(100.0 * count(*) filter (where p.t <= c.inscrit + interval '48 hours') / count(*)) pct
+      from canal c left join premiere p on p.owner = c.user_id group by c.src) t
+union all
+select 'Source · séance en semaine 2, par canal', string_agg(src || ' ' || coalesce(pct::text, '–') || ' %', ' · ' order by src)
+from (select c.src, round(100.0 * count(distinct c.user_id) filter (where s.at >= c.inscrit + interval '7 days' and s.at < c.inscrit + interval '14 days')
+      / nullif(count(distinct c.user_id) filter (where c.inscrit <= now() - interval '14 days'), 0)) pct
+      from canal c left join seances s on s.owner = c.user_id group by c.src) t
 union all
 -- H3 : joueurs en duel ami
 select 'H3 · joueurs liés à au moins un ami', count(distinct x.u)::text
