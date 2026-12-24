@@ -2065,10 +2065,10 @@ if(OB_GUIDE){const go=()=>{if(document.body)obGuide();else setTimeout(go,50)};go
 {const _lv=loginView;loginView=function(msg){_lv(msg);if(VIEW||msg)return;try{const nw=document.querySelector('#evo .news');if(nw&&!nw.querySelector('.obhelp'))nw.insertAdjacentHTML('afterbegin',`<div class="obhelp" style="display:flex;gap:8px;align-items:flex-end;margin:0 0 12px"><img src="nz-pense.webp" alt="" style="flex:none;width:64px;height:64px;max-width:none;object-fit:contain"><p class="sm" style="margin:0;background:rgba(201,162,74,.12);border:1.5px solid rgba(201,162,74,.5);border-radius:12px;padding:10px">Première fois ? Entre ton email et choisis un mot de passe (6 caractères minimum), puis appuie sur <b>Première fois : créer le compte</b>. Tu recevras un mail de confirmation.</p></div>`)}catch(e){}}}
 /* proposer les notifications une fois la visite de Nezumi terminée */
 (()=>{let ok=0,n=0;const tick=()=>{n++;if(n>720)return;try{
- if(VIEW||!ME||!('Notification' in window)||!('PushManager' in window)||Notification.permission!=='default'||(OB_IOS&&!OB_STAND)||localStorage.getItem(LK+'_obpush')){if(!ME||!localStorage.getItem(LK+'_obpush'))setTimeout(tick,5000);return}
+ if(VIEW||!ME||(typeof natOn==='function'&&natOn()?NAT_PERM!=='default':(!('Notification' in window)||!('PushManager' in window)||Notification.permission!=='default'||(OB_IOS&&!OB_STAND)))||localStorage.getItem(LK+'_obpush')){if(!ME||!localStorage.getItem(LK+'_obpush'))setTimeout(tick,5000);return}
  const busy=document.getElementById('acc')||document.getElementById('qz')||document.getElementById('nz')||document.getElementById('ob')||document.querySelector('#evo.on')||!localStorage.getItem(LK+'_nztest');
  ok=busy?0:ok+1;
- if(ok>=3){obCss();const el=document.createElement('div');el.id='obp';el.setAttribute('role','dialog');el.innerHTML=`<div class="obw"><div class="obhd"><img src="nz-montre.webp" alt=""><div class="obb"><span class="nm">MAÎTRE NEZUMI</span><p>Dernière chose : active les notifications. Je te préviendrai ${APP==='gym'?'':'quand '+esc(OP_N)+' boucle une séance, '}quand le duel est serré, et si ta séance traîne. Deux par jour maximum, jamais la nuit.</p><button class="btn full" data-ob="push">Activer les notifications</button><button class="btn ghost full" style="margin-top:8px" data-ob="later">Plus tard</button></div></div></div>`;document.body.appendChild(el);return}
+ if(ok>=3){obCss();const el=document.createElement('div');el.id='obp';el.setAttribute('role','dialog');el.innerHTML=`<div class="obw"><div class="obhd"><img src="nz-montre.webp" alt=""><div class="obb"><span class="nm">MAÎTRE NEZUMI</span><p>${typeof natOn==='function'&&natOn()?'Dernière chose : active les rappels. Je te préviendrai le dimanche quand le duel se termine, et si tu disparais deux jours. Deux par jour maximum, jamais la nuit.':`Dernière chose : active les notifications. Je te préviendrai ${APP==='gym'?'':'quand '+esc(OP_N)+' boucle une séance, '}quand le duel est serré, et si ta séance traîne. Deux par jour maximum, jamais la nuit.`}</p><button class="btn full" data-ob="push">Activer les notifications</button><button class="btn ghost full" style="margin-top:8px" data-ob="later">Plus tard</button></div></div></div>`;document.body.appendChild(el);return}
  }catch(e){}setTimeout(tick,1500)};setTimeout(tick,4000)})();
 
 /* ---------- écran d'accueil (première ouverture seulement) ---------- */
@@ -3564,6 +3564,40 @@ if(APP==='gym'){
  if(typeof render==='function'){const _r=render;render=function(){const r=_r.apply(this,arguments);try{if(S.view!=='home'||VIEW)return r;const app=document.getElementById('app');if(app&&!app.querySelector('.procard')&&!localStorage.getItem(PROK)&&(typeof doneLogs!=='function'||doneLogs().length>=2))app.insertAdjacentHTML('beforeend','<button class="procard" data-act="proopen"><span>⭐</span><div><b>Objectif Pro · bientôt</b><small>Un objectif, une date, un plan qui s’adapte. Dis-nous ce que tu en penses.</small></div></button>')}catch(e){}return r}}
 }
 
+/* ---------- appli mobile (Capacitor) : rappels programmés sur le téléphone ----------
+   Dans l'appli installée depuis un store, les notifications web ne marchent pas.
+   On programme donc les rappels sur le téléphone lui-même, sans serveur :
+   - 2 jours sans ouvrir l'appli : un rappel à 18 h 30 ;
+   - 4 jours sans ouvrir l'appli : un deuxième rappel à 18 h 30 ;
+   - chaque dimanche à 18 h : la fin du duel de la semaine.
+   À chaque ouverture, on annule et on reprogramme : un joueur actif ne reçoit que le rappel du dimanche.
+   Rien pendant une pause, jamais la nuit, deux par jour au maximum. */
+const NAT_IDS=[101,102,103];
+const natOn=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications)}catch(e){return false}};
+const natLN=()=>Capacitor.Plugins.LocalNotifications;
+let NAT_PERM='default';
+function natAt(days,h,m){const d=new Date();d.setDate(d.getDate()+days);d.setHours(h,m,0,0);return d}
+function natSunday(){const d=new Date();let add=(7-d.getDay())%7;const s=natAt(add,18,0);if(s<=new Date())return natAt(add+7,18,0);return s}
+function natPaused(){try{return typeof pzNow==='function'&&!!pzNow()}catch(e){return false}}
+async function natSched(){if(!natOn()||NAT_PERM!=='granted'||VIEW||!ME)return;try{
+ const LN=natLN();await LN.cancel({notifications:NAT_IDS.map(id=>({id}))});
+ if(natPaused())return;
+ const list=[
+  {id:101,title:'Ta créature t’attend',body:'Deux jours sans séance. Une séance courte suffit pour reprendre l’avantage sur ton Ombre.',schedule:{at:natAt(2,18,30),allowWhileIdle:true}},
+  {id:102,title:'Ton Ombre prend de l’avance',body:'Elle s’entraîne pendant que tu te reposes. Une séance et tu reprends la main.',schedule:{at:natAt(4,18,30),allowWhileIdle:true}},
+  {id:103,title:'Dernier jour du duel',body:'Ton duel contre l’Ombre se termine ce soir. Une séance peut encore tout changer.',schedule:{at:natSunday(),allowWhileIdle:true}}];
+ await LN.schedule({notifications:list});
+}catch(e){try{elLog('Rappels natifs : '+((e&&e.message)||e),'push','natif')}catch(_){}}}
+async function natPerm(){if(!natOn())return NAT_PERM;try{const r=await natLN().checkPermissions();const d=r&&r.display;NAT_PERM=d==='granted'?'granted':d==='denied'?'denied':'default'}catch(e){}return NAT_PERM}
+async function natAsk(silent){try{const r=await natLN().requestPermissions();const d=r&&r.display;NAT_PERM=d==='granted'?'granted':d==='denied'?'denied':'default';
+ if(NAT_PERM==='granted'){await natSched();if(!silent){toast('Rappels activés 🔔');rerender()}try{mtr('notif_natif',{ok:1})}catch(e){}}
+ else if(!silent){toast('Rappels refusés. Tu pourras les réactiver dans les Réglages du téléphone.');rerender()}
+}catch(e){try{elLog('Rappels natifs : '+((e&&e.message)||e),'push','natif')}catch(_){}if(!silent)toast('Impossible d’activer les rappels ici.')}}
+if(natOn()){
+ (async()=>{await natPerm();let n=0;const go=()=>{if(ME){natSched();try{rerender()}catch(e){}return}if(++n<60)setTimeout(go,2000)};go()})();
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')natSched()});
+}
+
 /* appli mobile (Capacitor) : les liens des e-mails (confirmation, mot de passe) ouvrent la version web, l'appli n'a pas d'adresse joignable */
 function webRet(){try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())return 'https://theolish.github.io/wolfpack-app/gym.html'}catch(e){}return location.origin+location.pathname}
 /* bonus d'effort : exo en plus +15 (max 2), cardio en plus +25 (max 1) */
@@ -3681,8 +3715,8 @@ try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}ca
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isStand=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function b64u(s){const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
-function pushSt(){if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return isIOS&&!isStand()?'install':'na';return Notification.permission}
-async function enablePush(silent){try{
+function pushSt(){if(typeof natOn==='function'&&natOn())return NAT_PERM;if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return isIOS&&!isStand()?'install':'na';return Notification.permission}
+async function enablePush(silent){if(typeof natOn==='function'&&natOn())return natAsk(silent);try{
  const p=silent?Notification.permission:await Notification.requestPermission();
  if(p!=='granted'){if(!silent){toast('Notifications refusées. Tu pourras les réactiver dans les Réglages de l’iPhone.');rerender()}return}
  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
@@ -3690,7 +3724,7 @@ async function enablePush(silent){try{
  const {error}=await SB.from('state').upsert({owner:ME,key:'push',data:{subs:[sub.toJSON()],app:APP,at:Date.now()}},{onConflict:'owner,key'});if(error)throw error;
  if(!silent){toast('Notifications activées 🔔');rerender()}}catch(e){try{elLog('Notifications : '+((e&&e.message)||e),'push','notif')}catch(_){}if(!silent)toast('Impossible d’activer les notifications ici.')}}
 function notifCard(){if(VIEW||!ME)return '';const s=pushSt(),who=OP_N;
- if(s==='default')return `<div class="card"><h2>🔔 Notifications</h2><p class="sm mut" style="margin:0 0 10px">${APP==='gym'?'Sois prévenu quand ta séance traîne, quand le duel est serré et pour tes quêtes du soir.':`Sois prévenu${APP==='fre'?'e':''} dès que ${who} termine une séance.`}</p><button class="btn full" data-act="push">Activer les notifications</button></div>`;
+ if(s==='default')return `<div class="card"><h2>🔔 Notifications</h2><p class="sm mut" style="margin:0 0 10px">${APP==='gym'?(typeof natOn==='function'&&natOn()?'Un rappel le dimanche quand le duel se termine, et un petit signe si tu disparais deux jours.':'Sois prévenu quand ta séance traîne, quand le duel est serré et pour tes quêtes du soir.'):`Sois prévenu${APP==='fre'?'e':''} dès que ${who} termine une séance.`}</p><button class="btn full" data-act="push">Activer les notifications</button></div>`;
  if(s==='install')return `<div class="card"><h2>📲 Installe l’app</h2><p class="sm" style="margin:0">Pour l’avoir en icône et recevoir les notifications : dans Safari, touche <b>Partager</b> (le carré avec la flèche) → <b>Sur l’écran d’accueil</b> → <b>Ajouter</b>. Ensuite, ouvre l’app depuis l’icône et reconnecte-toi une fois.</p></div>`;
  if(s==='denied')return `<div class="card"><p class="sm mut" style="margin:0">Notifications bloquées. Pour les réactiver : Réglages de l’iPhone → Notifications → ${esc(APP_TITLE)}.</p></div>`;
  return ''}

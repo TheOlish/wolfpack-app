@@ -84,4 +84,9 @@ except Exception:
     ft = None
 d.text((480, 300), "Ta créature évolue avec toi", fill=(235, 230, 245), font=ft)
 fg.convert('RGB').save('store/play-banniere-1024x500.png')
+# icône de notification Android : silhouette blanche du loup
+a=WOLF.split()[3].point(lambda v:255 if v>100 else 0);a=a.crop(a.getbbox());s2=max(a.size);sq=Image.new('L',(s2,s2),0);sq.paste(a,((s2-a.size[0])//2,(s2-a.size[1])//2))
+for d,k in DENS.items():
+    n=int(24*k);m=sq.resize((int(n*.84),)*2,Image.LANCZOS);o=Image.new('RGBA',(n,n),(255,255,255,0));o.paste(Image.new('RGBA',m.size,(255,255,255,255)),((n-m.size[0])//2,)*2,m)
+    save(o,f'{RES}/drawable-{d}/ic_stat_gym.png')
 print('ok')

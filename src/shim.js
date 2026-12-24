@@ -115,8 +115,8 @@ try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')}ca
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isStand=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function b64u(s){const p='='.repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
-function pushSt(){if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return isIOS&&!isStand()?'install':'na';return Notification.permission}
-async function enablePush(silent){try{
+function pushSt(){if(typeof natOn==='function'&&natOn())return NAT_PERM;if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return isIOS&&!isStand()?'install':'na';return Notification.permission}
+async function enablePush(silent){if(typeof natOn==='function'&&natOn())return natAsk(silent);try{
  const p=silent?Notification.permission:await Notification.requestPermission();
  if(p!=='granted'){if(!silent){toast('Notifications refusées. Tu pourras les réactiver dans les Réglages de l’iPhone.');rerender()}return}
  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
@@ -124,7 +124,7 @@ async function enablePush(silent){try{
  const {error}=await SB.from('state').upsert({owner:ME,key:'push',data:{subs:[sub.toJSON()],app:APP,at:Date.now()}},{onConflict:'owner,key'});if(error)throw error;
  if(!silent){toast('Notifications activées 🔔');rerender()}}catch(e){try{elLog('Notifications : '+((e&&e.message)||e),'push','notif')}catch(_){}if(!silent)toast('Impossible d’activer les notifications ici.')}}
 function notifCard(){if(VIEW||!ME)return '';const s=pushSt(),who=OP_N;
- if(s==='default')return `<div class="card"><h2>🔔 Notifications</h2><p class="sm mut" style="margin:0 0 10px">${APP==='gym'?'Sois prévenu quand ta séance traîne, quand le duel est serré et pour tes quêtes du soir.':`Sois prévenu${APP==='fre'?'e':''} dès que ${who} termine une séance.`}</p><button class="btn full" data-act="push">Activer les notifications</button></div>`;
+ if(s==='default')return `<div class="card"><h2>🔔 Notifications</h2><p class="sm mut" style="margin:0 0 10px">${APP==='gym'?(typeof natOn==='function'&&natOn()?'Un rappel le dimanche quand le duel se termine, et un petit signe si tu disparais deux jours.':'Sois prévenu quand ta séance traîne, quand le duel est serré et pour tes quêtes du soir.'):`Sois prévenu${APP==='fre'?'e':''} dès que ${who} termine une séance.`}</p><button class="btn full" data-act="push">Activer les notifications</button></div>`;
  if(s==='install')return `<div class="card"><h2>📲 Installe l’app</h2><p class="sm" style="margin:0">Pour l’avoir en icône et recevoir les notifications : dans Safari, touche <b>Partager</b> (le carré avec la flèche) → <b>Sur l’écran d’accueil</b> → <b>Ajouter</b>. Ensuite, ouvre l’app depuis l’icône et reconnecte-toi une fois.</p></div>`;
  if(s==='denied')return `<div class="card"><p class="sm mut" style="margin:0">Notifications bloquées. Pour les réactiver : Réglages de l’iPhone → Notifications → ${esc(APP_TITLE)}.</p></div>`;
  return ''}
