@@ -74,6 +74,8 @@ select 'Parrainages récompensés (l''ami a fait sa 1re séance)', count(*)::tex
 union all
 select 'Cartes d''évolution partagées', count(*)::text from ev where name = 'evo_partage'
 union all
+select 'Cartes de dompteur ouvertes / partagées', (select count(*) from ev where name = 'carte_vue') || ' / ' || (select count(*) from ev where name = 'carte_partage')
+union all
 -- H6 : quêtes choisies
 select 'H6 · quêtes choisies au quiz (moyenne)', round(avg(jsonb_array_length(case when jsonb_typeof(data->'q') = 'array' then data->'q' else '[]'::jsonb end)), 1)::text from ev where name = 'quests_pick'
 union all
