@@ -3097,7 +3097,9 @@ const PHRMAP={sommeil:'sommeil',coucher:'sommeil',lever:'sommeil',ecran:'sommeil
  etire:'mobil',mobil:'mobil',gain:'mobil',dehors:'pas',escalier:'pas',bouge:'pas',ecranj:'ecran',reseaux:'ecran',lecture:'ecran',
  medit:'mental',respir:'mental',journal:'mental',gratitude:'mental',proche:'mental'};
 function phrTags(){const t=new Set(['eau','pas']);
- try{if(APP==='gym'){for(const k of (GCFG.quests||[]))if(PHRMAP[k])t.add(PHRMAP[k])}else ['prot','sommeil','cig'].forEach(x=>t.add(x))}catch(e){}return [...t]}
+ try{if(APP==='gym'){for(const k of (GCFG.quests||[]))if(PHRMAP[k])t.add(PHRMAP[k])}else (APP==='fre'?['prot','sommeil','nutri']:['prot','sommeil','cig']).forEach(x=>t.add(x))}catch(e){}return [...t]}
+/* Mot doux d'Oli pour Fré : affiché 48 h après l'enregistrement, ensuite retour à la phrase du jour */
+function noteLive(){try{const c=S.cfg||{};return !!(c.note&&c.noteAt&&Date.now()-c.noteAt<48*3600e3)}catch(e){return false}}
 function homePhrase(){const day=Math.floor(Date.parse(today()+'T12:00:00')/864e5);
  if(day%2===0){const L=PHR.entrainement;return L[Math.floor(day/2)%L.length]}
  const tags=phrTags(),pool=[];for(const k of tags)for(const p of (PHR[k]||[]))pool.push(p);
