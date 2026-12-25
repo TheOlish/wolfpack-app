@@ -1,0 +1,53 @@
+# Compilation iPhone de Gymonsters sur Codemagic (Mac fournis, offre gratuite).
+# 1. Créer un compte sur codemagic.io avec GitHub et ajouter le dépôt TheOlish/wolfpack-app.
+# 2. « ios-controle » marche tout de suite : il vérifie que l'appli iPhone compile (sans signature).
+# 3. « ios-testflight » demande le compte Apple : dans Codemagic > Team integrations > Developer Portal,
+#    ajouter une clé API App Store Connect et la nommer « gymonsters-asc ». Il signe et envoie sur TestFlight.
+workflows:
+  ios-controle:
+    name: iPhone · contrôle de compilation
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    triggering:
+      events: [push]
+      branch_patterns:
+        - pattern: main
+    when:
+      changeset:
+        includes: ['mobile/**', 'gym.html']
+    environment:
+      node: 22
+      xcode: latest
+    scripts:
+      - name: Préparer l'appli
+        script: cd mobile && npm ci && bash prepare.sh && npx cap sync ios
+      - name: Compiler pour le simulateur, sans signature
+        script: cd mobile && xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build | tail -20
+
+  ios-testflight:
+    name: iPhone · envoi sur TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 45
+    integrations:
+      app_store_connect: gymonsters-asc
+    environment:
+      node: 22
+      xcode: latest
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.gymonsters.app
+    scripts:
+      - name: Préparer l'appli
+        script: cd mobile && npm ci && bash prepare.sh && npx cap sync ios
+      - name: Signature
+        script: xcode-project use-profiles
+      - name: Numéro de build
+        script: cd mobile/ios/App && agvtool new-version -all $BUILD_NUMBER
+      - name: Construire l'IPA
+        script: xcode-project build-ipa --project mobile/ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
