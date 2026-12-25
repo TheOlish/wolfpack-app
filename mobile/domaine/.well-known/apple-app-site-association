@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["TEAMID.com.gymonsters.app"],
+        "components": [
+          { "/": "/gym.html", "?": { "invite": "?*" } },
+          { "/": "/d/*" }
+        ]
+      }
+    ]
+  }
+}

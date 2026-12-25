@@ -31,3 +31,15 @@ if(natOn()){
  (async()=>{await natPerm();let n=0;const go=()=>{if(ME){natSched();try{rerender()}catch(e){}return}if(++n<60)setTimeout(go,2000)};go()})();
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')natSched()});
 }
+
+/* ---------- liens qui ouvrent l'appli : invitation et source ----------
+   gymonsters://invite/CODE ou https://<domaine>/gym.html?invite=CODE&src=carte (une fois le domaine relié à l'appli).
+   On range le code comme le fait la version web : le duel démarre tout seul dès que le joueur est connecté. */
+function natLink(u){try{if(!u)return;const url=new URL(u);let inv=url.searchParams.get('invite')||'',src=url.searchParams.get('src')||'';
+ if(!inv&&/^gymonsters:$/i.test(url.protocol)){const parts=(url.host+url.pathname).split('/').filter(Boolean);if(parts[0]==='invite'&&parts[1])inv=parts[1]}
+ inv=inv.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);src=src.toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,24)||(inv?'ami':'');
+ if(src)try{if(!localStorage.getItem('gm_src'))localStorage.setItem('gm_src',src)}catch(e){}
+ if(inv.length>=6){try{localStorage.setItem('fr_inv',inv)}catch(e){}const F=window.__FR;if(F){F.inv=inv;F.auto=0;F.at=0}try{window.__frLoad&&window.__frLoad()}catch(e){}try{toast('Code d’invitation '+inv+' reçu : ton duel démarre dès que tu es connecté.',4000)}catch(e){}try{rerender()}catch(e){}}
+}catch(e){}}
+try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.App){const A=Capacitor.Plugins.App;
+ A.addListener('appUrlOpen',ev=>natLink(ev&&ev.url));A.getLaunchUrl().then(r=>natLink(r&&r.url)).catch(()=>{})}}catch(e){}
