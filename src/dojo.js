@@ -160,20 +160,46 @@ function djKake(x,y,w,h,lv,sec,ic,name,i){const c=sec?KKS:KKC[lv-1],py=y+22,ph=h
  <circle cx="${x-10}" cy="${y+h-3}" r="6" fill="#c9a24a" stroke="#1b1410" stroke-width="2"/><circle cx="${x+w+10}" cy="${y+h-3}" r="6" fill="#c9a24a" stroke="#1b1410" stroke-width="2"/>
  ${lv===3&&!sec?`<rect x="${x}" y="${y+6}" width="${w}" height="${h-12}" fill="url(#kkShine)"><animate attributeName="opacity" values="0;.8;0" dur="3s" repeatCount="indefinite"/></rect>`:''}</g>`}
 function djKakes(won){if(new URLSearchParams(location.search).get('kkdemo'))won=TRO.slice(0,4).map((t,i)=>({t,r:{lv:[3,2,1,1][i],v:''}}));if(!won.length)return '';const S4=DJ.kk,w=82;
- const top=won.slice().sort((a,b)=>(b.r.lv+(b.t.sec?3:0))-(a.r.lv+(a.t.sec?3:0))).slice(0,S4.length);
+ const top=(APP==='gym'?won.filter(w=>djObjHas('t:'+w.t.id)):won.slice()).sort((a,b)=>(b.r.lv+(b.t.sec?3:0))-(a.r.lv+(a.t.sec?3:0))).slice(0,S4.length);
  return `<svg class="djkks" viewBox="0 0 756 1344" aria-label="Trophées"><defs>
  <pattern id="kkSilk" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10L10 0" stroke="#fff" stroke-width="1.2"/></pattern>
  <pattern id="kkPaper" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#b9a27a"/></pattern>
  <linearGradient id="kkShine" x1="0" x2="1" y1="0" y2="1"><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
  ${top.map((t,j)=>{const [x,y,h]=S4[j];return djKake(x,y+40,w,h-40,t.r.lv,t.t.sec,t.t.ic,t.t.n,won.indexOf(t))}).join('')}</svg>`}
 
+/* ---------- 25 déc. : Gymonsters, le dojo montre la créature et 3 objets au maximum (jusqu'à 2 bannières de trophées + des bustes).
+   Le joueur les choisit ; par défaut, ses 2 meilleurs trophées et son buste le plus fort. Tout le reste est dans la salle des trophées. ---------- */
+const DJOK=()=>LK+'_dj3';
+function djObjCands(){const t=djWon().slice().sort((a,b)=>(b.r.lv+(b.t.sec?3:0))-(a.r.lv+(a.t.sec?3:0))).map(w=>({id:'t:'+w.t.id,kind:'t',n:w.t.n,ic:w.t.ic,lv:w.t.sec?3:w.r.lv}));
+ const bs=BUSTX.map(([k,lab])=>({k,lab,n:djRecs(k).n})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n).map(x=>({id:'b:'+x.k,kind:'b',n:'Buste · '+x.lab.charAt(0)+x.lab.slice(1).toLowerCase(),ic:'🗿',lv:x.n>=6?3:x.n>=3?2:1}));
+ try{const v=vrRec().v;if(v>0)bs.push({id:'c:duel',kind:'b',n:'Coupe des duels',ic:'🏆',lv:v>=6?3:v>=3?2:1})}catch(e){}return {t,bs}}
+function djObjSel(){const c=djObjCands(),ok=new Set(c.t.concat(c.bs).map(x=>x.id));let v=null;try{v=JSON.parse(localStorage.getItem(DJOK())||'null')}catch(e){}
+ if(Array.isArray(v))return v.filter(id=>ok.has(id)).slice(0,3);
+ const out=c.t.slice(0,2).map(x=>x.id);for(const x of c.bs){if(out.length>=3)break;out.push(x.id)}return out}
+const djObjHas=id=>{try{return djObjSel().includes(id)}catch(e){return true}};
+function djObjOpen(){document.getElementById('hw')?.remove();const c=djObjCands(),sel=djObjSel(),all=c.t.concat(c.bs);const el=document.createElement('div');el.id='hw';el.setAttribute('role','dialog');el.setAttribute('aria-label','Mes 3 objets du dojo');
+ const row=x=>`<button class="djo3${sel.includes(x.id)?' on':''}" data-dj3="${esc(x.id)}" data-kind="${x.kind}"><span>${x.ic}</span><b>${esc(x.n)}</b><small>${['','Bronze','Argent','Or'][x.lv]||''}</small><i>✓</i></button>`;
+ el.innerHTML=`<div class="hwbox"><h2>Mes 3 objets du dojo</h2><p class="sm mut" style="margin:0 0 10px">Ton dojo montre ta créature et 3 objets au choix : jusqu’à 2 bannières de trophées, plus tes bustes et ta coupe des duels. Le reste t’attend dans la salle des trophées.</p>
+ ${all.length?`${c.t.length?`<p class="xs mut" style="margin:8px 0 4px">BANNIÈRES DE TROPHÉES</p>${c.t.map(row).join('')}`:''}${c.bs.length?`<p class="xs mut" style="margin:12px 0 4px">BUSTES ET COUPE</p>${c.bs.map(row).join('')}`:''}`:'<p class="sm">Gagne ton premier trophée ou ton premier record : tu pourras l’exposer ici.</p>'}
+ <p class="xs mut" id="dj3n" style="margin:10px 0 0">${sel.length}/3 objets</p><button class="btn gold full" style="margin-top:10px" data-dj3="ok">Valider</button></div>`;
+ document.body.appendChild(el)}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-dj3]');if(!b)return;ev.preventDefault();ev.stopPropagation();const id=b.dataset.dj3,box=document.getElementById('hw');
+ if(id==='ok'){const v=[...box.querySelectorAll('.djo3.on')].map(x=>x.dataset.dj3);try{localStorage.setItem(DJOK(),JSON.stringify(v))}catch(e){}box.remove();try{mtr('dojo_objets',{n:v.length})}catch(e){}if(document.getElementById('dojo')?.classList.contains('on'))dojoOpen();return}
+ const on=!b.classList.contains('on'),cur=[...box.querySelectorAll('.djo3.on')];
+ if(on){if(cur.length>=3){toast('3 objets au maximum : retire-en un d’abord.');return}if(b.dataset.kind==='t'&&cur.filter(x=>x.dataset.kind==='t').length>=2){toast('2 bannières de trophées au maximum.');return}}
+ b.classList.toggle('on',on);const n=box.querySelectorAll('.djo3.on').length;const t=document.getElementById('dj3n');if(t)t.textContent=n+'/3 objets'},true);
+(()=>{const st=document.createElement('style');st.textContent=`.djo3{display:flex;align-items:center;gap:10px;width:100%;margin:5px 0;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:inherit;text-align:left;cursor:pointer}
+.djo3 span{font-size:22px}.djo3 b{flex:1;font:700 14px Inter,sans-serif}.djo3 small{font-size:11.5px;opacity:.7}.djo3 i{font-style:normal;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:transparent;font-weight:900}
+.djo3.on{border-color:#c9a24a;background:rgba(245,196,81,.1)}.djo3.on i{background:#f5c451;border-color:#f5c451;color:#111}
+.dj3b{background:rgba(0,0,0,.55);border:1px solid #c9a24a;color:#f5c451;border-radius:999px;font:700 12.5px Inter,sans-serif;padding:7px 11px;cursor:pointer;margin-right:8px}`;document.head.appendChild(st)})();
+
 /* ---------- bustes : un pilier par grand exercice, débloqué au premier record ---------- */
-const BUSTX=APP==='gym'?Object.values(P).filter(d=>d.ex.length&&!/^(CO|MO)/.test(d.ex[0].id)).slice(0,3).map(d=>[d.ex[0].id,(VAR[d.ex[0].v[0]]||{n:''}).n.toUpperCase().slice(0,16)]):APP==='dar'?[['d_gsq','GOBLET SQUAT'],['d_fp','DÉV. AU SOL'],['d_rdl','SDT ROUMAIN']]:APP==='fre'?[['ht','HIP THRUST'],['press','PRESSE']]:[['sq','SQUAT'],['dc','DÉV. COUCHÉ'],['dl','SOULEVÉ']];
+const BUSTX=APP==='gym'?Object.values(P).filter(d=>d.ex.length&&!/^(CO|MO)/.test(d.ex[0].id)).slice(0,3).map(d=>[d.ex[0].id,(VAR[d.ex[0].v[0]]||{n:''}).n.toUpperCase().slice(0,16)]):APP==='dar'?[['d_gsq','GOBLET SQUAT'],['d_fp','DÉV. AU SOL'],['d_rdl','SDT ROUMAIN']]:APP==='fre'?[['ht','HIP THRUST'],['press','PRESSE'],['rdl','RDL']]:[['sq','SQUAT'],['dc','DÉV. COUCHÉ'],['dl','SOULEVÉ']];
 const BMAT=[['Bronze','sepia(1) saturate(1.8) hue-rotate(-12deg) brightness(.72) contrast(1.15)','#b0703a'],['Argent','grayscale(1) brightness(1.25) contrast(1.15)','#c9ccd2'],['Or','sepia(1) saturate(3.5) hue-rotate(2deg) brightness(1.05) contrast(1.1)','#f5c451']];
 function djRecs(k){const ls=doneLogs().filter(l=>l.ex&&l.ex[k]&&!l.ex[k].alt).sort((a,b)=>lkey(a).localeCompare(lkey(b)));let best=0,n=0,top=null;
  for(const l of ls){const ss=doneSets(l.ex[k]).filter(s=>num(s.kg)>0&&num(s.reps)>0);if(!ss.length)continue;const s=ss.reduce((a,b)=>setE1(b)>setE1(a)?b:a);const e=setE1(s);if(best&&e>best+.5)n++;if(e>best){best=e;top=s}}
  return {n,top}}
-function djBusts(){const out=[];BUSTX.forEach(([k,lab],i)=>{const r=djRecs(k);if(!r.n||!DJ.bust[i])return;const m=r.n>=6?2:r.n>=3?1:0;const [x,b]=DJ.bust[i];
+function djBusts(){const out=[];BUSTX.forEach(([k,lab],i)=>{const r=djRecs(k);if(!r.n||!DJ.bust[i])return;if(APP==='gym'&&!djObjHas('b:'+k))return;const m=r.n>=6?2:r.n>=3?1:0;const [x,b]=DJ.bust[i];
  out.push(`<button class="djbust" data-dj="bust" data-k="${k}" style="left:${x}%;bottom:${b}%;--bf:${BMAT[m][1]};--bc:${BMAT[m][2]}" aria-label="Buste ${BMAT[m][0]} ${lab}">
  <span class="bh">${sprite(S.st.lvl,'','djbs')}</span>
  <svg viewBox="0 0 80 150" class="bp"><path d="M10 6 h60 v12 h-60z" fill="#d9d2c3" stroke="#1b1410" stroke-width="3"/><path d="M16 18 h48 v104 h-48z" fill="#e8e1d2" stroke="#1b1410" stroke-width="3"/><path d="M26 22 v96 M40 22 v96 M54 22 v96" stroke="#b9ae98" stroke-width="3"/><path d="M8 122 h64 v14 h-64z" fill="#d9d2c3" stroke="#1b1410" stroke-width="3"/><path d="M4 136 h72 v10 h-72z" fill="#bfb6a3" stroke="#1b1410" stroke-width="3"/>
@@ -204,7 +230,7 @@ function dojoOpen(){let el=document.getElementById('dojo');if(!el){el=document.c
  const troHTML='',kkHTML=djKakes(won);
  el.innerHTML=`<div class="djblur" style="background-image:url(${DJ.img})"></div><div class="djst"><img src="${DJ.img}" alt="Dojo">${djTint(c)}${djWxTint()}
  ${kkHTML}${djDeco(c,'stage')}${djBusts()}${sprite(S.st.lvl,'','djspr')}${djWxFx()}${troHTML}</div>
- <div class="djtop"><div><h2>Dojo de ${esc(who)}</h2><small>${esc(CREA[S.st.lvl])} · LV ${L} · ${won.length}/${TRO.length} trophées${djWxLabel()?`<span class="djwl">${esc(djWxLabel())}</span>`:''}</small></div><button class="djx" data-dj="close" aria-label="Fermer">✕</button></div>${TV==='a'?`<div class="djtopA">${shelfA}</div>`:''}
+ <div class="djtop"><div><h2>Dojo de ${esc(who)}</h2><small>${esc(CREA[S.st.lvl])} · LV ${L} · ${won.length}/${TRO.length} trophées${djWxLabel()?`<span class="djwl">${esc(djWxLabel())}</span>`:''}</small></div><div style="display:flex;align-items:center">${APP==='gym'&&!VIEW?'<button class="dj3b" data-dj3o="1">✦ Mes 3 objets</button>':''}<button class="djx" data-dj="close" aria-label="Fermer">✕</button></div></div>${TV==='a'?`<div class="djtopA">${shelfA}</div>`:''}
  <div class="djbot">${djPick()?`<p>Choisis la couleur de ton dojo</p><div class="djsw">${DJC.map(([h,n])=>`<button class="${h===c?'on':''}${h?'':' wh'}" style="${h?'background:'+h:''}" data-dj="col" data-c="${h}" aria-label="${n}"></button>`).join('')}</div>`:''}</div>`;
  const sp=el.querySelector('.djspr');sp.style.width=DJ.w+'%';sp.style.bottom=DJ.feet+'%';
  const st=el.querySelector('.djst');const fit=()=>st.style.setProperty('--s',(st.clientWidth/100)+'px');
@@ -226,3 +252,5 @@ function gzRopes(){document.querySelectorAll('.djrope,.gzrope').forEach(n=>n.rem
  const c=document.querySelector('#app .panel.dj .sprbox > canvas');if(c){const r=document.createElement('div');r.className='gzrope';Object.assign(r.style,{left:c.offsetLeft+'px',top:c.offsetTop+'px',width:c.offsetWidth+'px',height:c.offsetHeight+'px'});r.innerHTML=ii;c.before(r)}}
 {const _pa=paintAll;paintAll=function(){const r=_pa.apply(this,arguments);try{gzRopes()}catch(e){}return r}}
 window.addEventListener('resize',()=>{const st=document.querySelector('#dojo.on .djst');if(st)st.style.setProperty('--s',(st.clientWidth/100)+'px')});
+
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-dj3o]');if(!b)return;ev.preventDefault();ev.stopPropagation();djObjOpen()},true);

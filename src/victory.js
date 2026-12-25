@@ -23,7 +23,7 @@ function vrCup(c){return `<svg viewBox="0 0 80 210" class="vrpil" aria-hidden="t
 const VR_POS={fre:[25,10],oli:[22,16],dar:[25,10],gym:[25,10]};
 function vrPillar(){const r=vrRec();if(!r.v)return '';const t=VRT[vrTier(r.v)],[x,b]=VR_POS[APP]||[30,9];
  return `<button class="vrtro" data-vr="tro" style="left:${x}%;bottom:${b}%" aria-label="Trophée de duel ${t[0]}, ${r.v} victoire${r.v>1?'s':''}">${vrCup(t[1]).replace('>VVV<',`>${r.v}<`)}<em>DUELS</em></button>`}
-{const _db=djBusts;djBusts=function(){let h=_db.apply(this,arguments);try{h+=vrPillar()}catch(e){}return h}}
+{const _db=djBusts;djBusts=function(){let h=_db.apply(this,arguments);try{if(!(APP==='gym'&&typeof djObjHas==='function'&&!djObjHas('c:duel')))h+=vrPillar()}catch(e){}return h}}
 function vrTip(t){const st=document.querySelector('#dojo .djst');if(!st)return toast(t,3200);let n=st.querySelector('.vrtip');if(n)n.remove();n=document.createElement('div');n.className='vrtip';n.textContent=t;st.appendChild(n);setTimeout(()=>{if(n.parentNode)n.remove()},3200)}
 /* écran de fin de semaine : une seule fois, le lundi qui suit (ou à la première ouverture de la semaine) */
 const VRK=()=>LK+'_vrseen';

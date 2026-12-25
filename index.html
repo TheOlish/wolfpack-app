@@ -1197,20 +1197,46 @@ function djKake(x,y,w,h,lv,sec,ic,name,i){const c=sec?KKS:KKC[lv-1],py=y+22,ph=h
  <circle cx="${x-10}" cy="${y+h-3}" r="6" fill="#c9a24a" stroke="#1b1410" stroke-width="2"/><circle cx="${x+w+10}" cy="${y+h-3}" r="6" fill="#c9a24a" stroke="#1b1410" stroke-width="2"/>
  ${lv===3&&!sec?`<rect x="${x}" y="${y+6}" width="${w}" height="${h-12}" fill="url(#kkShine)"><animate attributeName="opacity" values="0;.8;0" dur="3s" repeatCount="indefinite"/></rect>`:''}</g>`}
 function djKakes(won){if(new URLSearchParams(location.search).get('kkdemo'))won=TRO.slice(0,4).map((t,i)=>({t,r:{lv:[3,2,1,1][i],v:''}}));if(!won.length)return '';const S4=DJ.kk,w=82;
- const top=won.slice().sort((a,b)=>(b.r.lv+(b.t.sec?3:0))-(a.r.lv+(a.t.sec?3:0))).slice(0,S4.length);
+ const top=(APP==='gym'?won.filter(w=>djObjHas('t:'+w.t.id)):won.slice()).sort((a,b)=>(b.r.lv+(b.t.sec?3:0))-(a.r.lv+(a.t.sec?3:0))).slice(0,S4.length);
  return `<svg class="djkks" viewBox="0 0 756 1344" aria-label="Trophées"><defs>
  <pattern id="kkSilk" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 10L10 0" stroke="#fff" stroke-width="1.2"/></pattern>
  <pattern id="kkPaper" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#b9a27a"/></pattern>
  <linearGradient id="kkShine" x1="0" x2="1" y1="0" y2="1"><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
  ${top.map((t,j)=>{const [x,y,h]=S4[j];return djKake(x,y+40,w,h-40,t.r.lv,t.t.sec,t.t.ic,t.t.n,won.indexOf(t))}).join('')}</svg>`}
 
+/* ---------- 25 déc. : Gymonsters, le dojo montre la créature et 3 objets au maximum (jusqu'à 2 bannières de trophées + des bustes).
+   Le joueur les choisit ; par défaut, ses 2 meilleurs trophées et son buste le plus fort. Tout le reste est dans la salle des trophées. ---------- */
+const DJOK=()=>LK+'_dj3';
+function djObjCands(){const t=djWon().slice().sort((a,b)=>(b.r.lv+(b.t.sec?3:0))-(a.r.lv+(a.t.sec?3:0))).map(w=>({id:'t:'+w.t.id,kind:'t',n:w.t.n,ic:w.t.ic,lv:w.t.sec?3:w.r.lv}));
+ const bs=BUSTX.map(([k,lab])=>({k,lab,n:djRecs(k).n})).filter(x=>x.n>0).sort((a,b)=>b.n-a.n).map(x=>({id:'b:'+x.k,kind:'b',n:'Buste · '+x.lab.charAt(0)+x.lab.slice(1).toLowerCase(),ic:'🗿',lv:x.n>=6?3:x.n>=3?2:1}));
+ try{const v=vrRec().v;if(v>0)bs.push({id:'c:duel',kind:'b',n:'Coupe des duels',ic:'🏆',lv:v>=6?3:v>=3?2:1})}catch(e){}return {t,bs}}
+function djObjSel(){const c=djObjCands(),ok=new Set(c.t.concat(c.bs).map(x=>x.id));let v=null;try{v=JSON.parse(localStorage.getItem(DJOK())||'null')}catch(e){}
+ if(Array.isArray(v))return v.filter(id=>ok.has(id)).slice(0,3);
+ const out=c.t.slice(0,2).map(x=>x.id);for(const x of c.bs){if(out.length>=3)break;out.push(x.id)}return out}
+const djObjHas=id=>{try{return djObjSel().includes(id)}catch(e){return true}};
+function djObjOpen(){document.getElementById('hw')?.remove();const c=djObjCands(),sel=djObjSel(),all=c.t.concat(c.bs);const el=document.createElement('div');el.id='hw';el.setAttribute('role','dialog');el.setAttribute('aria-label','Mes 3 objets du dojo');
+ const row=x=>`<button class="djo3${sel.includes(x.id)?' on':''}" data-dj3="${esc(x.id)}" data-kind="${x.kind}"><span>${x.ic}</span><b>${esc(x.n)}</b><small>${['','Bronze','Argent','Or'][x.lv]||''}</small><i>✓</i></button>`;
+ el.innerHTML=`<div class="hwbox"><h2>Mes 3 objets du dojo</h2><p class="sm mut" style="margin:0 0 10px">Ton dojo montre ta créature et 3 objets au choix : jusqu’à 2 bannières de trophées, plus tes bustes et ta coupe des duels. Le reste t’attend dans la salle des trophées.</p>
+ ${all.length?`${c.t.length?`<p class="xs mut" style="margin:8px 0 4px">BANNIÈRES DE TROPHÉES</p>${c.t.map(row).join('')}`:''}${c.bs.length?`<p class="xs mut" style="margin:12px 0 4px">BUSTES ET COUPE</p>${c.bs.map(row).join('')}`:''}`:'<p class="sm">Gagne ton premier trophée ou ton premier record : tu pourras l’exposer ici.</p>'}
+ <p class="xs mut" id="dj3n" style="margin:10px 0 0">${sel.length}/3 objets</p><button class="btn gold full" style="margin-top:10px" data-dj3="ok">Valider</button></div>`;
+ document.body.appendChild(el)}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-dj3]');if(!b)return;ev.preventDefault();ev.stopPropagation();const id=b.dataset.dj3,box=document.getElementById('hw');
+ if(id==='ok'){const v=[...box.querySelectorAll('.djo3.on')].map(x=>x.dataset.dj3);try{localStorage.setItem(DJOK(),JSON.stringify(v))}catch(e){}box.remove();try{mtr('dojo_objets',{n:v.length})}catch(e){}if(document.getElementById('dojo')?.classList.contains('on'))dojoOpen();return}
+ const on=!b.classList.contains('on'),cur=[...box.querySelectorAll('.djo3.on')];
+ if(on){if(cur.length>=3){toast('3 objets au maximum : retire-en un d’abord.');return}if(b.dataset.kind==='t'&&cur.filter(x=>x.dataset.kind==='t').length>=2){toast('2 bannières de trophées au maximum.');return}}
+ b.classList.toggle('on',on);const n=box.querySelectorAll('.djo3.on').length;const t=document.getElementById('dj3n');if(t)t.textContent=n+'/3 objets'},true);
+(()=>{const st=document.createElement('style');st.textContent=`.djo3{display:flex;align-items:center;gap:10px;width:100%;margin:5px 0;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card2);color:inherit;text-align:left;cursor:pointer}
+.djo3 span{font-size:22px}.djo3 b{flex:1;font:700 14px Inter,sans-serif}.djo3 small{font-size:11.5px;opacity:.7}.djo3 i{font-style:normal;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:transparent;font-weight:900}
+.djo3.on{border-color:#c9a24a;background:rgba(245,196,81,.1)}.djo3.on i{background:#f5c451;border-color:#f5c451;color:#111}
+.dj3b{background:rgba(0,0,0,.55);border:1px solid #c9a24a;color:#f5c451;border-radius:999px;font:700 12.5px Inter,sans-serif;padding:7px 11px;cursor:pointer;margin-right:8px}`;document.head.appendChild(st)})();
+
 /* ---------- bustes : un pilier par grand exercice, débloqué au premier record ---------- */
-const BUSTX=APP==='gym'?Object.values(P).filter(d=>d.ex.length&&!/^(CO|MO)/.test(d.ex[0].id)).slice(0,3).map(d=>[d.ex[0].id,(VAR[d.ex[0].v[0]]||{n:''}).n.toUpperCase().slice(0,16)]):APP==='dar'?[['d_gsq','GOBLET SQUAT'],['d_fp','DÉV. AU SOL'],['d_rdl','SDT ROUMAIN']]:APP==='fre'?[['ht','HIP THRUST'],['press','PRESSE']]:[['sq','SQUAT'],['dc','DÉV. COUCHÉ'],['dl','SOULEVÉ']];
+const BUSTX=APP==='gym'?Object.values(P).filter(d=>d.ex.length&&!/^(CO|MO)/.test(d.ex[0].id)).slice(0,3).map(d=>[d.ex[0].id,(VAR[d.ex[0].v[0]]||{n:''}).n.toUpperCase().slice(0,16)]):APP==='dar'?[['d_gsq','GOBLET SQUAT'],['d_fp','DÉV. AU SOL'],['d_rdl','SDT ROUMAIN']]:APP==='fre'?[['ht','HIP THRUST'],['press','PRESSE'],['rdl','RDL']]:[['sq','SQUAT'],['dc','DÉV. COUCHÉ'],['dl','SOULEVÉ']];
 const BMAT=[['Bronze','sepia(1) saturate(1.8) hue-rotate(-12deg) brightness(.72) contrast(1.15)','#b0703a'],['Argent','grayscale(1) brightness(1.25) contrast(1.15)','#c9ccd2'],['Or','sepia(1) saturate(3.5) hue-rotate(2deg) brightness(1.05) contrast(1.1)','#f5c451']];
 function djRecs(k){const ls=doneLogs().filter(l=>l.ex&&l.ex[k]&&!l.ex[k].alt).sort((a,b)=>lkey(a).localeCompare(lkey(b)));let best=0,n=0,top=null;
  for(const l of ls){const ss=doneSets(l.ex[k]).filter(s=>num(s.kg)>0&&num(s.reps)>0);if(!ss.length)continue;const s=ss.reduce((a,b)=>setE1(b)>setE1(a)?b:a);const e=setE1(s);if(best&&e>best+.5)n++;if(e>best){best=e;top=s}}
  return {n,top}}
-function djBusts(){const out=[];BUSTX.forEach(([k,lab],i)=>{const r=djRecs(k);if(!r.n||!DJ.bust[i])return;const m=r.n>=6?2:r.n>=3?1:0;const [x,b]=DJ.bust[i];
+function djBusts(){const out=[];BUSTX.forEach(([k,lab],i)=>{const r=djRecs(k);if(!r.n||!DJ.bust[i])return;if(APP==='gym'&&!djObjHas('b:'+k))return;const m=r.n>=6?2:r.n>=3?1:0;const [x,b]=DJ.bust[i];
  out.push(`<button class="djbust" data-dj="bust" data-k="${k}" style="left:${x}%;bottom:${b}%;--bf:${BMAT[m][1]};--bc:${BMAT[m][2]}" aria-label="Buste ${BMAT[m][0]} ${lab}">
  <span class="bh">${sprite(S.st.lvl,'','djbs')}</span>
  <svg viewBox="0 0 80 150" class="bp"><path d="M10 6 h60 v12 h-60z" fill="#d9d2c3" stroke="#1b1410" stroke-width="3"/><path d="M16 18 h48 v104 h-48z" fill="#e8e1d2" stroke="#1b1410" stroke-width="3"/><path d="M26 22 v96 M40 22 v96 M54 22 v96" stroke="#b9ae98" stroke-width="3"/><path d="M8 122 h64 v14 h-64z" fill="#d9d2c3" stroke="#1b1410" stroke-width="3"/><path d="M4 136 h72 v10 h-72z" fill="#bfb6a3" stroke="#1b1410" stroke-width="3"/>
@@ -1241,7 +1267,7 @@ function dojoOpen(){let el=document.getElementById('dojo');if(!el){el=document.c
  const troHTML='',kkHTML=djKakes(won);
  el.innerHTML=`<div class="djblur" style="background-image:url(${DJ.img})"></div><div class="djst"><img src="${DJ.img}" alt="Dojo">${djTint(c)}${djWxTint()}
  ${kkHTML}${djDeco(c,'stage')}${djBusts()}${sprite(S.st.lvl,'','djspr')}${djWxFx()}${troHTML}</div>
- <div class="djtop"><div><h2>Dojo de ${esc(who)}</h2><small>${esc(CREA[S.st.lvl])} · LV ${L} · ${won.length}/${TRO.length} trophées${djWxLabel()?`<span class="djwl">${esc(djWxLabel())}</span>`:''}</small></div><button class="djx" data-dj="close" aria-label="Fermer">✕</button></div>${TV==='a'?`<div class="djtopA">${shelfA}</div>`:''}
+ <div class="djtop"><div><h2>Dojo de ${esc(who)}</h2><small>${esc(CREA[S.st.lvl])} · LV ${L} · ${won.length}/${TRO.length} trophées${djWxLabel()?`<span class="djwl">${esc(djWxLabel())}</span>`:''}</small></div><div style="display:flex;align-items:center">${APP==='gym'&&!VIEW?'<button class="dj3b" data-dj3o="1">✦ Mes 3 objets</button>':''}<button class="djx" data-dj="close" aria-label="Fermer">✕</button></div></div>${TV==='a'?`<div class="djtopA">${shelfA}</div>`:''}
  <div class="djbot">${djPick()?`<p>Choisis la couleur de ton dojo</p><div class="djsw">${DJC.map(([h,n])=>`<button class="${h===c?'on':''}${h?'':' wh'}" style="${h?'background:'+h:''}" data-dj="col" data-c="${h}" aria-label="${n}"></button>`).join('')}</div>`:''}</div>`;
  const sp=el.querySelector('.djspr');sp.style.width=DJ.w+'%';sp.style.bottom=DJ.feet+'%';
  const st=el.querySelector('.djst');const fit=()=>st.style.setProperty('--s',(st.clientWidth/100)+'px');
@@ -1263,6 +1289,8 @@ function gzRopes(){document.querySelectorAll('.djrope,.gzrope').forEach(n=>n.rem
  const c=document.querySelector('#app .panel.dj .sprbox > canvas');if(c){const r=document.createElement('div');r.className='gzrope';Object.assign(r.style,{left:c.offsetLeft+'px',top:c.offsetTop+'px',width:c.offsetWidth+'px',height:c.offsetHeight+'px'});r.innerHTML=ii;c.before(r)}}
 {const _pa=paintAll;paintAll=function(){const r=_pa.apply(this,arguments);try{gzRopes()}catch(e){}return r}}
 window.addEventListener('resize',()=>{const st=document.querySelector('#dojo.on .djst');if(st)st.style.setProperty('--s',(st.clientWidth/100)+'px')});
+
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-dj3o]');if(!b)return;ev.preventDefault();ev.stopPropagation();djObjOpen()},true);
 
 /* ---------- Maître Nezumi : présentation progressive (démo via ?nezumi=1..7) ---------- */
 (()=>{const st=document.createElement('style');st.textContent=`
@@ -2508,7 +2536,7 @@ function vrCup(c){return `<svg viewBox="0 0 80 210" class="vrpil" aria-hidden="t
 const VR_POS={fre:[25,10],oli:[22,16],dar:[25,10],gym:[25,10]};
 function vrPillar(){const r=vrRec();if(!r.v)return '';const t=VRT[vrTier(r.v)],[x,b]=VR_POS[APP]||[30,9];
  return `<button class="vrtro" data-vr="tro" style="left:${x}%;bottom:${b}%" aria-label="Trophée de duel ${t[0]}, ${r.v} victoire${r.v>1?'s':''}">${vrCup(t[1]).replace('>VVV<',`>${r.v}<`)}<em>DUELS</em></button>`}
-{const _db=djBusts;djBusts=function(){let h=_db.apply(this,arguments);try{h+=vrPillar()}catch(e){}return h}}
+{const _db=djBusts;djBusts=function(){let h=_db.apply(this,arguments);try{if(!(APP==='gym'&&typeof djObjHas==='function'&&!djObjHas('c:duel')))h+=vrPillar()}catch(e){}return h}}
 function vrTip(t){const st=document.querySelector('#dojo .djst');if(!st)return toast(t,3200);let n=st.querySelector('.vrtip');if(n)n.remove();n=document.createElement('div');n.className='vrtip';n.textContent=t;st.appendChild(n);setTimeout(()=>{if(n.parentNode)n.remove()},3200)}
 /* écran de fin de semaine : une seule fois, le lundi qui suit (ou à la première ouverture de la semaine) */
 const VRK=()=>LK+'_vrseen';
@@ -2698,7 +2726,7 @@ if(typeof dojoOpen==='function'){const _o=dojoOpen;dojoOpen=function(){_o.apply(
 /* ---------- 21 déc. soir : salle des trophées illustrée (style « reliquaire du dojo ») ----------
    Images : trophees/<modèle>_<bronze|argent|or>.webp (or généré, bronze et argent teintés par script),
    fond trophees/salle.webp. Un trophée gagné scintille ; un trophée à gagner est une silhouette. */
-const TRIMG={gym:'haltere',cardio:'flamme',eau:'goutte',pas:'basket',som:'lune',lect:'livre',sem:'rouleau',rec:'etoile',plus:'plus',duo:'poings',duel:'coupe',tot:'soleil',nuit:'hibou'};
+const TRIMG={gym:'haltere',cardio:'flamme',eau:'goutte',pas:'basket',som:'lune',lect:'livre',sem:'rouleau',rec:'etoile',plus:'plus',duo:'poings',duel:'coupe',tot:'soleil',nuit:'hibou',phenix:'phenix',atlas:'atlas',meute:'meute',poumons:'poumons'};
 const TRT=['bronze','argent','or'];
 const trSrc=(m,lv)=>`trophees/${m}_${TRT[Math.max(0,Math.min(3,lv)-1)]}.webp`;
 function trFig(m,lv,sec){if(!m)return '';const on=lv>0,src=trSrc(m,on?(sec?3:lv):3),tier=on?TRT[(sec?3:lv)-1]:'lock';
@@ -2706,6 +2734,37 @@ function trFig(m,lv,sec){if(!m)return '';const on=lv>0,src=trSrc(m,on?(sec?3:lv)
  return `<span class="trf ${tier}"><img src="${src}" alt="" loading="lazy" decoding="async">${on?`<i class="shn" style="-webkit-mask-image:url(${src});mask-image:url(${src})"></i>`:''}${sp}</span>`}
 /* buste : Fré a le sien ; une joueuse Gymonsters aura le buste féminin si le quiz demande un jour le genre (GCFG.genre === 'f') */
 const trBust=()=>APP==='fre'?'buste_fre':(typeof GCFG!=='undefined'&&GCFG&&GCFG.genre==='f')?'buste_f':'buste';
+/* 25 déc. : Fré a un trophée par exercice clé à la place des bustes (presse = cuisses de statue, hip thrust = barre et pêche, RDL = barre enchaînée) */
+const FRELIFT={press:'cuisses',ht:'peche',rdl:'chaine'};
+const trLift=k=>APP==='fre'&&FRELIFT[k]?FRELIFT[k]:trBust();
+const trLiftWord=()=>APP==='fre'?'Trophée':'Buste';
+
+/* 25 déc. : 4 trophées de plus pour Gymonsters, donc une vitrine de 12 au choix et une réserve pour les autres */
+if(APP==='gym'){
+ const dS=d=>Date.parse(d+'T12:00:00')/864e5;
+ TRO.push(
+  {id:'phenix',ic:'🦅',n:'Phénix',d:'Séances dans le mois qui suit un retour après 14 jours sans séance',t:[1,3,6],v:()=>{const ds=doneLogs().map(l=>l.date).filter(Boolean).sort();let best=0;
+    for(let i=1;i<ds.length;i++){if(dS(ds[i])-dS(ds[i-1])>=14){const end=dS(ds[i])+30;best=Math.max(best,ds.slice(i).filter(d=>dS(d)<=end).length)}}return best}},
+  {id:'atlas',ic:'🌍',n:'Atlas',d:'Tonnes soulevées au total (charge × répétitions)',t:[10,50,150],v:()=>{let kg=0;for(const l of doneLogs())for(const e of Object.values(l.ex||{}).concat(l.extra||[]))for(const st of doneSets(e))kg+=(num(st.kg)||0)*(num(st.reps)||0);return Math.floor(kg/1000)}},
+  {id:'meute',ic:'🐺',n:'La Meute',d:'Amis en duel qui ont fait leur première séance',t:[1,3,5],v:()=>{const K=LK+'_meute';let best=0;try{best=+localStorage.getItem(K)||0}catch(e){}
+    const F=window.__FR;if(F&&Array.isArray(F.list)){const n=F.list.filter(f=>{const d=F.data&&F.data[f.uid];return d&&Array.isArray(d.logs)&&d.logs.length}).length;if(n>best){best=n;try{localStorage.setItem(K,String(n))}catch(e){}}}return best}},
+  {id:'poumons',ic:'🫁',n:'Poumons d’or',d:'Minutes de cardio au total',t:[300,1000,3000],v:()=>{let m=0;for(const l of doneLogs())for(const c of (l.cardio||[]))m+=num(c.q)||0;
+    try{for(const x of ACTS())if(x.t==='run'||x.t==='sport')m+=x.min|0}catch(e){}return Math.round(m)}});
+}
+const TRVK=()=>LK+'_vitrine';
+function trVitrine(){if(TRO.length<=12)return TRO.slice();let v=null;try{v=JSON.parse(localStorage.getItem(TRVK())||'null')}catch(e){}
+ if(Array.isArray(v)){const pick=v.map(id=>TRO.find(t=>t.id===id)).filter(Boolean);for(const t of TRO){if(pick.length>=12)break;if(!pick.includes(t))pick.push(t)}return pick.slice(0,12)}
+ const won=TRO.filter(t=>trLvOf(t)>0).sort((a,b)=>trLvOf(b)-trLvOf(a)),rest=TRO.filter(t=>!won.includes(t));return won.concat(rest).slice(0,12)}
+function trVitOpen(){document.getElementById('hw')?.remove();const v=trVitrine();const el=document.createElement('div');el.id='hw';el.setAttribute('role','dialog');el.setAttribute('aria-label','Ma vitrine');
+ const row=t=>{const lv=trLvOf(t),hid=t.sec&&!lv;return `<button class="djo3${v.includes(t)?' on':''}" data-trv="${esc(t.id)}"><span style="width:34px;height:34px;display:flex;justify-content:center">${TRIMG[t.id]?trFig(TRIMG[t.id],lv,t.sec):t.ic}</span><b>${esc(hid?'Trophée secret':t.n)}</b><small>${lv?(t.sec?'Secret':TRT[lv-1]):'à gagner'}</small><i>✓</i></button>`};
+ el.innerHTML=`<div class="hwbox"><h2>Ma vitrine</h2><p class="sm mut" style="margin:0 0 10px">La salle expose 12 trophées. Choisis lesquels : les autres restent dans ta réserve, toujours gagnés.</p>${TRO.map(row).join('')}
+ <p class="xs mut" id="trvn" style="margin:10px 0 0">${v.length}/12 en vitrine · ${TRO.length-v.length} en réserve</p><button class="btn gold full" style="margin-top:10px" data-trv="ok">Valider</button></div>`;
+ document.body.appendChild(el)}
+document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.closest('[data-trv]');if(!b)return;ev.preventDefault();ev.stopPropagation();const id=b.dataset.trv,box=document.getElementById('hw');
+ if(id==='open'){trVitOpen();return}
+ if(id==='ok'){const v=[...box.querySelectorAll('.djo3.on')].map(x=>x.dataset.trv);if(v.length!==12){toast('Choisis exactement 12 trophées pour la vitrine.');return}try{localStorage.setItem(TRVK(),JSON.stringify(v))}catch(e){}box.remove();try{mtr('vitrine',{})}catch(e){}if(document.getElementById('trs'))trSalle();return}
+ const on=!b.classList.contains('on');if(on&&box.querySelectorAll('.djo3.on').length>=12){toast('La vitrine est pleine : retire un trophée d’abord.');return}
+ b.classList.toggle('on',on);const n=box.querySelectorAll('.djo3.on').length;const t=document.getElementById('trvn');if(t)t.textContent=`${n}/12 en vitrine · ${TRO.length-n} en réserve`},true);
 const trLvOf=t=>{if(window.__trDemo)return [3,2,1,0][TRO.indexOf(t)%4];try{return troLv(t).lv}catch(e){return 0}};
 const trBustLv=k=>{if(window.__trDemo)return 2;try{const n=djRecs(k).n;return n>=6?3:n>=3?2:n>=1?1:0}catch(e){return 0}};
 const trCupLv=()=>{if(window.__trDemo)return 3;try{const v=vrRec().v;return v>=6?3:v>=3?2:v>=1?1:0}catch(e){return 0}};
@@ -2732,24 +2791,25 @@ const trCupLv=()=>{if(window.__trDemo)return 3;try{const v=vrRec().v;return v>=6
 #trs .slot{position:absolute;transform:translate(-50%,-100%);background:none;border:0;padding:0;cursor:pointer;display:flex;justify-content:center}
 #trs .slot .trf{height:100%}#trs .slot .q{position:absolute;top:28%;left:50%;transform:translateX(-50%);color:#c9a24a;font:800 16px Inter,sans-serif;opacity:.8}
 #trs .trn{position:fixed;left:0;right:0;bottom:0;z-index:3;text-align:center;padding:10px 12px calc(env(safe-area-inset-bottom,0px) + 14px);color:#f6efe2;font:600 13px Inter,sans-serif;background:linear-gradient(0deg,rgba(0,0,0,.85),transparent)}
+#trs .trvb{display:block;margin:0 auto 8px;background:rgba(0,0,0,.6);border:1px solid #c9a24a;color:#f5c451;border-radius:999px;font:700 13px Inter,sans-serif;padding:8px 14px;cursor:pointer}
 #hw .trbig{height:150px;display:flex;justify-content:center;margin:4px 0 8px}#hw .trbig .trf{height:150px}`;document.head.appendChild(st)})();
 
 function trSalle(){document.getElementById('trs')?.remove();const el=document.createElement('div');el.id='trs';el.setAttribute('role','dialog');el.setAttribute('aria-label','Salle des trophées');
  const Y=[22.9,39.2,55.6,72.1],X=[26.5,50,73.4];let h='';
- TRO.slice(0,12).forEach((t,i)=>{const lv=trLvOf(t),hid=t.sec&&!lv,m=TRIMG[t.id];
-  h+=`<button class="slot" data-tr="t" data-i="${i}" style="left:${X[i%3]}%;top:${Y[Math.floor(i/3)]}%;height:10.5%;width:24%" aria-label="${esc(hid?'Trophée secret':t.n)}">${m?trFig(m,lv,t.sec):`<span style="font-size:30px">${t.ic}</span>`}${hid?'<b class="q">?</b>':''}</button>`});
+ trVitrine().forEach((t,i)=>{const lv=trLvOf(t),hid=t.sec&&!lv,m=TRIMG[t.id];
+  h+=`<button class="slot" data-tr="t" data-i="${TRO.indexOf(t)}" style="left:${X[i%3]}%;top:${Y[Math.floor(i/3)]}%;height:10.5%;width:24%" aria-label="${esc(hid?'Trophée secret':t.n)}">${m?trFig(m,lv,t.sec):`<span style="font-size:30px">${t.ic}</span>`}${hid?'<b class="q">?</b>':''}</button>`});
  const bx=(typeof BUSTX!=='undefined'?BUSTX:[]).slice(0,3),nb=bx.length+(APP==='gym'?1:0),xs=Array.from({length:nb},(_,i)=>50+(i-(nb-1)/2)*20);let j=0;
- bx.forEach(([k,lab])=>{h+=`<button class="slot" data-tr="b" data-k="${esc(k)}" style="left:${xs[j++]}%;top:78.6%;height:6.2%;width:15%" aria-label="Buste ${esc(lab)}">${trFig(trBust(),trBustLv(k))}</button>`});
+ bx.forEach(([k,lab])=>{h+=`<button class="slot" data-tr="b" data-k="${esc(k)}" style="left:${xs[j++]}%;top:78.6%;height:6.2%;width:15%" aria-label="${trLiftWord()} ${esc(lab)}">${trFig(trLift(k),trBustLv(k))}</button>`});
  if(APP==='gym')h+=`<button class="slot" data-tr="c" style="left:${xs[j]}%;top:78.6%;height:6.2%;width:15%" aria-label="Coupe du duel">${trFig('coupe',trCupLv())}</button>`;
  const n=TRO.filter(t=>trLvOf(t)>0).length;
- el.innerHTML=`<div class="trw">${h}</div><div class="trbar"><h2>Salle des trophées</h2><button data-act="troinfo">ⓘ</button><button data-tr="x" aria-label="Fermer">✕</button></div><div class="trn">${n}/${TRO.length} débloqués · touche un trophée pour le détail</div>`;
+ el.innerHTML=`<div class="trw">${h}</div><div class="trbar"><h2>Salle des trophées</h2><button data-act="troinfo">ⓘ</button><button data-tr="x" aria-label="Fermer">✕</button></div><div class="trn">${TRO.length>12&&!VIEW?`<button class="trvb" data-trv="open">🗂 Choisir ma vitrine · ${TRO.length-12} en réserve</button>`:''}${n}/${TRO.length} débloqués · touche un trophée pour le détail</div>`;
  document.body.appendChild(el);document.body.style.overflow='hidden';try{mtr('salle_trophees')}catch(e){}}
 function trDetail(kind,key){document.getElementById('hw')?.remove();const el=document.createElement('div');el.id='hw';el.setAttribute('role','dialog');let fig,name,d,prog;
  if(kind==='t'){const t=TRO[+key],r=(()=>{try{return troLv(t)}catch(e){return {lv:0,v:0}}})(),hid=t.sec&&!r.lv,nx=t.t[Math.min(r.lv,t.t.length-1)];
   fig=TRIMG[t.id]?trFig(TRIMG[t.id],r.lv,t.sec):`<span style="font-size:60px;line-height:150px">${t.ic}</span>`;name=hid?'Trophée secret':t.n;d=hid?'À toi de le découvrir…':t.d;
   prog=hid?'':r.lv>=t.t.length?(t.sec?'Débloqué !':'Or atteint, le maximum !'):`${r.lv?TRT[r.lv-1].replace(/^./,c=>c.toUpperCase())+' · ':''}${Math.min(r.v,nx)} / ${nx} pour ${t.t.length===1?'le débloquer':TIER[r.lv]}`}
  else if(kind==='b'){const lv=trBustLv(key),n=(()=>{try{return djRecs(key).n}catch(e){return 0}})(),lab=((typeof BUSTX!=='undefined'?BUSTX:[]).find(b=>b[0]===key)||['',''])[1];
-  fig=trFig(trBust(),lv);name='Buste · '+lab.charAt(0)+lab.slice(1).toLowerCase();d='Un buste par exercice clé, qui monte avec tes records.';prog=lv>=3?'Or atteint !':`${n} record${n>1?'s':''} · prochain palier à ${[1,3,6][lv]}`}
+  fig=trFig(trLift(key),lv);name=trLiftWord()+' · '+lab.charAt(0)+lab.slice(1).toLowerCase();d=APP==='fre'?'Un trophée par exercice clé, qui monte avec tes records.':'Un buste par exercice clé, qui monte avec tes records.';prog=lv>=3?'Or atteint !':`${n} record${n>1?'s':''} · prochain palier à ${[1,3,6][lv]}`}
  else{const lv=trCupLv(),v=(()=>{try{return vrRec().v}catch(e){return 0}})();fig=trFig('coupe',lv);name='Coupe du duel';d='Les semaines de duel gagnées.';prog=lv>=3?'Or atteint !':`${v} victoire${v>1?'s':''} · prochain palier à ${[1,3,6][lv]}`}
  el.innerHTML=`<div class="hwbox" style="text-align:center"><div class="trbig">${fig}</div><h2>${esc(name)}</h2><p class="sm">${esc(d)}</p>${prog?`<p class="sm"><b>${esc(prog)}</b></p>`:''}<p class="xs mut">Un trophée gagné ne se perd jamais.</p><button class="btn gold full" data-act="hwclose">OK</button></div>`;
  document.body.appendChild(el)}
@@ -2761,7 +2821,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
  const w=document.getElementById('grwall')||[...document.querySelectorAll('#app .card')].find(c=>c.querySelector('.troom'));if(!w||w.dataset.trimg)return r;w.dataset.trimg='1';
  const rows=w.querySelectorAll('.troom');
  if(rows[0])[...rows[0].querySelectorAll('.tro')].forEach((d,i)=>{const t=TRO[i];if(!t||!TRIMG[t.id])return;const lv=trLvOf(t);d.querySelector('.i').innerHTML=trFig(TRIMG[t.id],lv,t.sec)+(t.sec&&!lv?'':'');d.setAttribute('data-tr','t');d.dataset.i=i;d.style.cursor='pointer'});
- if(rows[1]&&typeof BUSTX!=='undefined')[...rows[1].querySelectorAll('.tro')].forEach((d,i)=>{const b=BUSTX[i];if(!b)return;d.querySelector('.i').innerHTML=trFig(trBust(),trBustLv(b[0]));d.setAttribute('data-tr','b');d.dataset.k=b[0];d.style.cursor='pointer'});
+ if(rows[1]&&typeof BUSTX!=='undefined')[...rows[1].querySelectorAll('.tro')].forEach((d,i)=>{const b=BUSTX[i];if(!b)return;d.querySelector('.i').innerHTML=trFig(trLift(b[0]),trBustLv(b[0]));d.setAttribute('data-tr','b');d.dataset.k=b[0];d.style.cursor='pointer'});
  if(rows[2]){const d=rows[2].querySelector('.tro');if(d){d.querySelector('.i').innerHTML=trFig('coupe',trCupLv());d.setAttribute('data-tr','c');d.style.cursor='pointer'}}
  const h2=w.querySelector('h2');const sub=h2&&h2.nextElementSibling;(sub||h2).insertAdjacentHTML('afterend','<button class="trgo" data-tr="open"><span>Entrer dans la salle des trophées ▸</span></button>')}catch(e){try{elLog('trophees '+e.message,'ui','tro')}catch(x){}}return r}}
 
