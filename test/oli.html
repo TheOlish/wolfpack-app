@@ -3098,8 +3098,6 @@ const PHRMAP={sommeil:'sommeil',coucher:'sommeil',lever:'sommeil',ecran:'sommeil
  medit:'mental',respir:'mental',journal:'mental',gratitude:'mental',proche:'mental'};
 function phrTags(){const t=new Set(['eau','pas']);
  try{if(APP==='gym'){for(const k of (GCFG.quests||[]))if(PHRMAP[k])t.add(PHRMAP[k])}else (APP==='fre'?['prot','sommeil','nutri']:['prot','sommeil','cig']).forEach(x=>t.add(x))}catch(e){}return [...t]}
-/* Mot doux d'Oli pour Fré : affiché 48 h après l'enregistrement, ensuite retour à la phrase du jour */
-function noteLive(){try{const c=S.cfg||{};return !!(c.note&&c.noteAt&&Date.now()-c.noteAt<48*3600e3)}catch(e){return false}}
 function homePhrase(){const day=Math.floor(Date.parse(today()+'T12:00:00')/864e5);
  if(day%2===0){const L=PHR.entrainement;return L[Math.floor(day/2)%L.length]}
  const tags=phrTags(),pool=[];for(const k of tags)for(const p of (PHR[k]||[]))pool.push(p);
@@ -3129,6 +3127,47 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
 .lgd>summary span{flex:1;min-width:0}.lgd>summary b{display:block;font-weight:700}.lgd>summary small{display:block;opacity:.65;font-size:12.5px;margin-top:2px}
 .lgd>summary:after{content:'▾';opacity:.6;transition:transform .2s}.lgd[open]>summary:after{transform:rotate(180deg)}`;document.head.appendChild(st)})();
 setInterval(()=>{try{bilPop()}catch(e){}},3000);
+
+/* 25 déc. : le mot doux d'Oli pour Fré.
+   Oli l'écrit dans SON appli (menu ☰ → Mot doux pour Fré). Il est rangé dans la table state (clé 'motdoux', ligne d'Oli),
+   que seul le duo fre/oli peut lire (can_read). L'appli de Fré ne fait que l'afficher sur l'accueil pendant 48 h,
+   puis la phrase du jour revient. Aucun changement de base nécessaire. */
+const MOTK='motdoux',MOTH=48*3600e3,MOTLS='gm_motdoux';
+let MOTD=null;try{MOTD=JSON.parse(localStorage.getItem(MOTLS)||'null')}catch(e){}
+function motLive(){return !!(MOTD&&MOTD.txt&&MOTD.at&&Date.now()-MOTD.at<MOTH)}
+function motOwner(){return APP==='fre'?(OTHER&&OTHER.user_id):ME}
+async function motLoad(){if((APP!=='fre'&&APP!=='oli')||!SB||!ME)return;const o=motOwner();if(!o)return;
+ try{const {data,error}=await SB.from('state').select('data').eq('owner',o).eq('key',MOTK).maybeSingle();if(error)return;
+  const d=(data&&data.data)||null,was=JSON.stringify(MOTD);MOTD=d;try{localStorage.setItem(MOTLS,JSON.stringify(d))}catch(e){}
+  if(APP==='fre'&&was!==JSON.stringify(d)&&S.view==='home')try{render()}catch(e){}
+  if(APP==='oli'&&document.getElementById('motd'))motPaint()}catch(e){}}
+if(typeof loadOpp==='function'){const _lo=loadOpp;loadOpp=async function(){const r=await _lo.apply(this,arguments);await motLoad();return r}}
+function motWhen(){if(!motLive())return '';const end=new Date(MOTD.at+MOTH);return end.toLocaleDateString('fr-FR',{weekday:'long'})+' '+end.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+function motPaint(){const s=document.getElementById('motst');if(!s)return;
+ s.innerHTML=motLive()?`Sur son accueil en ce moment, jusqu’à ${esc(motWhen())} :<br><b>« ${esc(MOTD.txt)} »</b>`:'Aucun mot en ce moment : elle voit la phrase du jour.';
+ const r=document.querySelector('#motd [data-motd=del]');if(r)r.style.display=motLive()?'':'none'}
+function motOpen(){if(APP!=='oli')return;document.getElementById('motd')?.remove();const el=document.createElement('div');el.id='motd';el.setAttribute('role','dialog');el.setAttribute('aria-label','Mot doux pour Fré');
+ el.innerHTML=`<div class="hwbox"><div style="font-size:38px;line-height:1;text-align:center">💌</div><h2 style="margin-top:6px;text-align:center">Mot doux pour Fré</h2>
+ <p class="sm">Il s’affiche en haut de son accueil pendant 48 h, signé « — Oli ». Ensuite, sa phrase du jour revient toute seule.</p>
+ <p class="sm mut" id="motst">…</p>
+ <textarea id="motx" maxlength="160" rows="3" placeholder="Ex. Joyeux Noël mon cœur 🎄" style="width:100%"></textarea>
+ <button class="btn gold full" style="margin-top:10px" data-motd="send">Envoyer sur son accueil</button>
+ <button class="btn ghost full" style="margin-top:8px;display:none" data-motd="del">Retirer le mot actuel</button>
+ <button class="btn ghost full" style="margin-top:8px" data-motd="close">Fermer</button></div>`;
+ document.body.appendChild(el);motPaint();motLoad()}
+async function motSave(txt){if(!SB||!ME){toast('Connecte-toi d’abord pour envoyer ton mot.');return false}
+ const d=txt?{txt:txt.slice(0,160),at:Date.now()}:{txt:'',at:0};
+ const {error}=await SB.from('state').upsert({owner:ME,key:MOTK,data:d},{onConflict:'owner,key'});if(error){toast('Pas envoyé, réessaie.');return false}
+ MOTD=d;try{localStorage.setItem(MOTLS,JSON.stringify(d))}catch(e){}try{mtr('motdoux',{a:txt?'envoi':'retrait'})}catch(e){}return true}
+document.addEventListener('click',async ev=>{const t=ev.target;if(!t.closest)return;
+ if(t.closest('[data-act=motopen]')){ev.preventDefault();ev.stopPropagation();document.getElementById('rgm')?.remove();motOpen();return}
+ const b=t.closest('[data-motd]');if(!b)return;ev.preventDefault();ev.stopPropagation();const a=b.dataset.motd;
+ if(a==='close'){document.getElementById('motd')?.remove();return}
+ if(a==='send'){const v=(document.getElementById('motx').value||'').trim();if(!v){toast('Écris ton mot d’abord.');return}b.disabled=true;
+  if(await motSave(v)){document.getElementById('motx').value='';motPaint();toast('Envoyé 💌 Elle le verra à sa prochaine ouverture.')}b.disabled=false;return}
+ if(a==='del'){if(await motSave('')){motPaint();toast('Mot retiré.')}}},true);
+if(APP==='oli'&&typeof rgMenu==='function'){const _m=rgMenu;rgMenu=function(){_m.apply(this,arguments);try{const a=document.querySelector('#rgm [data-act=carteopen]')||document.querySelector('#rgm [data-rg=nz]');if(a&&!document.querySelector('#rgm [data-act=motopen]'))a.insertAdjacentHTML('beforebegin','<button class="rgmi" data-act="motopen"><span>💌</span><div>Mot doux pour Fré<small>S’affiche 48 h sur son accueil</small></div></button>')}catch(e){}}}
+(()=>{const st=document.createElement('style');st.textContent=`#motd{position:fixed;inset:0;z-index:99300;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px}#motd textarea{margin-top:6px}`;document.head.appendChild(st)})();
 
 /* appli mobile (Capacitor) : les liens des e-mails (confirmation, mot de passe) ouvrent la version web, l'appli n'a pas d'adresse joignable */
 function webRet(){try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())return 'https://theolish.github.io/wolfpack-app/gym.html'}catch(e){}return location.origin+location.pathname}

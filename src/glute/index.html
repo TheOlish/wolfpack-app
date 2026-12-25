@@ -455,7 +455,7 @@ function vHome(){
  if(S.flash){const rc=recap(S.logs.find(l=>l.id===S.lastId));h+=`<div class="card note"><h3>Séance validée, bravo mon cœur</h3><p class="sm" style="margin:6px 0 12px">${esc(S.flash)}</p>${rc?`<a class="btn full" href="https://wa.me/?text=${encodeURIComponent(rc)}" target="_blank" rel="noopener">Envoyer mon récap à Oli</a><button class="btn ghost full" style="margin-top:8px" data-act="copyrecap">Copier le récap</button>`:''}</div>`}
  if(shouldAsk())h+=`<div class="card note" style="text-align:center">${sprite(S.st.lvl,'','ask')}<h3 style="margin-top:6px">Quoi ? Fré peut évoluer !</h3><p class="sm">La machine a validé : tu as le niveau pour devenir <b>${CREA[S.st.lvl+1]}</b>, statut ${STATUS[S.st.lvl+1].n}. Mais c’est toi qui décides. Tu sens que tu as passé un cap ?</p><button class="btn gold full" data-act="stup">Évoluer !</button><button class="btn ghost full" style="margin-top:8px" data-act="stno">Pas encore</button></div>`;
  if(S.stNo)h+=loveCard('Aucun souci bébé, on garde '+CREA[S.st.lvl]+' encore un peu. Je te reposerai la question à la prochaine séance.');
- h+=loveCard(typeof noteLive==='function'&&noteLive()?S.cfg.note:(typeof homePhrase==='function'?homePhrase():(S.cfg.note||'Une séance de plus, une marche de plus.')));
+ h+=(typeof motLive==='function'&&motLive())?loveCard(MOTD.txt):loveCard(typeof homePhrase==='function'?homePhrase():'Une séance de plus, une marche de plus.','— WOLFPACK');
  h+=`<div class="tabs" role="tablist"><button class="${S.tab==='quetes'?'on':''}" data-act="tab" data-v="quetes">Quêtes<small>${nq}/4</small></button><button class="${S.tab==='seances'?'on':''}" data-act="tab" data-v="seances">Séances<small>${done}/3</small></button><button class="${S.tab==='evo'?'on':''}" data-act="tab" data-v="evo">Évolution</button></div>`;
  if(S.tab==='quetes')h+=vQuests(c,q,qd);else if(S.tab==='seances')h+=vDays(c,wk);else h+=evoCard();
  return h+`<p class="ver">Version ${VERSION}</p></div>`;
@@ -615,7 +615,7 @@ function vCoach(){
  <label>Début (un lundi)<input type="date" id="g_start" value="${g.start}"></label><label>Statut<select id="g_st">${STATUS.map((s,i)=>`<option value="${i}"${i===S.st.lvl?' selected':''}>${i+1}. ${s.n}</option>`).join('')}</select></label>
  <label>Niveau une jambe<select id="g_lad">${[0,1,2,3].map(i=>`<option value="${i}"${i===S.lad?' selected':''}>${i+1}. ${esc(vName('uni'+i))}</option>`).join('')}</select></label>
  <label>Protéines (g)<input inputmode="numeric" id="g_p" value="${g.p}"></label><label>Eau (L)<input inputmode="decimal" id="g_eau" value="${fr(g.eau||2.5)}"></label></div>
- <label style="margin-top:10px">Mot doux sur son accueil <span class="sm mut">(affiché 48 h, puis phrase du jour)</span><textarea id="g_note">${esc(g.note)}</textarea></label><button class="btn full" style="margin-top:12px" data-act="savecfg">Enregistrer</button></details>
+ <p class="sm mut" style="margin-top:10px">Le mot doux de son accueil s’écrit depuis l’appli d’Oli (menu ☰ → Mot doux pour Fré).</p><button class="btn full" style="margin-top:12px" data-act="savecfg">Enregistrer</button></details>
  <details class="card"><summary style="margin:0"><b>Importer son code de sauvegarde</b></summary><textarea id="g_imp" placeholder="WPG1:…" style="margin-top:10px"></textarea><button class="btn full" style="margin-top:10px" data-act="import">Importer</button></details>
  ${S.showCopy?`<textarea readonly style="margin-top:10px" onclick="this.select()">${esc(S.showCopy)}</textarea>`:''}<p class="ver">Version ${VERSION}</p></div>`;
 }
@@ -795,7 +795,7 @@ document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-ac
  else if(a==='backup')copyTxt(enc64({logs:S.logs,checkins:S.checkins,quests:S.quests,ladder:S.lad,status:S.st}),'Code copié. Colle-le dans WhatsApp pour Oli.');
  else if(a==='export'){const ls=doneLogs().sort((x,y)=>lkey(x).localeCompare(lkey(y)));const bs=S.checkins.slice().sort((x,y)=>x.date.localeCompare(y.date));const qw=Object.entries(S.quests).sort().map(([d,q])=>`${d} : ${Object.entries(qDone(q,ctx())).filter(([k,v])=>v).map(([k])=>k).join(', ')||'aucune'}`);
   copyTxt('HISTORIQUE GLUTE CLUB (Fré)\nForme : '+CREA[S.st.lvl]+' · statut '+STATUS[S.st.lvl].n+' · LV '+lvlAt(xpCalc().all)+'\n\n'+ls.map(recap).join('\n\n')+'\n\nBILANS\n\n'+bs.map(bilTxt).join('\n\n')+'\n\nQUÊTES\n'+qw.join('\n'),'Historique copié.')}
- else if(a==='savecfg'){const g=id=>$('#'+id).value;const cfg={...S.cfg,start:g('g_start')||S.cfg.start,p:num(g('g_p'))||S.cfg.p,eau:num(g('g_eau'))||S.cfg.eau,note:g('g_note'),noteAt:g('g_note')!==(S.cfg.note||'')?Date.now():(S.cfg.noteAt||0)};
+ else if(a==='savecfg'){const g=id=>$('#'+id).value;const cfg={...S.cfg,start:g('g_start')||S.cfg.start,p:num(g('g_p'))||S.cfg.p,eau:num(g('g_eau'))||S.cfg.eau};
   const lad=+g('g_lad'),sl=+g('g_st');try{await put('config','main',cfg);if(lad!==S.lad)await put('state','ladder',{p:lad});if(sl!==S.st.lvl)await putSt({lvl:sl,asks:0,lastAsk:doneLogs().length});S.cfg=cfg;S.lad=lad;toast('Réglages enregistrés.')}catch(e){}render()}
  else if(a==='dellog'){const id=b.dataset.id;if(S.confirmDel!==id){S.confirmDel=id;rerender();return}S.confirmDel=null;try{await del('logs',id)}catch(e){}rerender()}
  else if(a==='import'){const v=$('#g_imp').value;if(!v.trim()){toast('Colle un code d’abord.');return}await importData(v)}
