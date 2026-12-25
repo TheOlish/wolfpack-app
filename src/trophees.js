@@ -42,6 +42,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest&&ev.target.clos
  b.classList.toggle('on',on);const n=box.querySelectorAll('.djo3.on').length;const t=document.getElementById('trvn');if(t)t.textContent=`${n}/12 en vitrine · ${TRO.length-n} en réserve`},true);
 const trLvOf=t=>{if(window.__trDemo)return [3,2,1,0][TRO.indexOf(t)%4];try{return troLv(t).lv}catch(e){return 0}};
 const trBustLv=k=>{if(window.__trDemo)return 2;try{const n=djRecs(k).n;return n>=6?3:n>=3?2:n>=1?1:0}catch(e){return 0}};
+/* le buste doré de Fré : au centre, devant l'étagère du bas ; il monte avec le total de ses records sur les 3 exercices clés */
+const trFreN=()=>{try{return ['ht','press','rdl'].reduce((a,k)=>a+djRecs(k).n,0)}catch(e){return 0}};
+const trFreLv=()=>{if(window.__trDemo)return 3;const n=trFreN();return n>=12?3:n>=6?2:n>=1?1:0};
 const trCupLv=()=>{if(window.__trDemo)return 3;try{const v=vrRec().v;return v>=6?3:v>=3?2:v>=1?1:0}catch(e){return 0}};
 (()=>{const st=document.createElement('style');st.textContent=`
 .trf{position:relative;display:inline-block;line-height:0}.trf img{height:100%;width:auto;max-width:100%;display:block;margin:0 auto;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
@@ -75,6 +78,7 @@ function trSalle(){document.getElementById('trs')?.remove();const el=document.cr
   h+=`<button class="slot" data-tr="t" data-i="${TRO.indexOf(t)}" style="left:${X[i%3]}%;top:${Y[Math.floor(i/3)]}%;height:10.5%;width:24%" aria-label="${esc(hid?'Trophée secret':t.n)}">${m?trFig(m,lv,t.sec):`<span style="font-size:30px">${t.ic}</span>`}${hid?'<b class="q">?</b>':''}</button>`});
  const bx=(typeof BUSTX!=='undefined'?BUSTX:[]).slice(0,3),nb=bx.length+(APP==='gym'?1:0),xs=Array.from({length:nb},(_,i)=>50+(i-(nb-1)/2)*20);let j=0;
  bx.forEach(([k,lab])=>{h+=`<button class="slot" data-tr="b" data-k="${esc(k)}" style="left:${xs[j++]}%;top:78.6%;height:6.2%;width:15%" aria-label="${trLiftWord()} ${esc(lab)}">${trFig(trLift(k),trBustLv(k))}</button>`});
+ if(APP==='fre')h+=`<button class="slot" data-tr="f" style="left:50%;top:95.5%;height:14%;width:30%;filter:drop-shadow(0 0 18px rgba(245,196,81,.35))" aria-label="Buste de Fré">${trFig('buste_fre',trFreLv())}</button>`;
  if(APP==='gym')h+=`<button class="slot" data-tr="c" style="left:${xs[j]}%;top:78.6%;height:6.2%;width:15%" aria-label="Coupe du duel">${trFig('coupe',trCupLv())}</button>`;
  const n=TRO.filter(t=>trLvOf(t)>0).length;
  el.innerHTML=`<div class="trw">${h}</div><div class="trbar"><h2>Salle des trophées</h2><button data-act="troinfo">ⓘ</button><button data-tr="x" aria-label="Fermer">✕</button></div><div class="trn">${TRO.length>12&&!VIEW?`<button class="trvb" data-trv="open">🗂 Choisir ma vitrine · ${TRO.length-12} en réserve</button>`:''}${n}/${TRO.length} débloqués · touche un trophée pour le détail</div>`;
@@ -85,6 +89,7 @@ function trDetail(kind,key){document.getElementById('hw')?.remove();const el=doc
   prog=hid?'':r.lv>=t.t.length?(t.sec?'Débloqué !':'Or atteint, le maximum !'):`${r.lv?TRT[r.lv-1].replace(/^./,c=>c.toUpperCase())+' · ':''}${Math.min(r.v,nx)} / ${nx} pour ${t.t.length===1?'le débloquer':TIER[r.lv]}`}
  else if(kind==='b'){const lv=trBustLv(key),n=(()=>{try{return djRecs(key).n}catch(e){return 0}})(),lab=((typeof BUSTX!=='undefined'?BUSTX:[]).find(b=>b[0]===key)||['',''])[1];
   fig=trFig(trLift(key),lv);name=trLiftWord()+' · '+lab.charAt(0)+lab.slice(1).toLowerCase();d=APP==='fre'?'Un trophée par exercice clé, qui monte avec tes records.':'Un buste par exercice clé, qui monte avec tes records.';prog=lv>=3?'Or atteint !':`${n} record${n>1?'s':''} · prochain palier à ${[1,3,6][lv]}`}
+ else if(kind==='f'){const lv=trFreLv(),n=trFreN();fig=trFig('buste_fre',lv);name='Le buste de Fré';d='Ton effigie en or, au centre de la salle. Elle monte avec le total de tes records en presse, hip thrust et RDL.';prog=lv>=3?'Or atteint !':`${n} record${n>1?'s':''} au total · prochain palier à ${[1,6,12][lv]}`}
  else{const lv=trCupLv(),v=(()=>{try{return vrRec().v}catch(e){return 0}})();fig=trFig('coupe',lv);name='Coupe du duel';d='Les semaines de duel gagnées.';prog=lv>=3?'Or atteint !':`${v} victoire${v>1?'s':''} · prochain palier à ${[1,3,6][lv]}`}
  el.innerHTML=`<div class="hwbox" style="text-align:center"><div class="trbig">${fig}</div><h2>${esc(name)}</h2><p class="sm">${esc(d)}</p>${prog?`<p class="sm"><b>${esc(prog)}</b></p>`:''}<p class="xs mut">Un trophée gagné ne se perd jamais.</p><button class="btn gold full" data-act="hwclose">OK</button></div>`;
  document.body.appendChild(el)}
