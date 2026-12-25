@@ -15,18 +15,18 @@ function carteData(){const d={name:'Dompteur',lvl:1,crea:'loup',form:'',fam:'',i
  try{d.lvl=lvlAt(xpCalc().all)}catch(e){}
  try{d.crea=(GCFG&&GCFG.crea)||'loup'}catch(e){}
  try{d.form=CREA[S.st.lvl]||''}catch(e){}
- try{d.fam=(GANI[d.crea]||{}).n||''}catch(e){}
+ try{d.fam=APP==='gym'?((GANI[d.crea]||{}).n||''):APP==='fre'?'Le Taureau':APP==='oli'?'Le Loup':''}catch(e){}
  try{d.img=SPR_IMG[S.st.lvl]||''}catch(e){}
  try{d.tier=LGT[lgTier(lgObj())]||''}catch(e){}
  try{d.run=grStreaks().run|0}catch(e){}
  try{d.stats=charStats().slice(0,6).map(s=>[s[0],s[1]])}catch(e){}
  try{d.tro=TRO.map(t=>({m:TRIMG[t.id],lv:trLvOf(t),sec:t.sec})).filter(t=>t.m&&t.lv>0).sort((a,b)=>b.lv-a.lv).slice(0,3)}catch(e){}
- try{d.code=(window.__FR&&window.__FR.code)||''}catch(e){}
+ try{d.code=APP==='gym'?((window.__FR&&window.__FR.code)||''):''}catch(e){}
  return d}
 async function carteCanvas(){const d=carteData(),W=1080,H=1920,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
  try{await Promise.all(["400 40px 'Dela Gothic One'","700 30px Oswald","500 30px Oswald","700 30px Inter","500 20px Inter"].map(f=>document.fonts.load(f)))}catch(e){}
  const GOLD='#f5c451',INK='#f6efe2';
- const [bg,logo,mon,...tros]=await Promise.all([cImg('dojo-'+d.crea+'.jpg'),cImg('logo-day.webp'),cImg(d.img),...d.tro.map(t=>cImg(trSrc(t.m,t.lv)))]);
+ const [bg,logo,mon,...tros]=await Promise.all([cImg((APP!=='gym'&&typeof DJ!=='undefined'&&DJ.img)||'dojo-'+d.crea+'.jpg'),cImg('logo-day.webp'),cImg(d.img),...d.tro.map(t=>cImg(trSrc(t.m,t.lv)))]);
  /* fond : le dojo assombri */
  c.fillStyle='#07060a';c.fillRect(0,0,W,H);if(bg){c.globalAlpha=.28;cCover(c,bg,0,0,W,H);c.globalAlpha=1}
  const vg=c.createRadialGradient(W/2,H/2,200,W/2,H/2,1200);vg.addColorStop(0,'rgba(7,6,10,.2)');vg.addColorStop(1,'rgba(7,6,10,.92)');c.fillStyle=vg;c.fillRect(0,0,W,H);
@@ -70,7 +70,7 @@ async function carteCanvas(){const d=carteData(),W=1080,H=1920,cv=document.creat
  try{const q=qrcode(0,'M');q.addData(link);q.make();const n=q.getModuleCount(),box=112,m=box/(n+2);c.fillStyle='#fff';cRound(c,qx+29,QY+31,box,box,8);c.fill();c.fillStyle='#000';
   for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))c.fillRect(qx+29+m*(k+1),QY+31+m*(r+1),Math.ceil(m),Math.ceil(m));qs=1}catch(e){}
  c.textAlign='left';c.fillStyle=GOLD;c.font="400 46px 'Dela Gothic One', sans-serif";c.fillText(d.code?cSpaced(d.code,2):'GYMONSTERS',qx+200,QY+62);
- c.fillStyle='#e8dcc5';c.font="500 25px Inter, sans-serif";c.fillText('Scanne pour me défier',qx+200,QY+104);c.fillText('en duel ⚔️',qx+200,QY+138);c.textAlign='center';
+ c.fillStyle='#e8dcc5';c.font="500 25px Inter, sans-serif";if(d.code){c.fillText('Scanne pour me défier',qx+200,QY+104);c.fillText('en duel ⚔️',qx+200,QY+138)}else{c.fillText('Scanne pour entrer',qx+200,QY+104);c.fillText('dans le jeu ⚔️',qx+200,QY+138)}c.textAlign='center';
  /* reflet holographique */
  const ho=c.createLinearGradient(IX,IY,IX+IW,IY+IH);[[.30,'rgba(255,255,255,0)'],[.42,'rgba(255,255,255,.12)'],[.47,'rgba(150,220,255,.10)'],[.52,'rgba(255,180,240,.08)'],[.64,'rgba(255,255,255,0)']].forEach(([o,col])=>ho.addColorStop(o,col));
  c.globalCompositeOperation='screen';c.fillStyle=ho;c.fillRect(IX,IY,IW,IH);c.globalCompositeOperation='source-over';c.restore();
@@ -88,16 +88,16 @@ async function carteShare(cv){const blob=await cBlob(cv);if(!blob){toast('Imposs
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='carte-gymonsters.png';document.body.appendChild(a);a.click();a.remove();toast('Carte enregistrée : partage-la en story !')}
 let CARTE_CV=null;
 async function carteOpen(){document.getElementById('hw')?.remove();const el=document.createElement('div');el.id='hw';el.setAttribute('role','dialog');el.setAttribute('aria-label','Ma carte de dompteur');
- el.innerHTML=`<div class="hwbox" style="text-align:center"><h2>🪪 Ma carte de dompteur</h2><p class="sm mut" style="margin:0 0 10px">Partage-la en story : qui scanne le QR code arrive sur Gymonsters et te défie en duel.</p><div id="cprev" class="sm mut" style="min-height:240px;display:flex;align-items:center;justify-content:center">Préparation de ta carte…</div>
+ el.innerHTML=`<div class="hwbox" style="text-align:center"><h2>🪪 Ma carte de dompteur</h2><p class="sm mut" style="margin:0 0 10px">${APP==='gym'?'Partage-la en story : qui scanne le QR code arrive sur Gymonsters et te défie en duel.':'Partage-la en story : qui scanne le QR code découvre Gymonsters.'}</p><div id="cprev" class="sm mut" style="min-height:240px;display:flex;align-items:center;justify-content:center">Préparation de ta carte…</div>
  <button class="btn gold full" data-act="cshare" disabled>Partager ma carte</button><button class="btn ghost full" style="margin-top:8px" data-act="hwclose">Fermer</button></div>`;
  document.body.appendChild(el);try{mtr('carte_vue')}catch(e){}
- if(window.__FR&&!window.__FR.code&&window.__frLoad){try{window.__frLoad()}catch(e){}for(let i=0;i<15&&!window.__FR.code;i++)await new Promise(r=>setTimeout(r,200))}
+ if(APP==='gym'&&window.__FR&&!window.__FR.code&&window.__frLoad){try{window.__frLoad()}catch(e){}for(let i=0;i<15&&!window.__FR.code;i++)await new Promise(r=>setTimeout(r,200))}
  try{const r=await carteCanvas();CARTE_CV=r.cv;const box=document.getElementById('cprev');if(!box)return;r.cv.style.cssText='width:100%;max-width:280px;height:auto;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.6)';box.innerHTML='';box.appendChild(r.cv);
   const b=el.querySelector('[data-act=cshare]');if(b)b.disabled=false}catch(e){const box=document.getElementById('cprev');if(box)box.textContent='Impossible de préparer la carte pour l’instant.';try{elLog('Carte : '+((e&&e.message)||e),'carte','js')}catch(_){}}}
 document.addEventListener('click',async ev=>{const t=ev.target;if(!t.closest)return;
  if(t.closest('[data-act=carteopen]')){ev.preventDefault();ev.stopPropagation();document.getElementById('rgm')?.remove();carteOpen();return}
  const b=t.closest('[data-act=cshare]');if(b){ev.stopPropagation();if(!CARTE_CV)return;b.disabled=true;try{await carteShare(CARTE_CV)}finally{b.disabled=false}}},true);
-if(APP==='gym'){
+{
  if(typeof rgMenu==='function'){const _m=rgMenu;rgMenu=function(){_m.apply(this,arguments);try{const a=document.querySelector('#rgm [data-rg=nz]');if(a&&!document.querySelector('#rgm [data-act=carteopen]'))a.insertAdjacentHTML('beforebegin','<button class="rgmi" data-act="carteopen"><span>🪪</span><div>Ma carte de dompteur<small>À partager : on scanne et on te défie</small></div></button>')}catch(e){}}}
  if(typeof frInvite==='function'){const _f=frInvite;frInvite=function(){const h=_f.apply(this,arguments);if(!h)return h;return h.replace(/<\/div>$/,'<button class="btn ghost full" style="margin-top:10px" data-act="carteopen">🪪 Ma carte de dompteur (QR code)</button></div>')}}
 }
