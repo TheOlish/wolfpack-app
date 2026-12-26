@@ -72,7 +72,7 @@ function voyOpen(){if(!voyOn())return;document.getElementById('voy')?.remove();
  for(let r=0;r<RG.length;r++){const yA=r?yOf(bounds[r])+VOY_SP/2:H,yB=r<RG.length-1?yOf(bounds[r+1])+VOY_SP/2:0,R=RG[r];
   let best=bounds[r]+1,bv=-1;for(let i=bounds[r]+1;i<Math.min(bounds[r+1],top+1);i++){const v=Math.abs(Math.sin(i*.72));if(v>bv&&i!==M){bv=v;best=i}}
   const lab={y:yOf(best),right:Math.sin(best*.72)<0};
-  reg+=`<div class="voyr" style="top:${yB}px;height:${yA-yB}px;background:linear-gradient(180deg,${R.c2},${R.c1} 50%,${R.c2})"><div class="voyri" style="background-image:url('voyage/r${VOY_REGS.indexOf(R)+1}.webp')"></div>
+  reg+=`<div class="voyr" style="top:${yB}px;height:${yA-yB}px;background:linear-gradient(180deg,${R.c2},${R.c1} 50%,${R.c2})"><div class="voyri" style="background-image:url('voyage/r${[1,2,3,4,6,5][VOY_REGS.indexOf(R)]}.webp')"></div>
    <div class="voyrl" style="top:${lab.y-yB-40}px;${lab.right?'right':'left'}:3%"><b>${esc(R.n)}</b><small>${esc(R.d)}</small></div></div>`}
  let d='',dd='';for(let i=F;i<=top;i++){const s=(i===F?'M':'L')+xOf(i).toFixed(1)+' '+yOf(i).toFixed(1);d+=s;if(i<=M)dd+=s}
  const svg=`<svg class="voyp" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2 16"/>

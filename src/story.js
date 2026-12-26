@@ -82,7 +82,7 @@ function styBusy(){return !!document.querySelector('#evo.on,#eva,#egg,#qz,#nz,#b
 function styKey(k,kind){return (k+1)+':'+kind}
 /* la carte « Boss vaincu » attend la scène de victoire */
 function styWinPending(kk){return styOn()&&!!styCh(kk)&&!STY.seen[styKey(kk,'victoire')]}
-function styCheck(){try{if(!styOn()||STY_SHOWN||VIEW||(APP==='gym'&&!ME)||S.view!=='home'||styBusy())return;
+function styCheck(){try{if(window.__noStory||!styOn()||STY_SHOWN||VIEW||(APP==='gym'&&!ME)||S.view!=='home'||styBusy())return;
  const k=voyCurK(),C=styCh(k),P=styCh(k-1);
  if(k>=11&&(STY.seen[styKey(11,'rencontre')]||k>11)){if(k===11||STY.seen[styKey(11,'victoire')]||STY.seen[styKey(11,'fuite')]){if(styEpreuve()){STY_SHOWN=true;return}}}
  if(P){const b=voyBlock(k-1);const kind=b.win?'victoire':'fuite';if(!STY.seen[styKey(k-1,'victoire')]&&!STY.seen[styKey(k-1,'fuite')]){STY_SHOWN=true;STY.seen[styKey(k-1,kind)]=today();stySave();
