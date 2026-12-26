@@ -99,13 +99,13 @@ function voyOpen(){if(!voyOn())return;document.getElementById('voy')?.remove();
 function voyBest(){document.getElementById('vbs')?.remove();const cur=voyCurK();let h='';
  for(let k=0;k<=cur+2;k++){const b=voyBlock(k),B=b.B,st=k>cur?'avenir':b.win?'win':k<cur?'fui':'cur';
   h+=`<div class="vbr ${st}"><span class="vbi">${st==='avenir'?'<span class="vbq">?</span>':vbImg(B)}</span><span><small>Chapitre ${k+1} · dès le ${esc(vbDate(b.a))}</small><b>${st==='avenir'?'Boss inconnu':esc(B.n)}</b>
-   <em>${st==='win'?`Vaincu · ${b.done}/${b.need} séances`:st==='fui'?`S’est échappé (${b.done}/${b.need}). Rien de perdu.`:st==='cur'?`En cours · ${b.done}/${b.need} séances · reste ${b.left} j`:'Se révèle au début de son chapitre'}</em></span></div>`}
+   <em>${st==='win'?`Vaincu · ${b.done}/${b.need} séances`:st==='fui'?`S’est échappé (${b.done}/${b.need}). Rien de perdu.`:st==='cur'?`En cours · ${b.done}/${b.need} séances · reste ${b.left} j`:'Se révèle au début de son chapitre'}</em>${(()=>{try{const c=STY.ch[k+1];const seen=STY.seen[(k+1)+':rencontre'];return (c?`<em class="vbch">Ta réponse : « ${esc(c.t)} »</em>`:'')+(seen&&st!=='avenir'?`<button class="mini vbre" data-styre="${k}">▶ Revoir la rencontre</button>`:'')}catch(e){return ''}})()}</span></div>`}
  const el=document.createElement('div');el.id='vbs';el.setAttribute('role','dialog');el.setAttribute('aria-label','Bestiaire');
  el.innerHTML=`<div class="hwbox"><h2 style="margin:0 0 4px">⚔️ Bestiaire</h2><p class="sm mut" style="margin:0 0 10px">Un boss tous les 28 jours. Pour le battre : 75 % de tes séances prévues sur son chapitre (${voyBlock(cur).need} pour celui-ci, jours de pause retirés). Raté ? Rien de perdu.</p>${h}
   <button class="btn ghost full" style="margin-top:10px" data-vbs="close">Fermer</button></div>`;document.body.appendChild(el)}
 /* --- boss vaincu : la fête, une fois par chapitre --- */
 function voyWinCheck(){try{if(!voyOn()||VIEW||S.view!=='home'||(APP==='gym'&&!ME))return;if(document.querySelector('#evo.on,#eva,#egg,#qz,#nz,#bilp,#vr,#voy,#vbw,#vbs'))return;
- const k=voyCurK();for(const kk of [k,k-1]){if(kk<0)continue;const b=voyBlock(kk);if(!b.win)continue;const key=LK+'_boss'+kk;if(localStorage.getItem(key))continue;localStorage.setItem(key,'1');
+ if(document.getElementById('story'))return;const k=voyCurK();for(const kk of [k,k-1]){if(kk<0)continue;const b=voyBlock(kk);if(!b.win)continue;if(typeof styWinPending==='function'&&styWinPending(kk))continue;const key=LK+'_boss'+kk;if(localStorage.getItem(key))continue;localStorage.setItem(key,'1');
   const el=document.createElement('div');el.id='vbw';el.setAttribute('role','dialog');el.setAttribute('aria-label','Boss vaincu');
   el.innerHTML=`<div class="vbwb" style="${vbBg(b.B)}"><div class="vbwi">${vbImg(b.B)}</div><div class="vbwt"><small>CHAPITRE ${kk+1}</small><b>BOSS VAINCU !</b><span>${esc(b.B.n)}</span><p>${b.done} séances sur ce chapitre. Ta régularité l’a mis à genoux.</p>
    <button class="btn gold full" data-vbw="ok">Continuer</button></div></div>`;document.body.appendChild(el);try{snd('victory');setTimeout(()=>snd('trophy'),500)}catch(e){}try{mtr('boss_vaincu',{k:kk,id:b.B.id})}catch(e){}return}}catch(e){}}
@@ -164,7 +164,7 @@ if(voyOn()){
 .vbc.win .vbi{border-color:#f5c451}.vbc .voyb i{background:linear-gradient(90deg,#ff5a5a,#f5c451)}
 #vbs{position:fixed;inset:0;z-index:99300;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:16px}#vbs .hwbox{max-height:86vh;overflow:auto}
 .vbr{display:flex;gap:12px;align-items:center;padding:9px 0;border-top:1px solid rgba(255,255,255,.07)}.vbr small{display:block;font-size:11px;opacity:.65}.vbr b{display:block;font-size:15px}.vbr em{display:block;font-style:normal;font-size:12px;opacity:.85}
-.vbr.win .vbi{border-color:#f5c451}.vbr.win em{color:#f5c451}.vbr.fui{opacity:.7}.vbr.avenir .vbi{border-color:rgba(255,255,255,.2)}.vbq{font:900 28px Oswald;opacity:.5}
+.vbr .vbch{color:#d7c4ff;margin-top:2px}.vbr .vbre{margin-top:6px;font-size:12px;padding:4px 10px}.vbr.win .vbi{border-color:#f5c451}.vbr.win em{color:#f5c451}.vbr.fui{opacity:.7}.vbr.avenir .vbi{border-color:rgba(255,255,255,.2)}.vbq{font:900 28px Oswald;opacity:.5}
 #vbw{position:fixed;inset:0;z-index:99380;background:#000;display:flex}#vbw .vbwb{flex:1;display:flex;flex-direction:column;justify-content:flex-end;background-size:cover;background-position:center;position:relative}
 #vbw .vbwb::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.85) 70%)}
 #vbw .vbwi{position:absolute;left:10%;right:10%;top:12%;height:46%;animation:vbIn .6s cubic-bezier(.2,1.4,.4,1) both;filter:grayscale(.6) brightness(.7)}
