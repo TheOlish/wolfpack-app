@@ -7,7 +7,7 @@ rm -rf www && mkdir -p www
 cp "$R/gym.html" www/index.html
 cp "$R/legal.html" "$R/manifest-gym.json" "$R"/gym-*.png www/
 cp "$R"/bg-*.jpg "$R"/dojo-*.jpg "$R"/q-*.jpg "$R"/mask-*.png "$R"/oeuf.png "$R"/nz-*.webp "$R"/ld-*.webp "$R"/logo-*.webp www/
-cp -r "$R/creatures" "$R/trophees" "$R/fiches" "$R/fonts" "$R/oeufs" www/
+cp -r "$R/creatures" "$R/trophees" "$R/fiches" "$R/fonts" "$R/oeufs" "$R/voyage" www/
 [ -d "$R/icons" ] && cp -r "$R/icons" www/ || true
 # Supabase embarqué (même version que la page web) au lieu du CDN
 cp node_modules/@supabase/supabase-js/dist/umd/supabase.js www/supabase.min.js && cp node_modules/@supabase/supabase-js/dist/umd/[0-9]*.supabase.js www/
