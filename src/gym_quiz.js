@@ -40,9 +40,9 @@ function gzStep(){const el=document.getElementById('qz');if(!el)return;const Q=G
   const pc=(GPROG[GZ.a.prog]||{}).cr;if(pc&&GHAS(pc))add(pc,4);for(const [k,v] of Object.entries(GSTY[GZ.a.style]||{}))add(k,v);
   if(GZ.a.lieu!=='S')add('paresseux',1),add('lapin',1);if(GZ.a.lvl===1)add('lapin',1);if(GZ.a.lvl===3)add('loup',1),add('gorille',1);
   const top=Object.keys(GANI).filter(GHAS).sort((a,b)=>(sc[b]||0)-(sc[a]||0)).slice(0,3);
-  const card=(k,i)=>`<button class="qzc" data-gz="crea" data-k="${k}"><img class="qzcr" src="creatures/${k}0.png" alt=""><span><b>${i===0?'<em>LE PLUS PROCHE</em>':''}${esc(gLine(k)[0])} <small class="qzan">· ${esc(GANI[k].n)}</small></b><small>${esc(GANI[k].t)}</small></span></button>`;
+  const card=(k,i)=>`<button class="qzc" data-gz="crea" data-k="${k}"><img class="qzcr${typeof eggHatch==='function'?' qzegg':''}" src="${typeof eggHatch==='function'?'oeufs/'+eggOf(k)+'.webp':'creatures/'+k+'0.png'}" alt=""><span><b>${i===0?'<em>LE PLUS PROCHE</em>':''}${esc(gLine(k)[0])} <small class="qzan">· ${esc(GANI[k].n)}</small></b><small>${esc(GANI[k].t)}</small></span></button>`;
   const rest=Object.keys(GANI).filter(k=>GHAS(k)&&!top.includes(k));
-  el.innerHTML=`<div class="qzbox">${gzHead('nz-content.webp','Voilà les 3 créatures qui te ressemblent le plus. Elle grandira et évoluera avec chacune de tes séances.')}
+  el.innerHTML=`<div class="qzbox">${gzHead('nz-content.webp',typeof eggHatch==='function'?'Choisis ton œuf ! Chacun cache une des 3 créatures qui te ressemblent le plus. Elle grandira et évoluera avec chacune de tes séances.':'Voilà les 3 créatures qui te ressemblent le plus. Elle grandira et évoluera avec chacune de tes séances.')}
   ${top.map(card).join('')}
   ${GZ.all?`<p class="qzsep">Toutes les autres créatures</p><div class="qzall">${rest.map(k=>`<button class="qzm" data-gz="crea" data-k="${k}"><img src="creatures/${k}0.png" alt=""><b>${esc(gLine(k)[0])}</b><small>${esc(GANI[k].n)}</small></button>`).join('')}</div>`:`<button class="btn ghost full" style="margin-top:6px" data-gz="all">Voir toutes les créatures (${rest.length+top.length})</button>`}
   <button class="mini" data-gz="back">← Retour</button></div>`;return}
@@ -67,7 +67,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!
   GZ.i++;return gzStep()}
  if(act==='have'){try{sessionStorage.setItem('gz_have','1')}catch(e){}const q=document.getElementById('qz');q&&q.remove();if(!ME&&typeof loginView==='function')loginView();return}
  if(act==='all'){GZ.all=1;return gzStep()}
- if(act==='crea'){GZ.crea=b.dataset.k;return gzStep()}
+ if(act==='crea'){if(typeof eggHatch==='function'&&!window.__noEgg){eggHatch(b.dataset.k);return}GZ.crea=b.dataset.k;return gzStep()}
+ if(act==='eggok'){GZ.crea=b.dataset.k;document.getElementById('egg')?.remove();return gzStep()}
+ if(act==='eggno'){document.getElementById('egg')?.remove();return}
  if(act==='go'){const prog=(document.getElementById('gzprog')||{}).value||GZ.a.prog;
   const cfg={...GDEF,...GZ.a,prog,crea:GZ.crea,start:today(),at:Date.now()};delete cfg.style;
   try{localStorage.setItem('gym_cfg',JSON.stringify(cfg));if(!ME)localStorage.setItem('gz_anon','1')}catch(_){}

@@ -57,9 +57,9 @@ function homePhrase(){const day=Math.floor(Date.parse(today()+'T12:00:00')/864e5
    qui emmène directement au bilan. Toutes les applis (Fré, Oli, Gymonsters). */
 const BILPK=()=>LK+'_bilpop';
 const bilDate=()=>{try{if(typeof grBilDate==='function')return grBilDate()}catch(e){}const t=today(),d=new Date(t+'T12:00').getDay(),h=new Date().getHours();if(d===6||d===0)return t;if(d===1&&h<12)return addD(t,-1);return null};
-function bilPending(){try{if(VIEW||!ME)return false;const bd=bilDate();if(!bd)return false;const ws=wkStart(bd);return !S.checkins.some(b=>b.date>=ws&&b.date<=addD(ws,6))}catch(e){return false}}
-function bilBusy(){return !!(document.getElementById('nz')||document.getElementById('hw')||document.getElementById('qz')||document.getElementById('obp')||document.getElementById('dp')||document.getElementById('trs')||document.querySelector('#evo.on,#dojo.on')||document.getElementById('bilp')||document.getElementById('vr'))}
-function bilPop(){if(window.__noBil||!bilPending()||bilBusy()||S.view!=='home')return;let last=0;try{last=+localStorage.getItem(BILPK())||0}catch(e){}if(Date.now()-last<4*3600e3)return;
+function bilPending(){try{if(VIEW||!ME)return false;if(typeof doneLogs==='function'&&!doneLogs().length)return false;const bd=bilDate();if(!bd)return false;const ws=wkStart(bd);return !S.checkins.some(b=>b.date>=ws&&b.date<=addD(ws,6))}catch(e){return false}}
+function bilBusy(){return !!(document.getElementById('nz')||document.getElementById('hw')||document.getElementById('qz')||document.getElementById('obp')||document.getElementById('dp')||document.getElementById('trs')||document.querySelector('#evo.on,#dojo.on')||document.getElementById('bilp')||document.getElementById('vr')||document.getElementById('egg')||document.getElementById('eva')||document.getElementById('voy'))}
+function bilPop(){{const o=document.getElementById('bilp');if(o&&['qz','nz','egg','eva','obp'].some(i=>document.getElementById(i)))o.remove()}if(window.__noBil||!bilPending()||bilBusy()||S.view!=='home')return;let last=0;try{last=+localStorage.getItem(BILPK())||0}catch(e){}if(Date.now()-last<4*3600e3)return;
  try{localStorage.setItem(BILPK(),String(Date.now()))}catch(e){}
  const el=document.createElement('div');el.id='bilp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Bilan de la semaine');
  el.innerHTML=`<div class="hwbox" style="text-align:center"><div style="font-size:42px;line-height:1">📋</div><h2 style="margin-top:6px">Ton bilan de la semaine</h2>

@@ -1216,9 +1216,9 @@ function gzStep(){const el=document.getElementById('qz');if(!el)return;const Q=G
   const pc=(GPROG[GZ.a.prog]||{}).cr;if(pc&&GHAS(pc))add(pc,4);for(const [k,v] of Object.entries(GSTY[GZ.a.style]||{}))add(k,v);
   if(GZ.a.lieu!=='S')add('paresseux',1),add('lapin',1);if(GZ.a.lvl===1)add('lapin',1);if(GZ.a.lvl===3)add('loup',1),add('gorille',1);
   const top=Object.keys(GANI).filter(GHAS).sort((a,b)=>(sc[b]||0)-(sc[a]||0)).slice(0,3);
-  const card=(k,i)=>`<button class="qzc" data-gz="crea" data-k="${k}"><img class="qzcr" src="creatures/${k}0.png" alt=""><span><b>${i===0?'<em>LE PLUS PROCHE</em>':''}${esc(gLine(k)[0])} <small class="qzan">· ${esc(GANI[k].n)}</small></b><small>${esc(GANI[k].t)}</small></span></button>`;
+  const card=(k,i)=>`<button class="qzc" data-gz="crea" data-k="${k}"><img class="qzcr${typeof eggHatch==='function'?' qzegg':''}" src="${typeof eggHatch==='function'?'oeufs/'+eggOf(k)+'.webp':'creatures/'+k+'0.png'}" alt=""><span><b>${i===0?'<em>LE PLUS PROCHE</em>':''}${esc(gLine(k)[0])} <small class="qzan">· ${esc(GANI[k].n)}</small></b><small>${esc(GANI[k].t)}</small></span></button>`;
   const rest=Object.keys(GANI).filter(k=>GHAS(k)&&!top.includes(k));
-  el.innerHTML=`<div class="qzbox">${gzHead('nz-content.webp','Voilà les 3 créatures qui te ressemblent le plus. Elle grandira et évoluera avec chacune de tes séances.')}
+  el.innerHTML=`<div class="qzbox">${gzHead('nz-content.webp',typeof eggHatch==='function'?'Choisis ton œuf ! Chacun cache une des 3 créatures qui te ressemblent le plus. Elle grandira et évoluera avec chacune de tes séances.':'Voilà les 3 créatures qui te ressemblent le plus. Elle grandira et évoluera avec chacune de tes séances.')}
   ${top.map(card).join('')}
   ${GZ.all?`<p class="qzsep">Toutes les autres créatures</p><div class="qzall">${rest.map(k=>`<button class="qzm" data-gz="crea" data-k="${k}"><img src="creatures/${k}0.png" alt=""><b>${esc(gLine(k)[0])}</b><small>${esc(GANI[k].n)}</small></button>`).join('')}</div>`:`<button class="btn ghost full" style="margin-top:6px" data-gz="all">Voir toutes les créatures (${rest.length+top.length})</button>`}
   <button class="mini" data-gz="back">← Retour</button></div>`;return}
@@ -1243,7 +1243,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-gz]');if(!
   GZ.i++;return gzStep()}
  if(act==='have'){try{sessionStorage.setItem('gz_have','1')}catch(e){}const q=document.getElementById('qz');q&&q.remove();if(!ME&&typeof loginView==='function')loginView();return}
  if(act==='all'){GZ.all=1;return gzStep()}
- if(act==='crea'){GZ.crea=b.dataset.k;return gzStep()}
+ if(act==='crea'){if(typeof eggHatch==='function'&&!window.__noEgg){eggHatch(b.dataset.k);return}GZ.crea=b.dataset.k;return gzStep()}
+ if(act==='eggok'){GZ.crea=b.dataset.k;document.getElementById('egg')?.remove();return gzStep()}
+ if(act==='eggno'){document.getElementById('egg')?.remove();return}
  if(act==='go'){const prog=(document.getElementById('gzprog')||{}).value||GZ.a.prog;
   const cfg={...GDEF,...GZ.a,prog,crea:GZ.crea,start:today(),at:Date.now()};delete cfg.style;
   try{localStorage.setItem('gym_cfg',JSON.stringify(cfg));if(!ME)localStorage.setItem('gz_anon','1')}catch(_){}
@@ -3848,9 +3850,9 @@ function homePhrase(){const day=Math.floor(Date.parse(today()+'T12:00:00')/864e5
    qui emmène directement au bilan. Toutes les applis (Fré, Oli, Gymonsters). */
 const BILPK=()=>LK+'_bilpop';
 const bilDate=()=>{try{if(typeof grBilDate==='function')return grBilDate()}catch(e){}const t=today(),d=new Date(t+'T12:00').getDay(),h=new Date().getHours();if(d===6||d===0)return t;if(d===1&&h<12)return addD(t,-1);return null};
-function bilPending(){try{if(VIEW||!ME)return false;const bd=bilDate();if(!bd)return false;const ws=wkStart(bd);return !S.checkins.some(b=>b.date>=ws&&b.date<=addD(ws,6))}catch(e){return false}}
-function bilBusy(){return !!(document.getElementById('nz')||document.getElementById('hw')||document.getElementById('qz')||document.getElementById('obp')||document.getElementById('dp')||document.getElementById('trs')||document.querySelector('#evo.on,#dojo.on')||document.getElementById('bilp')||document.getElementById('vr'))}
-function bilPop(){if(window.__noBil||!bilPending()||bilBusy()||S.view!=='home')return;let last=0;try{last=+localStorage.getItem(BILPK())||0}catch(e){}if(Date.now()-last<4*3600e3)return;
+function bilPending(){try{if(VIEW||!ME)return false;if(typeof doneLogs==='function'&&!doneLogs().length)return false;const bd=bilDate();if(!bd)return false;const ws=wkStart(bd);return !S.checkins.some(b=>b.date>=ws&&b.date<=addD(ws,6))}catch(e){return false}}
+function bilBusy(){return !!(document.getElementById('nz')||document.getElementById('hw')||document.getElementById('qz')||document.getElementById('obp')||document.getElementById('dp')||document.getElementById('trs')||document.querySelector('#evo.on,#dojo.on')||document.getElementById('bilp')||document.getElementById('vr')||document.getElementById('egg')||document.getElementById('eva')||document.getElementById('voy'))}
+function bilPop(){{const o=document.getElementById('bilp');if(o&&['qz','nz','egg','eva','obp'].some(i=>document.getElementById(i)))o.remove()}if(window.__noBil||!bilPending()||bilBusy()||S.view!=='home')return;let last=0;try{last=+localStorage.getItem(BILPK())||0}catch(e){}if(Date.now()-last<4*3600e3)return;
  try{localStorage.setItem(BILPK(),String(Date.now()))}catch(e){}
  const el=document.createElement('div');el.id='bilp';el.setAttribute('role','dialog');el.setAttribute('aria-label','Bilan de la semaine');
  el.innerHTML=`<div class="hwbox" style="text-align:center"><div style="font-size:42px;line-height:1">📋</div><h2 style="margin-top:6px">Ton bilan de la semaine</h2>
@@ -3948,7 +3950,10 @@ const SND={
  victory:()=>{[[392,0],[523,.12],[659,.24],[784,.36]].forEach(([f,t])=>sTone(f,t,.2,'square',.12));sTone(1047,.5,.9,'triangle',.4);sTone(784,.5,.9,'triangle',.25);sTone(523,.5,.9,'triangle',.2)},
  defeat:()=>{sTone(392,0,.3,'triangle',.3);sTone(311,.25,.6,'triangle',.3)},
  chest:()=>{sNoise(0,.45,.22,300,2500);sTone(784,.42,.18,'triangle',.3);sTone(1175,.5,.5,'sine',.25);[1568,2093,2637].forEach((f,i)=>sTone(f,.55+i*.06,.3,'sine',.12))},
- love:()=>{sTone(880,0,.25,'sine',.3);sTone(1109,.12,.35,'sine',.25)}};
+ love:()=>{sTone(880,0,.25,'sine',.3);sTone(1109,.12,.35,'sine',.25)},
+ riser:()=>{sNoise(0,1.3,.45,150,6000);sTone(110,0,1.3,'sawtooth',.08,880);sTone(220,.2,1.1,'sine',.2,1760)},
+ boom:()=>{sTone(110,0,1.2,'sine',1.0,32);sTone(55,0,1.4,'sine',.8,30);sNoise(0,.5,.5,2000,120)},
+ hit:()=>{sTone(180,0,.18,'sine',.9,60);sNoise(0,.12,.35,3000,800)}};
 let SNL={};
 function snd(k){if(!sndOn()||document.visibilityState==='hidden'||!SND[k])return;const now=Date.now();if(SNL[k]&&now-SNL[k]<120)return;SNL[k]=now;
  const c=sndCtx();if(!c)return;if(c.state==='suspended')c.resume().catch(()=>{});try{SND[k]();if(window.__SNDT)window.__SNDT.push(k)}catch(e){if(window.__SNDT)window.__SNDT.push('ERR:'+k+':'+e.message)}}
@@ -3957,7 +3962,7 @@ function snd(k){if(!sndOn()||document.visibilityState==='hidden'||!SND[k])return
 /* bandeau du haut : niveau, trophée, XP (le son part quand le bandeau s'affiche, pas quand il est mis en file) */
 if(typeof aNext==='function'){const _n=aNext;aNext=function(){const r=_n.apply(this,arguments);try{const el=document.getElementById('arc');if(el&&el.className==='on'){const h=el.innerHTML;
  snd(/LEVEL UP/.test(h)?'levelup':/TROPHÉE DÉBLOQUÉ/.test(h)?'trophy':/\+\d+ XP/.test(h)?'xp':'quest')}}catch(e){}return r}}
-if(typeof runEvo==='function'){const _e=runEvo;runEvo=function(){snd('evolve');return _e.apply(this,arguments)}}
+/* évolution : les sons sont joués par evo_anime.js (séquence anime) */
 if(typeof vrShow==='function'){const _v=vrShow;vrShow=function(last){try{snd(last&&last.me>=last.op?'victory':'defeat')}catch(e){}return _v.apply(this,arguments)}}
 if(typeof szModal==='function'){const _z=szModal;szModal=function(){snd('chest');return _z.apply(this,arguments)}}
 if(typeof toast==='function'){const _t=toast;toast=function(m){try{if(/^Quête validée/.test(m))snd('quest');else if(/^Envoyé 💌/.test(m))snd('love')}catch(e){}return _t.apply(this,arguments)}}
@@ -3974,6 +3979,129 @@ if(typeof rgMenu==='function'){const _m=rgMenu;rgMenu=function(){_m.apply(this,a
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act=sndtog]');if(!b)return;e.preventDefault();e.stopPropagation();const on=!sndOn();
  try{localStorage.setItem(SNK,on?'1':'0')}catch(x){}b.querySelector('span').textContent=on?'🔊':'🔇';b.querySelector('div').firstChild.textContent='Sons : '+(on?'activés':'coupés');
  if(on)snd('quest');try{mtr('sons',{on:on?1:0})}catch(x){}},true);
+
+/* 26 déc. : évolution façon anime (codes des pubs).
+   Par-dessus l'écran d'évolution existant (#evo) : charge (silhouette qui tremble, aura, ゴゴゴ, lignes de vitesse),
+   écran d'impact noir et blanc « ドン!! », puis révélation de la nouvelle forme (rayons, aura dorée, étincelles).
+   ~5 s, puis l'écran habituel (texte, Partager, Continuer) est déjà prêt dessous.
+   « Réduire les animations » activé sur le téléphone : on garde l'ancienne évolution, sans cette séquence. */
+function evaOn(){try{return !matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return true}}
+function evaEase(x){x=Math.min(1,Math.max(0,x));return 1-Math.pow(1-x,3)}
+function evaBack(x){x=Math.min(1,Math.max(0,x));const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)}
+async function evaPlay(from,to){
+ const A=await Promise.all([sprSrc(from),sprSrc(to)]);if(!A[0]||!A[1]){snd&&snd('evolve');return}
+ document.getElementById('eva')?.remove();
+ const cv=document.createElement('canvas');cv.id='eva';cv.setAttribute('aria-hidden','true');
+ cv.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;z-index:99400;pointer-events:auto;touch-action:none;background:#000';
+ document.body.appendChild(cv);
+ const dpr=Math.min(2,window.devicePixelRatio||1),W=Math.round(innerWidth*dpr),H=Math.round(innerHeight*dpr);cv.width=W;cv.height=H;
+ const c=cv.getContext('2d'),S=Math.min(W*.8,H*.46),cx=W/2,cy=H*.46;
+ /* version noircie d'une forme (silhouette), recalculée à la demande */
+ const off=document.createElement('canvas');off.width=off.height=Math.ceil(S);const oc=off.getContext('2d');
+ function shade(im,d,col){oc.globalCompositeOperation='source-over';oc.clearRect(0,0,off.width,off.height);oc.drawImage(im,0,0,off.width,off.height);
+  if(d>0){oc.globalCompositeOperation='source-atop';oc.fillStyle=col||`rgba(0,0,0,${d})`;oc.fillRect(0,0,off.width,off.height)}oc.globalCompositeOperation='source-over';return off}
+ let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ const LN=Array.from({length:96},()=>({a:rnd()*Math.PI*2,w:(1+rnd()*4)*dpr,r:(.32+rnd()*.25)*Math.min(W,H)}));
+ const SP=Array.from({length:70},()=>({x:rnd()*W,y:rnd()*H,v:(40+rnd()*160)*dpr,r:(1+rnd()*2.6)*dpr,p:rnd()*6}));
+ const name=(typeof CREA!=='undefined'&&CREA[to])?String(CREA[to]):'';
+ const fJP=(px)=>`900 ${Math.round(px*dpr)}px "Hiragino Sans","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",sans-serif`;
+ const fUI=(px)=>`900 ${Math.round(px*dpr)}px Oswald,Inter,system-ui,sans-serif`;
+ function lines(alpha,rot,col){if(alpha<=0)return;c.save();c.translate(cx,cy);c.rotate(rot);c.strokeStyle=col||'#fff';c.globalAlpha=alpha;c.lineCap='round';
+  for(const l of LN){c.lineWidth=l.w;c.beginPath();c.moveTo(Math.cos(l.a)*l.r,Math.sin(l.a)*l.r);c.lineTo(Math.cos(l.a)*W*1.6,Math.sin(l.a)*W*1.6);c.stroke()}c.restore()}
+ function txt(s,x,y,font,fill,stroke,lw,rot,alpha){c.save();c.globalAlpha=alpha==null?1:alpha;c.translate(x,y);c.rotate(rot||0);c.font=font;c.textAlign='center';c.textBaseline='middle';
+  if(stroke){c.lineJoin='round';c.lineWidth=lw*dpr;c.strokeStyle=stroke;c.strokeText(s,0,0)}c.fillStyle=fill;c.fillText(s,0,0);c.restore()}
+ function sprite(img,x,y,sc,glow,gcol,d,dcol){const s=S*sc;c.save();if(glow>0){c.shadowColor=gcol;c.shadowBlur=glow*dpr}
+  const src=(d>0||dcol)?shade(img,d,dcol):img;c.drawImage(src,x-s/2,y-s/2,s,s);if(glow>0)c.drawImage(src,x-s/2,y-s/2,s,s);c.restore()}
+ const T0=performance.now(),TC=.25,TI=2.45,TR=2.62,TE=4.75,TEND=5.1;let fired={},raf=0;
+ const once=(k,f)=>{if(!fired[k]){fired[k]=1;try{f()}catch(e){}}};
+ function frame(now){const t=(now-T0)/1000;
+  if(t>=TEND){cv.remove();return}
+  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;
+  if(t<TI){ /* charge */
+   const p=evaEase((t-TC)/(TI-TC)),g=c.createRadialGradient(cx,cy,0,cx,cy,H*.7);g.addColorStop(0,`rgba(${60+90*p|0},20,${110-40*p|0},1)`);g.addColorStop(1,'#050307');c.fillStyle=g;c.fillRect(0,0,W,H);
+   lines(.12+.35*p,t*.15,p>.6?'#d9c2ff':'#fff');
+   const a=(4+26*p)*dpr,sx=(rnd()-.5)*2*a*(t>TC?1:0),sy=(rnd()-.5)*2*a*(t>TC?1:0);
+   sprite(A[0],cx+sx,cy+sy,1+.05*p,20+70*p,`rgba(${150+100*p|0},${90-60*p|0},255,1)`,.15+.8*p);
+   [[.27,.22,-.14],[.73,.35,.14],[.26,.68,-.1],[.72,.78,.12]].forEach(([x,y,r],j)=>{if(p>j*.2){const k=evaEase((p-j*.2)/.2);txt('ゴゴゴ',W*x+(rnd()-.5)*6*dpr,H*y+(rnd()-.5)*6*dpr,fJP(46+6*Math.sin(t*18+j)),'#d7c4ff','#1a0730',8,r,k)}});
+   if(t<.25)c.fillStyle=`rgba(0,0,0,${1-t/.25})`,c.fillRect(0,0,W,H);
+   once('r',()=>snd('riser'));if(t>1.15)once('r2',()=>snd('riser'));
+  }else if(t<TR){ /* impact */
+   once('b',()=>{snd('boom');snd('hit');try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}});
+   c.fillStyle='#fff';c.fillRect(0,0,W,H);lines(.9,0,'#000');
+   sprite(A[1],cx,cy,1.08,0,'',1,'#000');
+   txt('ドン!!',W/2,H*.83,fJP(96),'#000','#fff',10,-.1);
+  }else{ /* révélation */
+   const lt=t-TR,k=evaBack(lt/.35),pulse=1+.25*Math.sin(lt*7);
+   const g=c.createRadialGradient(cx,cy,0,cx,cy,H*.75);g.addColorStop(0,'#3b2606');g.addColorStop(.5,'#160c1f');g.addColorStop(1,'#030205');c.fillStyle=g;c.fillRect(0,0,W,H);
+   c.save();c.translate(cx,cy);c.rotate(lt*.35);c.globalAlpha=.22;c.fillStyle='#f5c451';for(let i=0;i<14;i++){c.rotate(Math.PI*2/14);c.beginPath();c.moveTo(0,0);c.lineTo(W*1.5,-W*.11);c.lineTo(W*1.5,W*.11);c.closePath();c.fill()}c.restore();
+   lines(.55*(1-evaEase(lt/.9)),0,'#fff');
+   sprite(A[1],cx,cy+Math.sin(lt*2.5)*6*dpr,.62+.4*k,45*pulse,'rgba(245,196,81,1)',0);
+   c.save();c.globalCompositeOperation='lighter';for(const s of SP){const y=(s.y-s.v*lt+H)%H,x=s.x+Math.sin(lt*2+s.p)*12*dpr;c.fillStyle=`rgba(255,${200+40*Math.sin(s.p)|0},120,.85)`;c.beginPath();c.arc(x,y,s.r,0,7);c.fill()}c.restore();
+   if(lt>.18){const a=evaEase((lt-.18)/.2),sc=1+.35*(1-evaEase((lt-.18)/.25));c.save();c.translate(W/2,H*.8);c.scale(sc,sc);txt('ÉVOLUTION !',0,0,fUI(52),'#f5c451','#1a0a00',10,0,a);c.restore()}
+   if(name&&lt>.45)txt(name.toUpperCase(),W/2,H*.8+58*dpr,fUI(26),'#fff','#000',6,0,evaEase((lt-.45)/.3));
+   if(lt<.08){c.fillStyle=`rgba(255,255,255,${1-lt/.08})`;c.fillRect(0,0,W,H)}
+   once('l',()=>snd('levelup'));if(lt>.3)once('tr',()=>snd('trophy'));
+   if(t>TE){c.fillStyle=`rgba(0,0,0,0)`;cv.style.opacity=String(Math.max(0,1-(t-TE)/(TEND-TE)))}
+  }
+  raf=requestAnimationFrame(frame)}
+ raf=requestAnimationFrame(frame);
+ try{mtr('evolution_anime',{to})}catch(e){}
+}
+if(typeof runEvo==='function'){const _r=runEvo;runEvo=function(from,to){const r=_r.apply(this,arguments);if(evaOn())evaPlay(from,to);else try{snd('evolve')}catch(e){}return r}}
+
+/* 26 déc. : « Choisis ton œuf » (fin du quiz Gymonsters).
+   Les 3 créatures proposées sont cachées dans 3 œufs (feu, glace, ombre, foudre selon la lignée).
+   On touche un œuf : il tremble, se fissure, éclot, la forme 1 apparaît. On garde, ou on regarde un autre œuf.
+   Toucher l'écran pendant l'animation passe directement à l'éclosion. */
+const EGGEL={gorille:'feu',taureau:'feu',kangourou:'feu',requin:'glace',aigle:'glace',paresseux:'glace',loup:'ombre',panthere:'ombre',serpent:'ombre',araignee:'ombre',chimpanze:'foudre',lapin:'foudre'};
+const EGGCOL={feu:'255,120,40',glace:'120,200,255',ombre:'170,110,255',foudre:'255,215,80'};
+function eggOf(k){return EGGEL[k]||'ombre'}
+function eggImg(src){return new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src})}
+async function eggHatch(k){
+ document.getElementById('egg')?.remove();
+ const el=document.createElement('div');el.id='egg';el.setAttribute('role','dialog');el.setAttribute('aria-label','Éclosion de ta créature');
+ el.innerHTML=`<canvas></canvas><div class="eggp"></div>`;document.body.appendChild(el);
+ const [E,C]=await Promise.all([eggImg('oeufs/'+eggOf(k)+'.webp'),eggImg('creatures/'+k+'0.png')]);
+ const cv=el.querySelector('canvas'),dpr=Math.min(2,devicePixelRatio||1),W=Math.round(innerWidth*dpr),H=Math.round(innerHeight*dpr);cv.width=W;cv.height=H;
+ const c=cv.getContext('2d'),col=EGGCOL[eggOf(k)],cx=W/2,cy=H*.42,eh=Math.min(H*.36,W*.62),ew=E?eh*E.width/E.height:eh*.75,cs=Math.min(W*.72,H*.4);
+ const reduce=(()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}})();
+ let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ /* fissures : 3 vagues, chacune un trait en zigzag qui part d'un point de la coquille */
+ const CR=[0,1,2].map(i=>{const pts=[];let x=(i-1)*ew*.16+(rnd()-.5)*ew*.08,y=-eh*(.3-.12*i);for(let j=0;j<6;j++){pts.push([x,y]);x+=(rnd()-.5)*ew*.2;x=Math.max(-ew*.3,Math.min(ew*.3,x));y+=eh*(.05+.04*rnd())}return pts});
+ const SP=Array.from({length:60},()=>({a:rnd()*6.28,v:(.4+rnd()*1.1)*Math.min(W,H),r:(1.2+rnd()*2.4)*dpr}));
+ const T0=performance.now(),TH=reduce?.4:1.85;let skip=false,done=false,fired={};
+ const once=(n,f)=>{if(!fired[n]){fired[n]=1;try{f()}catch(e){}}};
+ cv.addEventListener('pointerdown',()=>{skip=true},{passive:true});
+ function bg(glow){const g=c.createRadialGradient(cx,cy,0,cx,cy,H*.7);g.addColorStop(0,`rgba(${col},${.12+.3*glow})`);g.addColorStop(.55,'#120b1c');g.addColorStop(1,'#050308');c.fillStyle=g;c.fillRect(0,0,W,H)}
+ function drawEgg(rot,dy,glow,clip){if(!E)return;c.save();c.translate(cx,cy+dy);c.rotate(rot);c.shadowColor=`rgba(${col},1)`;c.shadowBlur=(18+50*glow)*dpr;
+  if(clip){c.beginPath();clip===1?c.rect(-ew,-eh,ew*2,eh*1.02):c.rect(-ew,eh*.02,ew*2,eh);c.clip()}c.drawImage(E,-ew/2,-eh/2,ew,eh);c.restore()}
+ function cracks(n,rot,glow){c.save();c.translate(cx,cy);c.rotate(rot);c.lineJoin='round';c.lineCap='round';
+  for(let i=0;i<n;i++){const P=CR[i];c.strokeStyle=`rgba(255,250,230,${.75+.25*glow})`;c.shadowColor=`rgba(${col},1)`;c.shadowBlur=14*dpr;c.lineWidth=3.2*dpr;c.beginPath();P.forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));c.stroke()}c.restore()}
+ function panel(){if(done)return;done=true;const p=el.querySelector('.eggp');const nm=(typeof gLine==='function'?gLine(k)[0]:'')||'',an=(GANI[k]||{}).n||'',tg=(GANI[k]||{}).t||'';
+  p.innerHTML=`<b class="eggn">${esc(nm)}</b><span class="egga">${esc(an)}</span><p>${esc(tg)}</p>
+  <button class="btn gold full" data-gz="eggok" data-k="${k}">C’est ma créature !</button><button class="btn ghost full" style="margin-top:8px" data-gz="eggno">Voir un autre œuf</button>`;p.classList.add('on');
+  try{mtr('oeuf_eclos',{k})}catch(e){}}
+ function frame(now){if(!document.getElementById('egg'))return;let t=(now-T0)/1000;if(skip&&t<TH){skip=false;fired={w1:1,w2:1,w3:1};T0x=now-TH*1000}
+  if(typeof T0x!=='undefined')t=(now-T0x)/1000;
+  c.setTransform(1,0,0,1,0,0);
+  if(t<TH){const p=t/TH,glow=p*p;bg(glow);
+   let rot=0;[[.42,'w1'],[.95,'w2'],[1.45,'w3']].forEach(([s,n],i)=>{if(t>=s){once(n,()=>{snd('hit');try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}});const d=t-s;if(d<.35)rot=Math.sin(d*42)*(.09+.03*i)*(1-d/.35)}});
+   const n=t>1.45?3:t>.95?2:t>.42?1:0,s=evaEase(t/.3);c.globalAlpha=s;drawEgg(rot,Math.sin(t*3)*4*dpr,glow,0);cracks(n,rot,glow);c.globalAlpha=1;
+  }else{const lt=t-TH,k2=evaBack(lt/.45);bg(1-evaEase(lt/1.2)*.6);
+   once('pop',()=>{snd('levelup');setTimeout(()=>snd('trophy'),250)});
+   c.save();c.translate(cx,cy);c.rotate(lt*.4);c.globalAlpha=.18*(1-evaEase(lt/2));c.fillStyle=`rgb(${col})`;for(let i=0;i<12;i++){c.rotate(Math.PI/6);c.beginPath();c.moveTo(0,0);c.lineTo(W*1.4,-W*.1);c.lineTo(W*1.4,W*.1);c.closePath();c.fill()}c.restore();
+   const fl=evaEase(lt/.7);if(fl<1){c.globalAlpha=1-fl;drawEgg(-.5*fl,-eh*.9*fl,1,1);drawEgg(.35*fl,eh*.5*fl,1,2);c.globalAlpha=1}
+   if(C){const s=cs*(.4+.6*k2);c.save();c.shadowColor=`rgba(${col},.9)`;c.shadowBlur=30*dpr;c.drawImage(C,cx-s/2,cy-s/2+Math.sin(lt*2.4)*5*dpr,s,s);c.restore()}
+   c.save();c.globalCompositeOperation='lighter';for(const sp of SP){const d=sp.v*evaEase(lt/1.4),a=1-evaEase(lt/1.6);if(a<=0)continue;c.fillStyle=`rgba(${col},${a})`;c.beginPath();c.arc(cx+Math.cos(sp.a)*d,cy+Math.sin(sp.a)*d,sp.r,0,7);c.fill()}c.restore();
+   if(lt<.1){c.fillStyle=`rgba(255,255,255,${1-lt/.1})`;c.fillRect(0,0,W,H)}
+   if(lt>.55)panel()}
+  requestAnimationFrame(frame)}
+ let T0x;requestAnimationFrame(frame);
+}
+(()=>{const st=document.createElement('style');st.textContent=`#egg{position:fixed;inset:0;z-index:99350;background:#050308}#egg canvas{position:absolute;inset:0;width:100%;height:100%}
+#egg .eggp{position:absolute;left:0;right:0;bottom:0;padding:18px 20px calc(22px + env(safe-area-inset-bottom,0px));text-align:center;opacity:0;transform:translateY(20px);transition:opacity .35s,transform .35s;pointer-events:none}
+#egg .eggp.on{opacity:1;transform:none;pointer-events:auto}#egg .eggn{display:block;font:900 30px/1.1 Oswald,Inter,sans-serif;color:#f5c451;letter-spacing:.02em}#egg .egga{display:block;font-size:13px;opacity:.75;margin-top:2px}#egg .eggp p{margin:8px auto 14px;max-width:420px;font-size:15px;opacity:.9}
+#qz .qzc img.qzegg{object-fit:contain;filter:drop-shadow(0 0 10px rgba(255,255,255,.12))}`;document.head.appendChild(st)})();
 
 /* appli mobile (Capacitor) : les liens des e-mails (confirmation, mot de passe) ouvrent la version web, l'appli n'a pas d'adresse joignable */
 function webRet(){try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())return 'https://theolish.github.io/wolfpack-app/gym.html'}catch(e){}return location.origin+location.pathname}

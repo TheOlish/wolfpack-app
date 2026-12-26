@@ -20,7 +20,7 @@ async def main():
       await p.wait_for_timeout(150)
     await p.screenshot(path='g_crea.png')
     print('creas',await p.evaluate("[...document.querySelectorAll('[data-gz=crea]')].map(b=>b.dataset.k).join(',')"))
-    await p.click('#qz [data-gz=crea]');await p.wait_for_timeout(300);await p.screenshot(path='g_recap.png')
+    await p.click('#qz [data-gz=crea]');await p.click('#egg [data-gz=eggok]',timeout=9000);await p.wait_for_timeout(300);await p.screenshot(path='g_recap.png')
     await p.click('#qz [data-gz=go]');await p.wait_for_timeout(4500)
     await p.evaluate("document.querySelectorAll('#nz,#nzr').forEach(n=>n.remove());const e=document.querySelector('#evo');e&&e.classList.remove('on')")
     await p.wait_for_timeout(1500)

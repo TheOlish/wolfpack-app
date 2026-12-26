@@ -37,7 +37,10 @@ const SND={
  victory:()=>{[[392,0],[523,.12],[659,.24],[784,.36]].forEach(([f,t])=>sTone(f,t,.2,'square',.12));sTone(1047,.5,.9,'triangle',.4);sTone(784,.5,.9,'triangle',.25);sTone(523,.5,.9,'triangle',.2)},
  defeat:()=>{sTone(392,0,.3,'triangle',.3);sTone(311,.25,.6,'triangle',.3)},
  chest:()=>{sNoise(0,.45,.22,300,2500);sTone(784,.42,.18,'triangle',.3);sTone(1175,.5,.5,'sine',.25);[1568,2093,2637].forEach((f,i)=>sTone(f,.55+i*.06,.3,'sine',.12))},
- love:()=>{sTone(880,0,.25,'sine',.3);sTone(1109,.12,.35,'sine',.25)}};
+ love:()=>{sTone(880,0,.25,'sine',.3);sTone(1109,.12,.35,'sine',.25)},
+ riser:()=>{sNoise(0,1.3,.45,150,6000);sTone(110,0,1.3,'sawtooth',.08,880);sTone(220,.2,1.1,'sine',.2,1760)},
+ boom:()=>{sTone(110,0,1.2,'sine',1.0,32);sTone(55,0,1.4,'sine',.8,30);sNoise(0,.5,.5,2000,120)},
+ hit:()=>{sTone(180,0,.18,'sine',.9,60);sNoise(0,.12,.35,3000,800)}};
 let SNL={};
 function snd(k){if(!sndOn()||document.visibilityState==='hidden'||!SND[k])return;const now=Date.now();if(SNL[k]&&now-SNL[k]<120)return;SNL[k]=now;
  const c=sndCtx();if(!c)return;if(c.state==='suspended')c.resume().catch(()=>{});try{SND[k]();if(window.__SNDT)window.__SNDT.push(k)}catch(e){if(window.__SNDT)window.__SNDT.push('ERR:'+k+':'+e.message)}}
@@ -46,7 +49,7 @@ function snd(k){if(!sndOn()||document.visibilityState==='hidden'||!SND[k])return
 /* bandeau du haut : niveau, trophée, XP (le son part quand le bandeau s'affiche, pas quand il est mis en file) */
 if(typeof aNext==='function'){const _n=aNext;aNext=function(){const r=_n.apply(this,arguments);try{const el=document.getElementById('arc');if(el&&el.className==='on'){const h=el.innerHTML;
  snd(/LEVEL UP/.test(h)?'levelup':/TROPHÉE DÉBLOQUÉ/.test(h)?'trophy':/\+\d+ XP/.test(h)?'xp':'quest')}}catch(e){}return r}}
-if(typeof runEvo==='function'){const _e=runEvo;runEvo=function(){snd('evolve');return _e.apply(this,arguments)}}
+/* évolution : les sons sont joués par evo_anime.js (séquence anime) */
 if(typeof vrShow==='function'){const _v=vrShow;vrShow=function(last){try{snd(last&&last.me>=last.op?'victory':'defeat')}catch(e){}return _v.apply(this,arguments)}}
 if(typeof szModal==='function'){const _z=szModal;szModal=function(){snd('chest');return _z.apply(this,arguments)}}
 if(typeof toast==='function'){const _t=toast;toast=function(m){try{if(/^Quête validée/.test(m))snd('quest');else if(/^Envoyé 💌/.test(m))snd('love')}catch(e){}return _t.apply(this,arguments)}}
