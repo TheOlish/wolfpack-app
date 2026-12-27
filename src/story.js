@@ -44,9 +44,9 @@ function styFill(tx,V){let miss=false;
  return miss?null:s}
 function styLine(r,V){const a=styFill(r.texte,V);if(a!=null)return a;if(r.secours)return styFill(r.secours,V);return null}
 /* --- qui parle --- */
-function styWho(id,C){if(id==='nezumi')return {n:'Maître Nezumi',img:'nz-content.webp',kind:'nz'};if(id==='ombre')return {n:'L’Ombre',img:SPR_IMG[Math.max(0,Math.min(SPR_IMG.length-1,(S.st&&S.st.lvl)|0))],kind:'ombre'};
+function styWho(id,C){if(id==='nezumi')return {n:'Maître Nezumi',img:'nz-full.webp',kind:'nz'};if(id==='ombre')return {n:'L’Ombre',img:SPR_IMG[Math.max(0,Math.min(SPR_IMG.length-1,(S.st&&S.st.lvl)|0))],kind:'ombre'};
  const B=VOY_BOSS.find(b=>b.id===id);if(B)return {n:C&&C.gardien&&C.gardien.id===id?C.gardien.nom:B.n,img:`voyage/boss/${B.id}.webp`,fb:`creatures/${B.l}4.png`,kind:'boss'};
- return {n:id.split('_')[0].replace(/^./,c=>c.toUpperCase()),img:'',kind:'pnj'}}
+ return {n:id.split('_')[0].replace(/^./,c=>c.toUpperCase()),img:`voyage/pnj/${id}.webp`,kind:'pnj'}}
 /* --- la scène --- */
 function styPlay(o){try{if(o&&o.kind!=='porte')localStorage.setItem(LK+'_evd',today())}catch(e){}return styPlay0.apply(this,arguments)}
 function styPlay0(o){/* o = {k, kind, lines:[{qui,texte,secours}], question?, choix?, onEnd?} */
@@ -62,7 +62,7 @@ function styPlay0(o){/* o = {k, kind, lines:[{qui,texte,secours}], question?, ch
  function portrait(id){const w=styWho(id,C);if(cur===id)return;cur=id;img.onerror=null;
   if(w.fb)img.onerror=()=>{img.onerror=null;img.src=w.fb;img.classList.add('vbph')};img.classList.remove('vbph');img.src=w.img||'nz-content.webp';
   el.dataset.kind=w.kind;img.parentElement.classList.remove('in');void img.parentElement.offsetWidth;img.parentElement.classList.add('in');
-  if(w.kind==='boss'){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');try{snd('hit')}catch(e){}}}
+  if(w.kind==='boss'){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake');try{snd('boom');setTimeout(()=>snd('hit'),120)}catch(e){}}}
  function show(id,t){const w=styWho(id,C);portrait(id);nm.textContent=w.n;full=t;tp.textContent='';let j=0;clearInterval(typing);
   typing=setInterval(()=>{j+=2;tp.textContent=full.slice(0,j);if(j>=full.length){clearInterval(typing);typing=null}},28)}
  function next(){if(typing){clearInterval(typing);typing=null;tp.textContent=full;return}
@@ -80,6 +80,8 @@ function styPlay0(o){/* o = {k, kind, lines:[{qui,texte,secours}], question?, ch
  next();try{mtr('histoire_scene',{ch:o.k+1,kind:o.kind})}catch(e){}}
 /* --- quand jouer quoi --- */
 function styBusy(){return !!document.querySelector('#evo.on,#eva,#egg,#qz,#nz,#bilp,#vr,#vbw,#vbs,#story,#hw,#obp,#dp,#trs,#motd,#rgc,#voy')||(typeof S!=='undefined'&&S.cur&&S.view==='sess')}
+/* le fil de l'Ombre après le chapitre n (1 à 11) */
+function styOmb(n){try{return (STORY_OMBRE.apres[n]||[])}catch(e){return []}}
 function styKey(k,kind){return (k+1)+':'+kind}
 /* la carte « Boss vaincu » attend la scène de victoire */
 function styWinPending(kk){return styOn()&&!!styCh(kk)&&!STY.seen[styKey(kk,'victoire')]}
@@ -89,12 +91,12 @@ function styCheck(){try{if(window.__noStory||(typeof j1Day==='function'&&j1Day()
  const k=voyCurK(),C=styCh(k),P=styCh(k-1);
  if(k>=11&&(STY.seen[styKey(11,'rencontre')]||k>11)){if(k===11||STY.seen[styKey(11,'victoire')]||STY.seen[styKey(11,'fuite')]){if(styEpreuve()){STY_SHOWN=true;return}}}
  if(P){const b=voyBlock(k-1);const kind=b.win?'victoire':'fuite';if(!STY.seen[styKey(k-1,'victoire')]&&!STY.seen[styKey(k-1,'fuite')]){STY_SHOWN=true;STY.seen[styKey(k-1,kind)]=today();stySave();
-   styPlay({k:k-1,kind,lines:P[kind],onEnd:()=>{if(b.win)try{voyWinCheck()}catch(e){}}});return}}
+   styPlay({k:k-1,kind,lines:P[kind].concat(styOmb(k)),onEnd:()=>{if(b.win)try{voyWinCheck()}catch(e){}}});return}}
  if(!C)return;
  if(!STY.seen[styKey(k,'rencontre')]){STY_SHOWN=true;STY.seen[styKey(k,'rencontre')]=today();stySave();
-  styPlay({k,kind:'rencontre',lines:C.rencontre.repliques,question:C.rencontre.question,choix:C.rencontre.choix});return}
+  styPlay({k,kind:'rencontre',lines:(k===0&&typeof STORY_OMBRE!=='undefined'?STORY_OMBRE.prologue:[]).concat(C.rencontre.repliques),question:C.rencontre.question,choix:C.rencontre.choix});return}
  const b=voyBlock(k);if(b.win&&!STY.seen[styKey(k,'victoire')]){STY_SHOWN=true;STY.seen[styKey(k,'victoire')]=today();stySave();
-  styPlay({k,kind:'victoire',lines:C.victoire,onEnd:()=>{try{voyWinCheck()}catch(e){}}})}}catch(e){}}
+  styPlay({k,kind:'victoire',lines:C.victoire.concat(styOmb(k+1)),onEnd:()=>{try{voyWinCheck()}catch(e){}}})}}catch(e){}}
 setInterval(styCheck,2500);
 /* provocation : à partir du 14e jour, à l'ouverture de la carte */
 if(typeof voyOpen==='function'){const _v=voyOpen;voyOpen=function(){const r=_v.apply(this,arguments);try{if(!styOn())return r;const k=voyCurK(),C=styCh(k),b=voyBlock(k);
@@ -113,7 +115,7 @@ if(typeof runEvo==='function'){const _r=runEvo;runEvo=function(from,to){const n=
 /* --- l'épreuve de l'Ombre : dernière semaine du chapitre 12 (et tant qu'elle n'est pas réussie) --- */
 function styEpreuve(){if(typeof STORY_EPREUVE==='undefined'||STY.final)return false;const k=voyCurK();if(k<11)return false;const b=voyBlock(11),from=addD(b.a,21);if(today()<from)return false;
  const E=STORY_EPREUVE,F=STORY_CH[11]&&STORY_CH[11].final_ombre,bg=`background-color:#0a0410;background-image:url('voyage/r5.webp')`;
- if(!STY.seen.defi){STY.seen.defi=today();stySave();styPlay({kind:'defi',label:'L’ÉPREUVE DE L’OMBRE',bg,lines:(F?F.repliques.concat(F.combat):[]).concat(E.defi.repliques)});return true}
+ if(!STY.seen.defi){STY.seen.defi=today();stySave();styPlay({kind:'defi',label:'L’ÉPREUVE DE L’OMBRE',bg,lines:(typeof STORY_OMBRE!=='undefined'?STORY_OMBRE.avant_finale:[]).concat(F?F.repliques.concat(F.combat):[],E.defi.repliques)});return true}
  let done=0;try{done=voyDates(STY.seen.defi,today()).length}catch(e){}
  if(!done){styPlay({kind:'attente',label:'L’ÉPREUVE DE L’OMBRE',bg,lines:E.en_attente.repliques});return true}
  const v=styVoie()||'honneur',fin=E.fins_par_voie[v];STY.final={voie:v,titre:fin.titre,at:today()};stySave();
@@ -130,8 +132,8 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 #story .sty-por{position:absolute;left:6%;right:6%;top:calc(9% + env(safe-area-inset-top,0px));height:48%;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
 #story .sty-por img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.7))}
 #story[data-kind=boss] .sty-por img{filter:drop-shadow(0 0 22px rgba(255,70,70,.55)) drop-shadow(0 10px 24px rgba(0,0,0,.7))}
-#story[data-kind=nz] .sty-por{left:22%;right:22%;top:24%;height:34%}#story[data-kind=ombre] .sty-por img{filter:brightness(0) drop-shadow(0 0 18px rgba(155,92,255,.9))}
-#story .sty-por.in{animation:styPop .45s cubic-bezier(.2,1.5,.4,1) both}#story.shake{animation:styShake .35s both}
+#story[data-kind=nz] .sty-por,#story[data-kind=pnj] .sty-por{left:20%;right:20%;top:20%;height:38%}#story[data-kind=ombre] .sty-por img{filter:brightness(0) drop-shadow(0 0 18px rgba(155,92,255,.9))}
+#story .sty-por.in{animation:styPop .45s cubic-bezier(.2,1.5,.4,1) both}#story.shake{animation:styShake .6s both}
 #story .sty-skip{position:absolute;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:3;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:16px;padding:6px 12px;font:700 13px Inter,sans-serif}
 #story .sty-ch{position:absolute;left:14px;top:calc(16px + env(safe-area-inset-top,0px));font:800 11px Inter,sans-serif;letter-spacing:.1em;color:#ffb3a1;text-shadow:0 1px 4px #000}
 #story .sty-box{position:absolute;left:12px;right:12px;bottom:calc(18px + env(safe-area-inset-bottom,0px));min-height:118px;padding:16px 18px 22px;border-radius:18px;background:rgba(10,6,16,.9);border:2px solid #f5c451;box-shadow:0 0 0 4px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.6);cursor:pointer}
@@ -145,6 +147,6 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 #story .sty-c:nth-child(2){animation-delay:.08s}#story .sty-c:nth-child(3){animation-delay:.16s}#story .sty-c:active{border-color:#f5c451;background:#2a1a00}
 @keyframes styIn{from{opacity:0}to{opacity:1}}@keyframes styOut{to{opacity:0}}
 @keyframes styPop{from{opacity:0;transform:scale(.7) translateY(20px)}to{opacity:1;transform:none}}
-@keyframes styShake{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
+@keyframes styShake{0%,100%{transform:none}10%{transform:translate(-12px,6px)}20%{transform:translate(10px,-8px)}30%{transform:translate(-9px,5px)}45%{transform:translate(7px,-4px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
 @keyframes stySl{0%{opacity:.9}100%{opacity:0}}@keyframes styPan{to{transform:scale(1.12) translateX(-2%)}}@keyframes styBlink{50%{opacity:.2}}
 @media (prefers-reduced-motion: reduce){#story,#story *{animation:none!important}}`;document.head.appendChild(st)})();
