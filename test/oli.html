@@ -4003,7 +4003,7 @@ window.moisShow=moisShow;window.moisPrev=moisPrev;
 
 /* annee.js — « Ton année Gymonsters », le rembobinage façon story (27 déc.)
    Des écrans plein écran, un chiffre fort par écran, on touche pour avancer.
-   Quand : une fois, entre le 28 déc. et le 10 janv., à l'accueil calme (Gymonsters : 21 jours d'ancienneté).
+   Quand : une fois, entre le 1er et le 14 janv. (l'année entière est bouclée), à l'accueil calme (Gymonsters : 21 jours d'ancienneté).
    Toujours dans le menu « Mon année ». */
 const AN_K=()=>LK+'_annee';
 function anYear(){const t=today(),y=+t.slice(0,4),m=+t.slice(5,7);return m===1?y-1:y}
@@ -4077,8 +4077,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.c
  if(a==='share'){clearTimeout(AN.tm);b.disabled=true;try{const blob=await anCard();if(!blob)return;const file=new File([blob],'gymonsters-annee.png',{type:'image/png'});try{mtr('annee_partage')}catch(x){}
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'Gymonsters',text:'Mon année sur Gymonsters !'});return}catch(x){if(x&&x.name==='AbortError')return}}
   const l=document.createElement('a');l.href=URL.createObjectURL(blob);l.download='gymonsters-annee.png';document.body.appendChild(l);l.click();l.remove();toast('Carte enregistrée : partage-la en story !')}finally{b.disabled=false}}},true);
-/* quand : du 28 déc. au 10 janv., une fois ; le bilan du mois attend le lendemain */
-function anDue(){try{if(VIEW||(APP==='gym'&&!ME))return false;const t=today(),md=t.slice(5);if(!(md>='12-28'||md<='01-10'))return false;if(localStorage.getItem(AN_K())===String(anYear()))return false;
+/* quand : du 1er au 14 janv., une fois ; le bilan du mois attend le lendemain */
+function anDue(){try{if(VIEW||(APP==='gym'&&!ME))return false;const t=today(),md=t.slice(5);if(!(md>='01-01'&&md<='01-14'))return false;if(localStorage.getItem(AN_K())===String(anYear()))return false;
  if(APP==='gym'){const s=(typeof GCFG!=='undefined'&&GCFG.start)||'';if(!s||addD(s,21)>t)return false}
  const o=anStats(anYear());return o.ses>=3||o.q>=20}catch(e){return false}}
 setInterval(()=>{try{if(AN||document.querySelector('#evo.on,#eva,#egg,#qz,#nz,#bilp,#vr,#vbw,#vbs,#story,#hw,#obp,#dp,#trs,#motd,#rgc,#voy,#mois,#mobq,#acc')||(S.cur&&S.view==='sess')||S.view!=='home')return;
