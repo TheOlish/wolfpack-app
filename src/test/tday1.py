@@ -1,5 +1,5 @@
 # Audit du premier jour : un nouveau joueur fait le quiz, puis on note tout ce qui s'ouvre tout seul
-import asyncio,json,sys
+import asyncio,json,sys,os
 src=open('tdar.py').read();exec(src[:src.index('async def main():\n  async with')])
 WHEN=sys.argv[1] if len(sys.argv)>1 else '2026-12-28T19:00:00'
 OV="#nz,#story,#bilp,#egg,#eva,#evo.on,#vr,#hw,#obp,#dp,#motd,#rgc,#voy,#vbw,#vbs,#trs,#szm,#ntp,#notif,#pzm,.modal.on"
@@ -43,6 +43,8 @@ async def main():
       print('==',lbl);[print(f'  {x[0]/1000:5.1f}s',x[1]) for x in seen]
       if not seen: print('  (rien ne s’ouvre)')
     await watch('j1')
+    if os.environ.get('DUMP'):
+      print(await p.evaluate("""[...document.querySelectorAll('#app .wrap > *')].map(e=>e.tagName.toLowerCase()+'.'+[...e.classList].join('.')+' '+Math.round(e.getBoundingClientRect().height)+'px : '+(e.innerText||'').replace(/\\n/g,' | ').slice(0,70)).join('\\n')"""));await p.set_viewport_size({'width':390,'height':844});await p.clock.run_for(600);await p.screenshot(path='/tmp/h_gym1.png');await p.evaluate('scrollTo(0,560)');await p.clock.run_for(300);await p.screenshot(path='/tmp/h_gym2.png');return
     print('CARTE',(await p.evaluate("document.querySelector('.voyc')?.innerText||''")).replace('\n',' | '))
     # la première séance
     await p.evaluate("document.querySelector('#nav [data-v=plan]').click()");await p.clock.run_for(400)
