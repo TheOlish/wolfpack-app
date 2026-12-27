@@ -89,7 +89,7 @@ function moisShow(ym,manual){ym=ym||moisPrev();const R=moisRange(ym),P=moisPick(
 function moisDue(){try{if(VIEW||(APP==='gym'&&!ME))return false;const t=today();if(+t.slice(8,10)>7)return false;const ym=moisPrev();if(localStorage.getItem(MOIS_K())===ym)return false;
  if(APP==='gym'){const s=(typeof GCFG!=='undefined'&&GCFG.start)||'';if(!s||addD(s,21)>t)return false}
  return moisPick(ym).length>=1}catch(e){return false}}
-const moisBusy=()=>!!document.querySelector('#evo.on,#eva,#egg,#qz,#nz,#bilp,#vr,#vbw,#vbs,#story,#hw,#obp,#dp,#trs,#motd,#rgc,#voy,#mois,#mobq,#acc')||(S.cur&&S.view==='sess')||S.view!=='home';
+const moisBusy=()=>!!document.querySelector('#evo.on,#eva,#egg,#qz,#nz,#bilp,#vr,#vbw,#vbs,#story,#hw,#obp,#dp,#trs,#motd,#rgc,#voy,#mois,#mobq,#annee,#acc')||(S.cur&&S.view==='sess')||S.view!=='home';
 setInterval(()=>{try{if(moisBusy())return;if(moisDue()){localStorage.setItem(MOIS_K(),moisPrev());moisShow(moisPrev());return}baseCheck()}catch(e){}},3000);
 /* ---- points de départ ---- */
 function baseNeeded(){const ks=[];try{let act=[];if(APP==='gym')act=(GCFG.quests||[]);else if(APP==='oli')act=['cig'];

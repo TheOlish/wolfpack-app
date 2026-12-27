@@ -79,7 +79,7 @@ function styPlay0(o){/* o = {k, kind, lines:[{qui,texte,secours}], question?, ch
   else if(a==='skip'){clearInterval(typing);typing=null;if(phase==='lines'&&o.question&&o.choix){i=lines.length;ask()}else end()}});
  next();try{mtr('histoire_scene',{ch:o.k+1,kind:o.kind})}catch(e){}}
 /* --- quand jouer quoi --- */
-function styBusy(){return !!document.querySelector('#evo.on,#eva,#egg,#qz,#nz,#bilp,#mois,#mobq,#vr,#vbw,#vbs,#story,#hw,#obp,#dp,#trs,#motd,#rgc,#voy')||(typeof S!=='undefined'&&S.cur&&S.view==='sess')}
+function styBusy(){return !!document.querySelector('#evo.on,#eva,#egg,#qz,#nz,#bilp,#mois,#mobq,#annee,#vr,#vbw,#vbs,#story,#hw,#obp,#dp,#trs,#motd,#rgc,#voy')||(typeof S!=='undefined'&&S.cur&&S.view==='sess')}
 /* le fil de l'Ombre après le chapitre n (1 à 11) */
 function styOmb(n){try{return (STORY_OMBRE.apres[n]||[])}catch(e){return []}}
 function styKey(k,kind){return (k+1)+':'+kind}

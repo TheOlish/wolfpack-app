@@ -9,6 +9,8 @@ function chKm(c){const q=parseFloat(String(c.q||'').replace(',','.'))||0;if(!q)r
  const lv=String(c.lv||'').trim().replace(',','.'),m=lv.match(/^(\d{1,2})\s*[:'’h]\s*(\d{1,2})/);if(m){const p=+m[1]+(+m[2])/60;return p>=2.5&&p<=15?q/p:0}
  const v=parseFloat(lv);return v>=3&&v<=30?q*v/60:0}
 function chRunTarget(n){let t=5,pk=5;for(let i=2;i<=n;i++){if(i%4===0)t=pk*.8;else{const was=pk;pk=Math.min(42.2,pk*1.1);if(was<21.1&&pk>21.1)pk=21.1;t=pk}}return t>=21.1&&(t===21.1||t===42.2)?t:Math.round(t*2)/2}
+/* 27 déc. : le palier ne monte qu'après une semaine réussie (les semaines ratées gardent le même objectif) */
+function chRunIdx(){const cur=chWk();let n=1;for(const [d,q] of Object.entries(S.quests||{})){if(d<cur&&q&&q.ch&&q.ch.ok_run)n++}return n}
 const chRunGoal=t=>t>=42.2?'Marathon sur la semaine !':t>=21.1?'Semi-marathon sur la semaine ! Prochain cap : 42,2 km.':`Cap : semi-marathon sur la semaine (21,1 km), puis marathon (42,2 km).`;
 function chRecords(){const a=chWk(),b=iso(new Date(new Date(a+'T12:00').getTime()+7*864e5));let n=0;const seen=[];
  for(const l of doneLogs().filter(l=>l.date>=a&&l.date<b)){for(const [k,e] of Object.entries(l.ex||{})){if(!e||e.alt)continue;const ss=doneSets(e).filter(s=>num(s.kg)>0&&num(s.reps)>0);if(!ss.length)continue;const best=Math.max(...ss.map(setE1));
@@ -22,7 +24,7 @@ const CHDEF=APP==='gym'?[
 ]:APP==='fre'?[
  {k:'veg',t:'Des légumes 5 jours sur 7',u:'jours',tgt:()=>5,val:d=>{const a=chWk();let n=0;for(let i=0;i<7;i++){const q=S.quests[iso(new Date(new Date(a+'T12:00').getTime()+i*864e5))];if(q&&q.vert)n++}return n},how:'Se remplit tout seul : coche ta quête « Manger du vert » chaque jour où il y a des légumes dans ton assiette.'},CHREC
 ]:[
- {k:'run',t:'Course de la semaine',u:'km',tgt:chRunTarget,val:d=>Math.round((chWeekLogs().reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m==='Tapis'||c.m==='Course').reduce((x,c)=>x+chKm(c),0),0)+(num(d.runx)||0))*10)/10,runx:1,how:'Tapis et course en séance comptent tout seuls (durée × vitesse). Ajoute ici tes sorties hors séance.',goal:1},
+ {k:'run',t:'Course de la semaine',u:'km',tgt:()=>chRunTarget(chRunIdx()),val:d=>Math.round((chWeekLogs().reduce((a,l)=>a+(l.cardio||[]).filter(c=>c.m==='Tapis'||c.m==='Course').reduce((x,c)=>x+chKm(c),0),0)+(num(d.runx)||0))*10)/10,runx:1,how:'Tapis et course en séance comptent tout seuls (durée × vitesse). Ajoute ici tes sorties hors séance.',goal:1},
  {k:'vege',t:'Une journée 100 % végétale',u:'jour',tgt:()=>1,val:d=>d.vege||0,man:1,how:'Aucun produit d’origine animale de la journée : ni viande, ni poisson, ni œufs, ni produits laitiers, ni miel. Appuie sur le bouton le soir venu.'}
 ];
 /* défis retirés : leur XP déjà gagnée reste, et ils comptent encore au duel des semaines d'avant le retrait */
