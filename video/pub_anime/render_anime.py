@@ -78,29 +78,41 @@ def s1(t):
     vign(fr, .8); cap(fr, t, 'j1', ['JOUR 1.'], 300, 150, t0=.35, font=DG); return fr
 T.append(('s1', scene('s1', 2.5, s1)))
 
-# 2 · l'appli : écran d'accueil puis l'œuf qui éclot (vraies images de l'appli)
+# 2 · vue par-dessus l'épaule : l'écran du téléphone montre la vraie appli
 SPL = cv2.cvtColor(cv2.imread(R + 'video/cap/01_splash.jpg'), cv2.COLOR_BGR2RGB)
-def phone(img, w=640):
-    h = int(img.shape[0] * w / img.shape[1]); s = cv2.resize(img, (w, h), interpolation=cv2.INTER_AREA)
-    b = 18; im = Image.new('RGBA', (w + 2 * b, h + 2 * b), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
-    d.rounded_rectangle([0, 0, im.width - 1, im.height - 1], 70, fill=(22, 20, 30, 255), outline=(120, 100, 170, 255), width=4)
-    m = Image.new('L', (w, h), 0); ImageDraw.Draw(m).rounded_rectangle([0, 0, w - 1, h - 1], 56, fill=255)
-    im.paste(Image.fromarray(s), (b, b), m); return np.array(im)
-PH = phone(SPL)
+QZ = cv2.cvtColor(cv2.imread(R + 'video/cap/02_quiz.jpg'), cv2.COLOR_BGR2RGB)
+EPA = load('p2_epaule'); QUAD = np.load(K + 'p2_quad.npy')
+MSK = cv2.GaussianBlur(cv2.dilate(cv2.imread(K + 'p2_mask.png', 0), np.ones((9, 9), np.uint8)), (5, 5), 0).astype(np.float32)[..., None] / 255
+_mx = np.maximum(EPA[..., 0], EPA[..., 2]); EPA[..., 1] = np.minimum(EPA[..., 1], _mx + 6)  # despill vert
+SW, SH = 780, 1688
 EGG = rgba_file(R + 'oeuf.png', 520); WOLF = rgba_file(R + 'creatures/loup0.png', 640)
-BG2 = (np.zeros((H, W, 3)) + (14, 10, 26)).astype(np.uint8); g2 = np.exp(-(((xx - W / 2) / 650) ** 2 + ((yy - H * .55) / 750) ** 2))
-BG2 = (BG2 + g2[..., None] * np.array([70, 45, 150])).clip(0, 255).astype(np.uint8)
-def s2(t):
-    fr = BG2.copy()
-    if t < 1.3:
-        put(fr, PH, W / 2, 1180 + 60 * (1 - ease(t / .4)), sc=.80 + .03 * t, al=ease(t / .25))
+yy2, xx2 = np.mgrid[0:SH, 0:SW].astype(np.float32)
+SBG = (np.zeros((SH, SW, 3)) + (14, 10, 26) + np.exp(-(((xx2 - SW / 2) / 420) ** 2 + ((yy2 - SH * .55) / 600) ** 2))[..., None] * np.array([70, 45, 150])).clip(0, 255).astype(np.uint8)
+def screen(t):
+    if t < 1.0: return cv2.resize(SPL, (SW, SH), interpolation=cv2.INTER_AREA)
+    if t < 1.5: return cv2.resize(QZ, (SW, SH), interpolation=cv2.INTER_AREA)
+    sc = SBG.copy(); u = t - 1.5
+    if u < .8:
+        def put2(img, rgba, cx, cy, s_):
+            r = cv2.resize(rgba, (int(rgba.shape[1] * s_), int(rgba.shape[0] * s_))); hh, ww = r.shape[:2]
+            x0, y0 = int(cx - ww / 2), int(cy - hh / 2); al = r[..., 3:4] / 255.
+            img[y0:y0 + hh, x0:x0 + ww] = (img[y0:y0 + hh, x0:x0 + ww] * (1 - al) + r[..., :3] * al).astype(np.uint8)
+        put2(sc, EGG, SW / 2 + 16 * np.sin(u * 45) * (u > .3), SH * .55, 1.1)
     else:
-        u = t - 1.3; sx = 14 * np.sin(u * 40) * (u < .7)
-        if u < .75: put(fr, EGG, W / 2 + sx, 1060, sc=.9 + .1 * ease(u / .3), al=ease(u / .15))
-        else:
-            v = u - .75; tint(fr, (255, 255, 255), max(0, 1 - v / .25))
-            put(fr, WOLF, W / 2, 1060, sc=.6 + .4 * back(v / .35))
-    cap(fr, t, 'tel', ["J'AI TÉLÉCHARGÉ", 'UN JEU.'], 270, 112, t0=.2); return fr
+        v = u - .8; r = cv2.resize(WOLF, None, fx=1.1 * (.6 + .4 * back(v / .35)), fy=1.1 * (.6 + .4 * back(v / .35)))
+        hh, ww = r.shape[:2]; x0, y0 = int(SW / 2 - ww / 2), int(SH * .55 - hh / 2)
+        xa, ya = max(0, x0), max(0, y0); xb, yb = min(SW, x0 + ww), min(SH, y0 + hh); rr = r[ya - y0:yb - y0, xa - x0:xb - x0]; al = rr[..., 3:4] / 255.
+        sc[ya:yb, xa:xb] = (sc[ya:yb, xa:xb] * (1 - al) + rr[..., :3] * al).astype(np.uint8)
+        tint(sc, (255, 255, 255), max(0, 1 - v / .25))
+    return sc
+SRC = np.float32([[0, 0], [SW, 0], [SW, SH], [0, SH]]); HM = cv2.getPerspectiveTransform(SRC, QUAD)
+def s2(t):
+    sc = screen(t); wp = cv2.warpPerspective(sc, HM, (W, H)).astype(np.float32)
+    fr = EPA.astype(np.float32) * (1 - MSK) + wp * MSK
+    glow = cv2.GaussianBlur(cv2.resize(wp, (W // 4, H // 4)), (0, 0), 18); glow = cv2.resize(glow, (W, H))
+    fr = (fr + glow * .35 * (1 - MSK)).clip(0, 255).astype(np.uint8)
+    fr = kb(fr, 1.0 + .07 * ease(t / 3.0), -25 * ease(t / 3.0), -20 * ease(t / 3.0)); vign(fr, .5)
+    cap(fr, t, 'tel', ["J'AI TÉLÉCHARGÉ", 'UN JEU.'], 260, 108, t0=.2); return fr
 T.append(('s2', scene('s2', 3.0, s2)))
 
 def quest(fr, t, key, label, t0=.35):
@@ -151,6 +163,8 @@ def s8(t):
 T.append(('s8', scene('s8', 2.0, s8)))
 
 # 7 · fin : logo + œufs
+BG2 = (np.zeros((H, W, 3)) + (14, 10, 26)).astype(np.uint8); g2 = np.exp(-(((xx - W / 2) / 650) ** 2 + ((yy - H * .55) / 750) ** 2))
+BG2 = (BG2 + g2[..., None] * np.array([70, 45, 150])).clip(0, 255).astype(np.uint8)
 EGGS = [rgba_file(R + 'oeufs/' + n + '.webp', 300) for n in ['feu', 'glace', 'foudre', 'ombre']]
 def s9(t):
     fr = BG2.copy(); tint(fr, (255, 255, 255), max(0, 1 - t / .25))
