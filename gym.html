@@ -4066,7 +4066,7 @@ async function eggHatch(k){
    - Le chemin : un point par étape. Gymonsters = niveaux (LV 1 → 40). Oli et Fré = séances terminées (leurs évolutions en dépendent).
    - Les portes : Maître Nezumi garde chaque évolution (Gymonsters LV 6/12/19/27 ; Oli/Fré = séances de chaque statut).
      À la dernière porte, Nezumi est possédé par l'Ombre. Porte atteinte + conditions remplies → on la touche pour évoluer.
-   - Les boss : un par bloc de 28 jours depuis le début (S.cfg.start). Battu avec 75 % des séances prévues du bloc
+   - Les boss : un par bloc de 28 jours depuis le début (S.cfg.start). Battu avec 2/3 des séances prévues du bloc (75 % jusqu'au 27 déc. ; simulation : trop dur pour débutants et reprises)
      (objectif de la semaine × 4, jours de pause retirés, arrondi en dessous). Raté = rien de perdu, le chapitre suivant arrive.
    Aucun point, aucune XP, rien du duel ne change : tout est calculé à partir des séances déjà enregistrées. */
 const VOY_SP=96;
@@ -4111,7 +4111,7 @@ function voyDates(a,b){const out=[];try{if(VOY_GYM()&&typeof grCounted==='functi
  const per={};return out.sort().filter(d=>(per[d]=(per[d]||0)+1)<=2)}
 function voyPause(a,b){try{if(typeof pzDays!=='function')return 0;return Math.max(0,pzDays(b)-pzDays(a))}catch(e){return 0}}
 function voyBlock(k){const st=voyStart(),a=addD(st,28*k),b=addD(a,27),td=today(),O=voyO(),pz=voyPause(a,b<td?b:td);
- const need=Math.max(1,Math.floor(.75*O*Math.max(0,28-pz)/7)),done=voyDates(a,b).length,B=VOY_BOSS[k%VOY_BOSS.length];
+ const need=Math.max(1,Math.floor(2/3*O*Math.max(0,28-pz)/7+1e-9)),done=voyDates(a,b).length,B=VOY_BOSS[k%VOY_BOSS.length];
  const left=Math.max(0,Math.round((new Date(b+'T12:00')-new Date(td+'T12:00'))/864e5)+1);
  return {k,a,b,need,done,B,win:done>=need,over:td>b,left}}
 function voyCurK(){const st=voyStart();return Math.max(0,Math.floor((new Date(today()+'T12:00')-new Date(st+'T12:00'))/864e5/28))}
@@ -4165,7 +4165,7 @@ function voyBest(){document.getElementById('vbs')?.remove();const cur=voyCurK();
   h+=`<div class="vbr ${st}"><span class="vbi">${st==='avenir'?'<span class="vbq">?</span>':vbImg(B)}</span><span><small>Chapitre ${k+1} · dès le ${esc(vbDate(b.a))}</small><b>${st==='avenir'?'Boss inconnu':esc(B.n)}</b>
    <em>${st==='win'?`Vaincu · ${b.done}/${b.need} séances`:st==='fui'?`S’est échappé (${b.done}/${b.need}). Rien de perdu.`:st==='cur'?`En cours · ${b.done}/${b.need} séances · reste ${b.left} j`:'Se révèle au début de son chapitre'}</em>${(()=>{try{const c=STY.ch[k+1];const seen=STY.seen[(k+1)+':rencontre'];return (c?`<em class="vbch">Ta réponse : « ${esc(c.t)} »</em>`:'')+(seen&&st!=='avenir'?`<button class="mini vbre" data-styre="${k}">▶ Revoir la rencontre</button>`:'')}catch(e){return ''}})()}</span></div>`}
  const el=document.createElement('div');el.id='vbs';el.setAttribute('role','dialog');el.setAttribute('aria-label','Bestiaire');
- el.innerHTML=`<div class="hwbox"><h2 style="margin:0 0 4px">⚔️ Bestiaire</h2><p class="sm mut" style="margin:0 0 10px">Un boss tous les 28 jours. Pour le battre : 75 % de tes séances prévues sur son chapitre (${voyBlock(cur).need} pour celui-ci, jours de pause retirés). Raté ? Rien de perdu.</p>${h}
+ el.innerHTML=`<div class="hwbox"><h2 style="margin:0 0 4px">⚔️ Bestiaire</h2><p class="sm mut" style="margin:0 0 10px">Un boss tous les 28 jours. Pour le battre : les deux tiers de tes séances prévues sur son chapitre (${voyBlock(cur).need} pour celui-ci, jours de pause retirés). Raté ? Rien de perdu.</p>${h}
   <button class="btn ghost full" style="margin-top:10px" data-vbs="close">Fermer</button></div>`;document.body.appendChild(el)}
 /* --- boss vaincu : la fête, une fois par chapitre --- */
 function voyWinCheck(){try{if(!voyOn()||VIEW||S.view!=='home'||(APP==='gym'&&!ME))return;if(document.querySelector('#evo.on,#eva,#egg,#qz,#nz,#bilp,#vr,#voy,#vbw,#vbs'))return;
