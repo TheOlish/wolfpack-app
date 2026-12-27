@@ -220,29 +220,27 @@ const KB_C='Swing : la puissance vient des hanches, pas des bras. Dos plat, char
 
 /* ---------- programme : Push / Pull / Legs + Bonus ---------- */
 const P={
-J1:{n:'Push — Force',s:'Développé couché lourd + épaules/triceps',min:70,fin:'run',ex:[
+J1:{n:'Push — Force',s:'Développé couché lourd + épaules/triceps',min:60,fin:'duo',duo:'J2',ex:[
  {id:'dc',v:['dc','dc_db','dc_m'],t:'top',bo:2,rest:180,c:'Omoplates serrées, pieds ancrés, barre au bas des pecs, poussée explosive. Sans pareur, garde 1 rep de marge sur la lourde.'},
  {id:'ohp',v:['ohp','ohp_db','ohp_m'],t:'dp',sets:3,rr:[6,10],rpe:8,rest:120,c:'Gainage serré, fessiers serrés, pas de cambrure excessive.'},
  {id:'inc',v:['inc','inc_db','inc_m'],t:'dp',sets:3,rr:[6,10],rpe:8,rest:120,c:'Banc à 30°, descente contrôlée, pas de rebond.'},
- {id:'latr',v:['latr','latr_m','latr_c'],t:'dp',sets:3,rr:[12,20],rpe:9,rest:60,c:'Monte à hauteur d’épaules, descente lente.'},
  {id:'dips',v:['dips','dips_m'],t:'dp',sets:3,rr:[8,12],rpe:8,rest:90,c:'Buste droit = triceps. Lest progressif.'},
- {id:'tri',v:['tri','tri_barre','tri_db'],t:'dp',sets:3,rr:[10,15],rpe:9,rest:60,c:'Coudes fixes le long du corps.'}]},
-J2:{n:'Pull — Force + dos',s:'Rowing lourd + DC léger + dos/biceps',min:70,fin:'row',ex:[
- {id:'row',v:['row','lat_m','row_m'],t:'top',bo:2,rest:180,c:'Buste ~45°, dos neutre, tire la barre vers le nombril avec les coudes.'},
+ {id:'latr',ss:'A',v:['latr','latr_m','latr_c'],t:'dp',sets:3,rr:[12,20],rpe:9,rest:15,c:'Monte à hauteur d’épaules, descente lente.'},
+ {id:'tri',ss:'A',v:['tri','tri_barre','tri_db'],t:'dp',sets:3,rr:[10,15],rpe:9,rest:60,c:'Coudes fixes le long du corps.'}]},
+J2:{n:'Pull — Soulevé de terre + dos',s:'Soulevé de terre lourd + rowing + DC léger + dos/biceps',min:75,fin:'row',duo:'J1',ex:[
+ {id:'dl',v:['dl','dl_smith','rdl'],t:'top',bo:2,brOff:-2,rest:180,c:'Barre collée aux tibias, dos droit, pousse le sol. C’est ta priorité progression.'},
+ {id:'row',v:['row','row_m','lat_m'],t:'dp',sets:3,rr:[6,10],rpe:8,rest:120,c:'Buste ~45°, dos neutre, tire la barre vers le nombril avec les coudes. Si le bas du dos est cuit après le soulevé : rowing machine avec appui poitrine.'},
  {id:'dcp',v:['dcp','dc','dc_db'],t:'dp',sets:3,rr:[4,6],rpe:7,rest:150,c:'Ton 2e développé couché de la semaine, en léger : 1 s de pause sur la poitrine, même technique que le lourd. Environ 80 % de ta charge du lundi, 3 reps de marge. C’est la technique et la fréquence qui font monter le lourd.'},
  {id:'pullup',v:['pullup','pullup_bw'],t:'dp',sets:3,rr:[5,8],rpe:8,rest:120,c:'Amplitude complète, menton au-dessus. Lest progressif, poids de corps si besoin.'},
  {id:'lat',v:['lat','lat_m','lat2'],t:'dp',sets:3,rr:[8,12],rpe:8,rest:90,c:'Poitrine vers la barre, coudes vers les poches.'},
- {id:'row_c',v:['row_c','row_m','row_db'],t:'dp',sets:3,rr:[10,12],rpe:8,rest:75,c:'Serre les omoplates, tire avec les coudes.'},
- {id:'curl',v:['curl','curl_db','curl_c'],t:'dp',sets:3,rr:[8,12],rpe:9,rest:60,c:'Coudes fixes, pas d’élan.'},
- {id:'facepull',v:['facepull'],t:'dp',sets:3,rr:[15,20],rpe:9,rest:45,c:'Tire vers le front, coudes hauts. Épaules en bonne santé.'}]},
-J3:{n:'Legs — Force + KB',s:'Squat + deadlift + kettlebell',min:75,fin:'bike',ex:[
+ {id:'curl',ss:'A',v:['curl','curl_db','curl_c'],t:'dp',sets:3,rr:[8,12],rpe:9,rest:15,c:'Coudes fixes, pas d’élan.'},
+ {id:'facepull',ss:'A',v:['facepull'],t:'dp',sets:3,rr:[15,20],rpe:9,rest:60,c:'Tire vers le front, coudes hauts. Épaules en bonne santé.'}]},
+J3:{n:'Legs — Squat + KB',s:'Squat + ischios/quadris + kettlebell',min:60,fin:'duo',duo:'J3',ex:[
  {id:'sq',v:['sq','legpress','hack','sq_smith'],t:'top',bo:2,rest:180,c:'Genou droit : profondeur maîtrisée, pas de rebond. Passe à la presse si le genou tire.'},
- {id:'dl',v:['dl','dl_smith','rdl'],t:'dp',sets:3,rr:[3,5],rpe:8,rest:180,c:'Barre collée aux tibias, dos droit, pousse le sol. C’est ta priorité progression.'},
- {id:'lcurl',v:['lcurl','lcurl_lie'],t:'dp',sets:3,rr:[10,15],rpe:8,rest:75,c:'Contrôle la remontée, ne lâche pas.'},
- {id:'lext',v:['lext'],t:'dp',sets:3,rr:[12,20],rpe:9,rest:60,c:'Genou droit : lent, pas d’à-coups.'},
- {id:'kb',t:'kb',sets:4,rr:[15,20],rpe:8,rest:75,c:KB_C},
- {id:'calf',v:['calf','calf_seat'],t:'dp',sets:3,rr:[12,20],rpe:9,rest:45,c:'Grande amplitude, pause en haut.'},
- {id:'cfly',v:['cfly','pecdeck'],t:'dp',sets:2,rr:[12,15],rpe:8,rest:45,c:'Rappel pecs, sans fatiguer : bras légèrement fléchis, serre 1 s quand les mains se rejoignent. En alternance avec les mollets.'}]},
+ {id:'lcurl',ss:'A',v:['lcurl','lcurl_lie'],t:'dp',sets:3,rr:[10,15],rpe:8,rest:15,c:'Contrôle la remontée, ne lâche pas.'},
+ {id:'lext',ss:'A',v:['lext'],t:'dp',sets:3,rr:[12,20],rpe:9,rest:75,c:'Genou droit : lent, pas d’à-coups.'},
+ {id:'kb',ss:'B',t:'kb',sets:4,rr:[15,20],rpe:8,rest:15,c:KB_C+' En superset avec les mollets : c’est ton cardio de la séance.'},
+ {id:'calf',ss:'B',v:['calf','calf_seat'],t:'dp',sets:4,rr:[12,20],rpe:9,rest:60,c:'Grande amplitude, pause en haut.'}]},
 J4:{n:'Bonus — Pump + VO2max',s:'Optionnel : pecs + volume léger + cardio intense',min:55,fin:'vo2',opt:1,ex:[
  {id:'incb',v:['inc_db','inc','inc_m'],t:'dp',sets:3,rr:[8,12],rpe:8,rest:90,c:'Haut des pecs : banc à 30°, descente lente, coudes à 45°.'},
  {id:'pecdeck',v:['pecdeck','inc_m','dc_m'],t:'dp',sets:3,rr:[12,15],rpe:8,rest:60},
@@ -251,7 +249,7 @@ J4:{n:'Bonus — Pump + VO2max',s:'Optionnel : pecs + volume léger + cardio int
  {id:'kbg',v:['kbg','kbcp'],t:'dp',sets:3,rr:[12,15],rpe:8,rest:60,c:'Goblet : KB contre la poitrine, descends droit, pousse les genoux vers l’extérieur.'}]}};
 const TOPS=[[[6,7],[5,7.5],[5,8]],[[5,7.5],[4,8],[4,8.5]],[[4,8],[3,8.5],[3,9]]];
 const MACH=['Tapis','Rameur','Vélo','Elliptique','Assault bike','Stairmaster','Corde à sauter','Autre'];
-const FIN={run:{m:'Tapis',v:[10,12,15],dl:8},row:{m:'Rameur',v:[8,10,12],dl:6},bike:{m:'Vélo',v:[10,12,15],dl:8},vo2:{m:'Assault bike',v:[15,20,25],dl:12}};
+const FIN={duo:{m:'Tapis',v:[10,10,10],dl:8},run:{m:'Tapis',v:[10,12,15],dl:8},row:{m:'Rameur',v:[8,10,12],dl:6},bike:{m:'Vélo',v:[10,12,15],dl:8},vo2:{m:'Assault bike',v:[15,20,25],dl:12}};
 const unitOf=m=>'min';
 const lvlOf=m=>m==='Tapis'?'allure':m==='Stairmaster'?'niveau':'niveau';
 const STEPS=[8000,9000,10000];
@@ -280,7 +278,7 @@ function keyIn(l,sl){if(!l||!l.ex)return null;return Object.keys(l.ex).find(k=>(
 function resTxt(rpe){const r=Math.round(10-rpe);return r<=0?'à fond':r===1?'il doit te rester 1 rep':'il doit te rester '+r+' reps'}
 function presc(sl,c,soft){
  const sf=soft?1:0;
- if(sl.t==='top'){const t=c.dl?[5,6]:TOPS[c.b-1][c.wib-1];const r=t[0]+(sl.rOff||0);return {r,rpe:t[1]-sf,n:c.dl?1:sl.bo,br:r+3,brpe:(c.dl?6:7)-sf}}
+ if(sl.t==='top'){const t=c.dl?[5,6]:TOPS[c.b-1][c.wib-1];const r=t[0]+(sl.rOff||0);return {r,rpe:t[1]-sf,n:c.dl?1:sl.bo,br:r+3+(sl.brOff||0),brpe:(c.dl?6:7)-sf}}
  return {sets:c.dl?Math.max(2,sl.sets-1):sl.sets,rr:sl.rr,rpe:(c.dl?sl.rpe-2:sl.rpe)-sf};
 }
 const doneSets=e=>(e&&e.sets||[]).filter(s=>num(s.kg)!==''&&num(s.reps)!=='');
@@ -469,7 +467,7 @@ function dayBadge(d,c){
 function vDays(c,wk){let h='';
  for(const d of ['J1','J2','J3','J4']){const day=P[d];const lg=wk.filter(l=>l.day===d);const dn=lg.find(l=>l.status==='done'),dr=lg.find(l=>l.status==='draft');
   const st=dn?'<span class="badge ok">FAIT</span>':dr?'<span class="badge go">EN COURS</span>':day.opt?'<span class="badge soft">BONUS</span>':dayBadge(d,c);
-  h+=`<button class="dcard" style="background:linear-gradient(120deg,${DAYCOL[d]},#121216 75%)" data-act="start" data-d="${d}"><span class="big">${d}</span><div class="in"><div><span class="xs mut">${d}${day.opt?' · optionnel':''} · ~${day.min} min</span><h3 style="margin-top:4px">${day.n}</h3><span class="sm mut">${day.s} · cardio : ${FIN[day.fin].m.toLowerCase()}</span></div>${st}</div></button>`}
+  h+=`<button class="dcard" style="background:linear-gradient(120deg,${DAYCOL[d]},#121216 75%)" data-act="start" data-d="${d}"><span class="big">${d}</span><div class="in"><div><span class="xs mut">${d}${day.opt?' · optionnel':''} · ~${day.min} min${day.duo?` · 🤝 avec Fré (sa ${day.duo})`:''}</span><h3 style="margin-top:4px">${day.n}</h3><span class="sm mut">${day.s} · cardio : ${FIN[day.fin].m.toLowerCase()}</span></div>${st}</div></button>`}
  return h;
 }
 function evoCard(){
@@ -516,7 +514,7 @@ function vSess(){
  h+=`<button class="btn ghost full" data-act="xadd">+ Ajouter un exercice</button>`;
  const f=FIN[day.fin],fv=c.dl?f.dl:f.v[c.b-1];
  h+=loveCard(CARDIO_PRE[seeded(cur.id+'c',CARDIO_PRE.length)]);
- h+=`<div class="card"><span class="badge go">XP × 2</span><h3 style="margin-top:8px">Cardio</h3><p class="pres">Objectif : ${f.m.toLowerCase()}, ${fv} ${unitOf(f.m)}</p>
+ h+=`<div class="card"><span class="badge go">XP × 2</span><h3 style="margin-top:8px">Cardio</h3><p class="pres">Objectif : ${f.m.toLowerCase()}, ${fv} ${unitOf(f.m)}</p>${day.fin==='duo'?'<p class="sm mut" style="margin:-2px 0 10px">🤝 Avec Fré : rejoins-la sur le tapis d’à côté pour ses dernières minutes (marche inclinée ou footing léger). Seul aujourd’hui ? Fais-les quand même.</p>':''}
  ${cur.cardio.map((cd,j)=>`<div class="cardio"><select data-f="cm" data-j="${j}" aria-label="Machine">${MACH.map(m=>`<option${m===cd.m?' selected':''}>${m}</option>`).join('')}</select><input inputmode="decimal" data-f="cq" data-j="${j}" value="${esc(cd.q)}" placeholder="${unitOf(cd.m)}" aria-label="Durée"><input data-f="cl" data-j="${j}" value="${esc(cd.lv)}" placeholder="${lvlOf(cd.m)}" aria-label="Niveau"></div>`).join('')}
  <button class="btn ghost full" style="margin-top:8px" data-act="cadd">+ un autre cardio</button></div>
  <div class="card"><h2>Ton ressenti</h2><p class="q">Ton énergie aujourd’hui</p><div class="chips"></div><div class="qctl" style="margin-top:0">${NRJ.map((n,i)=>`<button data-act="nrj" data-v="${i+1}" style="${cur.fb.nrj==i+1?'background:var(--acc);border-color:var(--acc)':''}">${n}</button>`).join('')}</div>

@@ -509,7 +509,7 @@ function keyIn(l,sl){if(!l||!l.ex)return null;return Object.keys(l.ex).find(k=>(
 function resTxt(rpe){const r=Math.round(10-rpe);return r<=0?'à fond':r===1?'il doit te rester 1 rep':'il doit te rester '+r+' reps'}
 function presc(sl,c,soft){
  const sf=soft?1:0;
- if(sl.t==='top'){const t=c.dl?[5,6]:TOPS[c.b-1][c.wib-1];const r=t[0]+(sl.rOff||0);return {r,rpe:t[1]-sf,n:c.dl?1:sl.bo,br:r+3,brpe:(c.dl?6:7)-sf}}
+ if(sl.t==='top'){const t=c.dl?[5,6]:TOPS[c.b-1][c.wib-1];const r=t[0]+(sl.rOff||0);return {r,rpe:t[1]-sf,n:c.dl?1:sl.bo,br:r+3+(sl.brOff||0),brpe:(c.dl?6:7)-sf}}
  return {sets:c.dl?Math.max(2,sl.sets-1):sl.sets,rr:sl.rr,rpe:(c.dl?sl.rpe-2:sl.rpe)-sf};
 }
 const doneSets=e=>(e&&e.sets||[]).filter(s=>num(s.kg)!==''&&num(s.reps)!=='');
@@ -694,7 +694,7 @@ function dayBadge(d,c){
 function vDays(c,wk){let h='';
  for(const d of Object.keys(P)){const day=P[d];const lg=wk.filter(l=>l.day===d);const dn=lg.find(l=>l.status==='done'),dr=lg.find(l=>l.status==='draft');
   const st=dn?'<span class="badge ok">FAIT</span>':dr?'<span class="badge go">EN COURS</span>':day.opt?'<span class="badge soft">BONUS</span>':dayBadge(d,c);
-  h+=`<button class="dcard" style="background:linear-gradient(120deg,${DAYCOL[d]},#121216 75%)" data-act="start" data-d="${d}"><span class="big">${d}</span><div class="in"><div><span class="xs mut">${d}${day.opt?' · optionnel':''} · ~${day.min} min</span><h3 style="margin-top:4px">${day.n}</h3><span class="sm mut">${day.s} · cardio : ${FIN[day.fin].m.toLowerCase()}</span></div>${st}</div></button>`}
+  h+=`<button class="dcard" style="background:linear-gradient(120deg,${DAYCOL[d]},#121216 75%)" data-act="start" data-d="${d}"><span class="big">${d}</span><div class="in"><div><span class="xs mut">${d}${day.opt?' · optionnel':''} · ~${day.min} min${day.duo?` · 🤝 avec L’Ombre (sa ${day.duo})`:''}</span><h3 style="margin-top:4px">${day.n}</h3><span class="sm mut">${day.s} · cardio : ${FIN[day.fin].m.toLowerCase()}</span></div>${st}</div></button>`}
  return h;
 }
 function evoCard(){
@@ -741,7 +741,7 @@ function vSess(){
  h+=`<button class="btn ghost full" data-act="xadd">+ Ajouter un exercice</button>`;
  const f=FIN[day.fin],fv=c.dl?f.dl:f.v[c.b-1];
  h+=loveCard(CARDIO_PRE[seeded(cur.id+'c',CARDIO_PRE.length)]);
- h+=`<div class="card"><span class="badge go">XP × 2</span><h3 style="margin-top:8px">Cardio</h3><p class="pres">Objectif : ${f.m.toLowerCase()}, ${fv} ${unitOf(f.m)}</p>
+ h+=`<div class="card"><span class="badge go">XP × 2</span><h3 style="margin-top:8px">Cardio</h3><p class="pres">Objectif : ${f.m.toLowerCase()}, ${fv} ${unitOf(f.m)}</p>${day.fin==='duo'?'<p class="sm mut" style="margin:-2px 0 10px">🤝 Avec L’Ombre : rejoins-la sur le tapis d’à côté pour ses dernières minutes (marche inclinée ou footing léger). Seul aujourd’hui ? Fais-les quand même.</p>':''}
  ${cur.cardio.map((cd,j)=>`<div class="cardio"><select data-f="cm" data-j="${j}" aria-label="Machine">${MACH.map(m=>`<option${m===cd.m?' selected':''}>${m}</option>`).join('')}</select><input inputmode="decimal" data-f="cq" data-j="${j}" value="${esc(cd.q)}" placeholder="${unitOf(cd.m)}" aria-label="Durée"><input data-f="cl" data-j="${j}" value="${esc(cd.lv)}" placeholder="${lvlOf(cd.m)}" aria-label="Niveau">${SPD.includes(cd.m)?`<input inputmode="decimal" data-f="cs" data-j="${j}" value="${esc(cd.sp||'')}" placeholder="km/h" aria-label="Vitesse">`:''}</div><div class="cardio clab" aria-hidden="true"><span></span><span>${unitOf(cd.m)}</span><span>${lvlOf(cd.m)}</span>${SPD.includes(cd.m)?'<span>km/h</span>':''}</div>`).join('')}
  <button class="btn ghost full" style="margin-top:8px" data-act="cadd">+ un autre cardio</button></div>
  <div class="card"><h2>Ton ressenti</h2><p class="q">Ton énergie aujourd’hui</p><div class="chips"></div><div class="qctl" style="margin-top:0">${NRJ.map((n,i)=>`<button data-act="nrj" data-v="${i+1}" style="${cur.fb.nrj==i+1?'background:var(--acc);border-color:var(--acc)':''}">${n}</button>`).join('')}</div>
@@ -1003,15 +1003,15 @@ url(bg-${k}.jpg) center top/cover no-repeat,#0a0a0b}`;document.head.appendChild(
 function vPrev(){
  const d=S.prevDay,day=P[d],c=ctx(),tmp=build(d);
  let h=`<div class="wrap"><div class="top"><span class="pill">${d}</span><span class="pill">~${day.min} min</span><span class="pill">Aperçu</span></div>
- <h1 style="font-size:34px;margin:6px 0 4px">${esc(day.n)}</h1><p class="sm mut" style="margin:0 0 12px">Voilà ce qui t’attend. Rien n’est lancé tant que tu n’appuies pas sur Start.</p>
+ <h1 style="font-size:34px;margin:6px 0 4px">${esc(day.n)}</h1><p class="sm mut" style="margin:0 0 12px">Voilà ce qui t’attend. Rien n’est lancé tant que tu n’appuies pas sur Start.</p>${day.duo?`<p class="sm" style="margin:-6px 0 12px">🤝 Séance en duo avec L’Ombre (sa ${day.duo}).</p>`:''}
  <button class="btn full" data-act="go" style="min-height:58px;font-size:20px">START</button>`;
  day.ex.forEach(sl=>{const key=keyIn(tmp,sl);const ent=tmp.ex[key];if(!ent)return;const pr=presc(sl,c);const kg=x=>/poids de corps|poids du corps|0 kg|secondes/.test(ent.n)||(VAR[key]&&VAR[key].f===0&&VAR[key].inc===0)?'poids du corps':x!==''&&x!=null?fr(x)+' kg':'charge à trouver';
   let line;
   if(sl.t==='top'){const t=ent.sets[0],bo=ent.sets[1];line=`1 série lourde : ${pr.r} reps à ${kg(t&&t.tkg)}<br>puis ${pr.n} × ${pr.br} reps à ${kg(bo&&bo.tkg)}`}
   else line=`${pr.sets} × ${pr.rr[0]}-${pr.rr[1]} reps à ${kg(ent.sets[0]&&ent.sets[0].tkg)}`;
-  h+=`<div class="card" style="padding:12px 14px;margin:8px 0"><b>${esc(ent.n)}</b><div class="sm mut" style="margin-top:2px">${line}</div></div>`});
+  h+=`<div class="card" style="padding:12px 14px;margin:8px 0"><b>${esc(ent.n)}</b>${sl.ss?` <span class="xs mut">· superset ${sl.ss}</span>`:''}<div class="sm mut" style="margin-top:2px">${line}</div></div>`});
  const f=FIN[day.fin];if(f){const fv=c.dl?f.dl:f.v[c.b-1];
- h+=`<div class="card" style="padding:12px 14px;margin:8px 0"><span class="badge go">XP × 2</span> <b>Cardio</b><div class="sm mut" style="margin-top:4px">${f.m}, ${fv} ${unitOf(f.m)}</div></div>`}
+ h+=`<div class="card" style="padding:12px 14px;margin:8px 0"><span class="badge go">XP × 2</span> <b>Cardio</b><div class="sm mut" style="margin-top:4px">${f.m}, ${fv} ${unitOf(f.m)}${day.fin==='duo'?' · avec L’Ombre, sur le tapis d’à côté':''}</div></div>`}
  h+=`<button class="btn full" data-act="go" style="min-height:58px;font-size:20px;margin-top:6px">START</button><button class="btn ghost full" style="margin-top:10px" data-act="back">Retour</button></div>`;
  return h;
 }

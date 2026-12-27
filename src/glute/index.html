@@ -241,6 +241,8 @@ J4:{n:'Bonus — Pump + cardio',s:'Optionnel : léger + cardio tranquille',min:5
  {id:'abd2',v:['abd2','abd_cable'],t:'dp',sets:3,rr:[20,30],rpe:9,rest:45},
  {id:'lat2',v:['lat2','lat','lat_m'],t:'dp',sets:2,rr:[10,15],rpe:8,rest:60}]}};
 /* 23/12 : jamais moins de 6 reps sur la série lourde (bloc 3 : 6 reps au lieu de 5), Fré est en déficit et vise un peu d'hypertrophie */
+/* 27 déc. : séances en duo avec Oli (son J1 Push = ta J2, son J2 Pull = ta J1, son J3 Legs = ta J3) */
+P.J1.duo='J2';P.J2.duo='J1';P.J3.duo='J3';
 const TOPS=[[[10,7],[8,7.5],[8,8]],[[8,7.5],[6,8],[6,8.5]],[[6,8],[6,8.5],[6,9]]];
 const MACH=['Stairmaster','Marche inclinée','Tapis 10-20-30','Tapis','Vélo','Elliptique','Sled','Rameur','Corde à sauter','Autre'];
 const FIN={stair:{m:'Stairmaster',v:[8,10,12],dl:6},walk:{m:'Marche inclinée',v:[15,20,25],dl:15},sled:{m:'Sled',v:[6,8,8],dl:4},z2:{m:'Vélo',v:[25,30,35],dl:20}};
@@ -478,7 +480,7 @@ function dayBadge(d,c){
 function vDays(c,wk){let h='';
  for(const d of ['J1','J2','J3','J4']){const day=P[d];const lg=wk.filter(l=>l.day===d);const dn=lg.find(l=>l.status==='done'),dr=lg.find(l=>l.status==='draft');
   const nb=dn?dayBadge(d,c):'';const st=dn?`<div style="display:grid;gap:4px;justify-items:end"><span class="badge ok">FAIT ✓</span>${nb?`<span class="xs mut">prochaine fois</span>${nb}`:''}</div>`:dr?'<span class="badge go">EN COURS</span>':day.opt?'<span class="badge soft">BONUS</span>':dayBadge(d,c);
-  h+=`<button class="dcard" style="background:linear-gradient(120deg,${DAYCOL[d]},#1c1018 75%)" data-act="start" data-d="${d}"><span class="big">${d}</span><div class="in"><div><span class="xs mut">${d}${day.opt?' · optionnel':''} · ~${day.min} min</span><h3 style="margin-top:4px">${day.n}</h3><span class="sm mut">${day.s} · cardio : ${finOf(d,ctx()).m.toLowerCase()}</span></div>${st}</div></button>`}
+  h+=`<button class="dcard" style="background:linear-gradient(120deg,${DAYCOL[d]},#1c1018 75%)" data-act="start" data-d="${d}"><span class="big">${d}</span><div class="in"><div><span class="xs mut">${d}${day.opt?' · optionnel':''} · ~${day.min} min${day.duo?` · 🤝 avec Oli (sa ${day.duo})`:''}</span><h3 style="margin-top:4px">${day.n}</h3><span class="sm mut">${day.s} · cardio : ${finOf(d,ctx()).m.toLowerCase()}</span></div>${st}</div></button>`}
  return h;
 }
 function evoCard(){
@@ -523,7 +525,7 @@ function vSess(){
  h+=`<button class="btn ghost full" data-act="xadd">+ Ajouter un exercice</button>`;
  const f=finOf(dkFin(day),c),fv=f.v;
  h+=loveCard(CARDIO_PRE[seeded(cur.id+'c',CARDIO_PRE.length)]);
- h+=`<div class="card"><span class="badge go">XP × 2</span><h3 style="margin-top:8px">Cardio</h3><p class="pres">Objectif : ${f.m.toLowerCase()}, ${f.lab||fv+' '+unitOf(f.m)}</p>${f.how?`<p class="sm mut" style="margin:-2px 0 10px">${f.how}</p>`:''}
+ h+=`<div class="card"><span class="badge go">XP × 2</span><h3 style="margin-top:8px">Cardio</h3><p class="pres">Objectif : ${f.m.toLowerCase()}, ${f.lab||fv+' '+unitOf(f.m)}</p>${['J2','J3'].includes(dkFin(day))?'<p class="sm mut" style="margin:-2px 0 10px">🤝 Si Oli est là : il te rejoint sur le tapis d’à côté pour tes dernières minutes.</p>':''}${f.how?`<p class="sm mut" style="margin:-2px 0 10px">${f.how}</p>`:''}
  ${cur.cardio.map((cd,j)=>`<div class="cardio"><select data-f="cm" data-j="${j}" aria-label="Machine">${MACH.map(m=>`<option${m===cd.m?' selected':''}>${m}</option>`).join('')}</select><input inputmode="decimal" data-f="cq" data-j="${j}" value="${esc(cd.q)}" placeholder="${unitOf(cd.m)}" aria-label="Durée"><input data-f="cl" data-j="${j}" value="${esc(cd.lv)}" placeholder="${lvlOf(cd.m)}" aria-label="Niveau"></div>`).join('')}
  <button class="btn ghost full" style="margin-top:8px" data-act="cadd">+ un autre cardio</button></div>
  <div class="card"><h2>Ton ressenti</h2><p class="q">Ton énergie aujourd’hui</p><div class="chips">${NRJ.map((n,i)=>`<button data-act="nrj" data-v="${i+1}" class="${cur.fb.nrj==i+1?'on':''}">${n}</button>`).join('')}</div>
