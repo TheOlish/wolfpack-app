@@ -28,12 +28,12 @@ const VOY_BOSS=[
  {id:'lievre',n:'Le Lièvre de Jade',h:'Montagne de la Lune',l:'lapin'},
  {id:'kodama',n:'Le Kodama Millénaire',h:'Forêt ancienne',l:'paresseux'}];
 function voyOn(){return typeof APP!=='undefined'&&['gym','oli','fre'].includes(APP)&&typeof S!=='undefined'}
-const VOY_GYM=()=>APP==='gym'&&typeof GR_LV!=='undefined';
+const VOY_GYM=()=>(APP==='gym'&&typeof GR_LV!=='undefined')||(typeof basOn==='function'&&basOn());
 /* --- progression : métrique, portes, sommet --- */
 function voyM(){try{return VOY_GYM()?lvlAt(xpCalc().all):(stats().s|0)}catch(e){return VOY_GYM()?1:0}}
-function voyGates(){if(VOY_GYM())return GR_LV.slice(1);return STATUS.slice(1).map(s=>s.s|0)}
+function voyGates(){if(typeof basOn==='function'&&basOn())return BASC[APP].lv.slice(1);if(VOY_GYM())return GR_LV.slice(1);return STATUS.slice(1).map(s=>s.s|0)}
 function voyFirst(){return VOY_GYM()?1:0}
-function voyTop(){const g=voyGates(),last=g[g.length-1];return VOY_GYM()?40:last+14}
+function voyTop(){const g=voyGates(),last=g[g.length-1];return VOY_GYM()?Math.max(40,last+13):last+14}
 function voyUnit(n){return VOY_GYM()?'LV '+n:n+(n>1?' séances':' séance')}
 function voyRegs(){const n=voyGates().length+1;return n>=6?VOY_REGS.slice(0,6):VOY_REGS.slice(0,n-1).concat([VOY_REGS[5]])}
 /* --- boss de bloc --- */

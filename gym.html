@@ -4092,12 +4092,12 @@ const VOY_BOSS=[
  {id:'lievre',n:'Le Lièvre de Jade',h:'Montagne de la Lune',l:'lapin'},
  {id:'kodama',n:'Le Kodama Millénaire',h:'Forêt ancienne',l:'paresseux'}];
 function voyOn(){return typeof APP!=='undefined'&&['gym','oli','fre'].includes(APP)&&typeof S!=='undefined'}
-const VOY_GYM=()=>APP==='gym'&&typeof GR_LV!=='undefined';
+const VOY_GYM=()=>(APP==='gym'&&typeof GR_LV!=='undefined')||(typeof basOn==='function'&&basOn());
 /* --- progression : métrique, portes, sommet --- */
 function voyM(){try{return VOY_GYM()?lvlAt(xpCalc().all):(stats().s|0)}catch(e){return VOY_GYM()?1:0}}
-function voyGates(){if(VOY_GYM())return GR_LV.slice(1);return STATUS.slice(1).map(s=>s.s|0)}
+function voyGates(){if(typeof basOn==='function'&&basOn())return BASC[APP].lv.slice(1);if(VOY_GYM())return GR_LV.slice(1);return STATUS.slice(1).map(s=>s.s|0)}
 function voyFirst(){return VOY_GYM()?1:0}
-function voyTop(){const g=voyGates(),last=g[g.length-1];return VOY_GYM()?40:last+14}
+function voyTop(){const g=voyGates(),last=g[g.length-1];return VOY_GYM()?Math.max(40,last+13):last+14}
 function voyUnit(n){return VOY_GYM()?'LV '+n:n+(n>1?' séances':' séance')}
 function voyRegs(){const n=voyGates().length+1;return n>=6?VOY_REGS.slice(0,6):VOY_REGS.slice(0,n-1).concat([VOY_REGS[5]])}
 /* --- boss de bloc --- */
@@ -4390,6 +4390,24 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 @keyframes styShake{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
 @keyframes stySl{0%{opacity:.9}100%{opacity:0}}@keyframes styPan{to{transform:scale(1.12) translateX(-2%)}}@keyframes styBlink{50%{opacity:.2}}
 @media (prefers-reduced-motion: reduce){#story,#story *{animation:none!important}}`;document.head.appendChild(st)})();
+
+/* 27 déc. : la bascule des applis fondatrices (Oli, Fré) vers les évolutions du jeu.
+   Tant qu'ils n'ont pas fait leur prochaine évolution (Oli → Chasseur, forme 2 ; Fré → Jambes de cheval, forme 3),
+   les anciennes règles s'appliquent (séances, cardios, force). Juste après : on évolue au NIVEAU, comme tous les joueurs.
+   Oli : Spectre LV 19, Alpha LV 27. Fré : Minotaure LV 27, Minotaure géant LV 35 (forme bonus de fondatrice).
+   Les objectifs de force restent récompensés par les bustes et trophées de records. Le duel n'est pas touché. */
+const BASC={oli:{from:2,lv:[1,6,12,19,27]},fre:{from:3,lv:[1,6,12,19,27,35]}};
+function basOn(){try{return typeof APP!=='undefined'&&!!BASC[APP]&&((S.st&&S.st.lvl)|0)>=BASC[APP].from}catch(e){return false}}
+if(typeof APP!=='undefined'&&BASC[APP]&&typeof reqs==='function'){const _rq=reqs;reqs=function(i){if(!basOn())return _rq.apply(this,arguments);
+ let L=1;try{L=lvlAt(xpCalc().all)}catch(e){}const T=BASC[APP].lv,t=T[Math.max(0,Math.min(T.length-1,i))];return [{l:'Niveau',v:L,t,txt:`LV ${L} / ${t}`}]}}
+/* une fois, le jour de la bascule : Nezumi explique le changement */
+function basNotice(){try{if(!basOn()||VIEW||S.view!=='home')return;const k=LK+'_bascule';if(localStorage.getItem(k))return;if(document.querySelector('#evo.on,#eva,#story,#vbw,#bilp,#nz'))return;
+ localStorage.setItem(k,'1');if(typeof styPlay==='function')styPlay({kind:'bascule',label:'NOUVELLE RÈGLE',bg:`background-color:#120b1c;background-image:url('voyage/r${APP==='fre'?2:1}.webp')`,lines:[
+  {qui:'nezumi',texte:'Bien joué, voyageur. À partir de maintenant, ta créature suit ton niveau.'},
+  {qui:'nezumi',texte:APP==='fre'?'Minotaure au niveau 27. Et une forme bonus au 35, rien que pour toi.':'Spectre au niveau 19. Alpha au niveau 27. Comme tous les dompteurs.'},
+  {qui:'nezumi',texte:'Tes records de force ? Ils restent gravés dans tes trophées.'},
+  {qui:'nezumi',texte:'Et ton duel ne change pas. Allez, on continue !'}]})}catch(e){}}
+setInterval(basNotice,4000);
 
 /* appli mobile (Capacitor) : les liens des e-mails (confirmation, mot de passe) ouvrent la version web, l'appli n'a pas d'adresse joignable */
 function webRet(){try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())return 'https://theolish.github.io/wolfpack-app/gym.html'}catch(e){}return location.origin+location.pathname}
