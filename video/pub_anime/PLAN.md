@@ -45,3 +45,8 @@ Déposer chaque clip dans clips/ avec le nom de son image (ex. clips/p1_canape.m
 - p7_ombre : The hooded shadow slowly lifts its head, the grin widens, violet eyes flare, black smoke drifts, camera slowly pushes in. Creepy and stylish.
 
 Négatif (si l'outil le permet) : extra fingers, deformed face, different person, text, watermark, realistic photo.
+
+## Statut (27 déc.)
+Plans 1, 3, 4, 5, 6 animés avec Google Flow (Veo 3.1 Lite, 720p, 8 s, 10 crédits le clip ; 50 crédits gratuits par jour).
+Les clips sont sur le PC (Téléchargements, noms « Man_… » / « Tired_man_… ») et dans clips/ (hors git).
+Reste en image fixe animée : plan 2 (vraie appli sur l'écran), visages, L'Ombre.

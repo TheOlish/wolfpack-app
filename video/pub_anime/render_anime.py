@@ -53,6 +53,27 @@ def rgba_file(p, size):
     im = Image.open(p).convert('RGBA'); r = size / max(im.size)
     return np.array(im.resize((int(im.width * r), int(im.height * r)), Image.LANCZOS))
 
+
+class Clip:
+    """lit un clip animé (clips/<nom>.mp4) image par image, recadré 1080x1920, 30 i/s, avec accélération éventuelle"""
+    def __init__(s, name, start, dur, speed=1.0):
+        s.f = D + 'clips/' + name + '.mp4'; s.start, s.dur, s.speed = start, dur, speed; s.p = None; s.i = -1; s.last = None
+        s.ok = os.path.exists(s.f)
+    def _open(s, t0=0.):
+        if s.p: s.p.kill()
+        ss = s.start + t0 * s.speed
+        s.p = subprocess.Popen(['ffmpeg', '-v', 'error', '-ss', f'{ss:.3f}', '-i', s.f, '-t', f'{(s.dur - t0) * s.speed + .5:.3f}',
+            '-vf', f'setpts=PTS/{s.speed},fps={FPS},scale={W}:{H}:flags=lanczos', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        s.i = int(round(t0 * FPS)) - 1
+    def frame(s, t):
+        k = int(round(t * FPS))
+        if s.p is None or k <= s.i - 1 or k > s.i + 3 and os.environ.get('PREVIEW'): s._open(t); s.i = k - 1
+        while s.i < k:
+            b = s.p.stdout.read(W * H * 3)
+            if len(b) < W * H * 3: break
+            s.last = np.frombuffer(b, np.uint8).reshape(H, W, 3).copy(); s.i += 1
+        return s.last.copy()
+
 def scene(name, dur, draw):
     tmp = OUT + '_' + name + '.tmp.mp4'
     pv = os.environ.get('PREVIEW')
@@ -72,8 +93,9 @@ GOLD, VIO, BLUE = (255, 200, 70), (150, 90, 255), (90, 170, 255)
 T = []  # (nom, durée)
 
 # 1 · canapé, Jour 1
+C1 = Clip('p1_canape', 3.0, 2.5)
 def s1(t):
-    fr = kb(P['p1_canape'], 1.02 + .05 * t / 2.5, 0, -10 * t)
+    fr = C1.frame(t) if C1.ok else kb(P['p1_canape'], 1.02 + .05 * t / 2.5, 0, -10 * t)
     g = fr.astype(np.float32); m = g.mean(2, keepdims=True); fr = (g * .55 + m * .45).astype(np.uint8)  # désaturé
     vign(fr, .8); cap(fr, t, 'j1', ['JOUR 1.'], 300, 150, t0=.35, font=DG); return fr
 T.append(('s1', scene('s1', 2.5, s1)))
@@ -118,29 +140,36 @@ T.append(('s2', scene('s2', 3.0, s2)))
 def quest(fr, t, key, label, t0=.35):
     cap(fr, t, key, [label], 330, 100, t0=t0, hl={label: (40, 160, 90, 235)}, stroke=0)
 # 3 · course au lever du soleil
+C3 = Clip('p3_course', 1.0, 2.5)
 def s3(t):
     dx, dy = shake(t + 1, 6, 9)
-    fr = kb(P['p3_course'], 1.14 - .1 * ease(t / 2.5), dx, dy); vign(fr, .4)
+    fr = kb(C3.frame(t), 1.02, dx * .5, dy * .5) if C3.ok else kb(P['p3_course'], 1.14 - .1 * ease(t / 2.5), dx, dy)
+    vign(fr, .4)
     quest(fr, t, 'q1', 'QUÊTE : COURIR ✓'); return fr
 # le ✓ n'existe pas dans Oswald : on le remplace par un vrai tracé
 T.append(('s3', None))
 # 4 · refuse la cigarette
+C4 = Clip('p4_cigarette', 1.0, 2.8, 1.5)
 def s4(t):
-    fr = kb(P['p4_cigarette'], 1.06, 30 - 40 * ease(t / 2.2), 0); vign(fr, .4)
+    fr = C4.frame(t) if C4.ok else kb(P['p4_cigarette'], 1.06, 30 - 40 * ease(t / 2.2), 0)
+    vign(fr, .4)
     quest(fr, t, 'q2', 'QUÊTE : ZÉRO CLOPE ✓'); return fr
 T.append(('s4', None))
 
 # 5 · salle + esprit du loup
+C5 = Clip('p5_salle', 2.0, 2.8)
 def s5(t):
     u = max(0, t - .7); dx, dy = shake(u, 22) if t > .7 else (0, 0)
-    fr = kb(P['p5_salle'], 1.0 + .06 * t / 2.8 + (.04 * np.exp(-u * 5) if t > .7 else 0), dx, dy)
+    base = C5.frame(t) if C5.ok else P['p5_salle']
+    fr = kb(base, 1.0 + (0 if C5.ok else .06 * t / 2.8) + (.04 * np.exp(-u * 5) if t > .7 else 0), dx, dy)
     if t > .7: tint(fr, BLUE, .55 * np.exp(-u * 4))
     vign(fr, .5); cap(fr, t, 'mon', ['MON MONSTRE', 'GRANDIT AVEC MOI.'], 1620, 104, t0=.9); return fr
 T.append(('s5', scene('s5', 2.8, s5)))
 
 # 6 · sortie transformé, Jour 90
+C6 = Clip('p6_sortie', 0.6, 3.0)
 def s6(t):
-    fr = kb(P['p6_sortie'], 1.16 - .14 * ease(t / 1.2) + .02 * t / 3, 0, 0)
+    fr = C6.frame(t) if C6.ok else kb(P['p6_sortie'], 1.16 - .14 * ease(t / 1.2) + .02 * t / 3, 0, 0)
     tint(fr, GOLD, max(0, .9 - t / .35)); tint(fr, (255, 255, 255), max(0, .8 - t / .2))
     vign(fr, .45); cap(fr, t, 'j90', ['JOUR 90.'], 1660, 170, t0=.45, font=DG, fill=(255, 220, 110)); return fr
 T.append(('s6', scene('s6', 3.0, s6)))
@@ -187,7 +216,7 @@ def quest(fr, t, key, label, t0=.35):
     im = TX[key]; sc = .55 + .45 * back((t - t0) / .3); al = ease((t - t0) / .15)
     put(fr, im, W / 2, 1640, sc, al)
     if t > t0 + .25: put(fr, CHK, W / 2 + im.shape[1] * sc / 2 - 95 * sc, 1640, sc * back((t - t0 - .25) / .25), al)
-T[2] = ('s3', scene('s3', 2.5, s3)); T[3] = ('s4', scene('s4', 2.2, s4))
+T[2] = ('s3', scene('s3', 2.5, s3)); T[3] = ('s4', scene('s4', 2.8 if C4.ok else 2.2, s4))
 T.append(('s9', scene('s9', 3.2, s9)))
 
 if os.environ.get('PREVIEW'): raise SystemExit
@@ -272,7 +301,7 @@ mix = np.tanh((fx * .9 + mu) * 1.1)
 def wav(path, x):
     w = wave.open(path, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((np.clip(x, -1, 1) * 32000).astype(np.int16).tobytes()); w.close()
 wav(OUT + 'mix.wav', mix)
-fin = D + 'gymonsters_pub_anime_animatique.mp4'
+fin = D + 'gymonsters_pub_anime.mp4'
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', OUT + 'list.txt', '-i', OUT + 'mix.wav',
                 '-filter_complex', '[1:a]loudnorm=I=-14:TP=-1.5[a]', '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k',
                 '-ar', '48000', '-t', f'{dur:.2f}', '-movflags', '+faststart', OUT + '_fin.tmp.mp4'], check=True)
