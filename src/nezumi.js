@@ -45,17 +45,21 @@ function nzLessons(){const who=ME_N,opp=OP_N,cr=CREA[S.st.lvl],e=FEM?'e':'';
   {go:()=>nzNav('home'),sel:'#app .infob',i:'montre',x:`Touche ici si tu oublies ce que chacune veut dire. Même un vieux maître a besoin de ses notes.`}]},
  7:{t:'L’évolution',s:[
   {go:()=>nzNav('suivi'),sel:'#app .dex',i:'surpris',x:`Oh ! Personne ne te l’a dit ? Ta créature peut <b>évoluer</b> !`},
-  {go:()=>nzNav('suivi'),sel:'#app .dex',i:'content',x:`Regarde ici ce qu’il te faut pour la prochaine forme. Ta première semaine est terminée : tu connais maintenant tout mon dojo. À toi de jouer.`,xa:`Regarde ici ce qu’il te faut pour la prochaine forme. Le reste, je te le montrerai en chemin. À toi de jouer : ta séance du jour t’attend au dojo.`}]}}}
+  {go:()=>nzNav('suivi'),sel:'#app .dex',i:'content',x:`Regarde ici ce qu’il te faut pour la prochaine forme. Ta première semaine est terminée : tu connais maintenant tout mon dojo. À toi de jouer.`,xa:`Regarde ici ce qu’il te faut pour la prochaine forme. Le reste, je te le montrerai en chemin. À toi de jouer : ta séance du jour t’attend au dojo.`}]},
+ j1fin:{t:'Premier pas',s:[
+  {go:()=>nzNav('home'),sel:null,i:'surpris',x:`Tu as senti le sol trembler ? Ta première séance a réveillé quelque chose au fond de la jungle…`},
+  {go:()=>nzNav('home'),sel:'#app .voyc',i:'pense',x:`Un gardien. Il t’attend pour te mettre à l’épreuve. <b>Reviens demain</b>, et sois prêt${FEM?'e':''}.`}]}}}
 let NZ=null;
-function nzStart(day){const A=nzLessons();let L=A[day];
+function nzNext(){try{const st=JSON.parse(localStorage.getItem(LK+'_nzd')||'{"n":0,"at":""}');if(st.at===today()||localStorage.getItem(LK+'_evd')===today())return 0;const n=(st.n|0)+1;return n<=7?n:0}catch(e){return 0}}
+function nzStart(day){if(NZ){clearInterval(NZ.tm);NZ=null}const A=nzLessons();let L=A[day];
  if(day==='all'){const KEEP={1:[0,1,2],2:[0,2],3:[0,1],7:[0,1]};L={t:'Bienvenue',s:[]};Object.keys(KEEP).forEach(k=>KEEP[k].forEach(j=>{const s=A[k].s[j];L.s.push({...s,x:s.xa||s.x,tag:A[k].t})}))}
  if(!L)return;NZ={day,L,i:0};let el=document.getElementById('nz');if(!el){el=document.createElement('div');el.id='nz';el.setAttribute('role','dialog');el.setAttribute('aria-label','Maître Nezumi');document.body.appendChild(el)}
- el.innerHTML=`<i class="nzspot none"></i><button class="nzquit" data-nz="skip">Passer le guide ✕</button><span class="nzday">${day==='all'?'':`JOUR ${day} · ${L.t.toUpperCase()}`}</span><div class="nzbox bot"><img class="nzimg" alt=""><div class="nzdlg"><span class="nzname">MAÎTRE NEZUMI</span><p class="nztxt"></p><div class="nzrow"><span class="nzdots">${L.s.length>8?'<em class="nzn"></em>':L.s.map(()=>'<i></i>').join('')}</span><button class="nzskip" data-nz="skip">Passer</button><button class="nznext" data-nz="next">Suivant ▸</button></div></div></div>`;
+ el.innerHTML=`<i class="nzspot none"></i><button class="nzquit" data-nz="skip">Passer le guide ✕</button><span class="nzday">${typeof day==='number'?`JOUR ${day} · ${L.t.toUpperCase()}`:day==='all'?'':L.t.toUpperCase()}</span><div class="nzbox bot"><img class="nzimg" alt=""><div class="nzdlg"><span class="nzname">MAÎTRE NEZUMI</span><p class="nztxt"></p><div class="nzrow"><span class="nzdots">${L.s.length>8?'<em class="nzn"></em>':L.s.map(()=>'<i></i>').join('')}</span><button class="nzskip" data-nz="skip">Passer</button><button class="nznext" data-nz="next">Suivant ▸</button></div></div></div>`;
  nzStep()}
-function nzStep(){const el=document.getElementById('nz'),s=NZ.L.s[NZ.i];try{s.go()}catch(e){}
- setTimeout(()=>{const t=s.sel?document.querySelector(s.sel):null,sp=el.querySelector('.nzspot'),box=el.querySelector('.nzbox'),p=el.querySelector('.nztxt');
+function nzStep(){const el=document.getElementById('nz'),s=NZ.L.s[NZ.i],my=NZ;try{s.go()}catch(e){}
+ setTimeout(()=>{if(NZ!==my||!el.isConnected)return;const t=s.sel?document.querySelector(s.sel):null,sp=el.querySelector('.nzspot'),box=el.querySelector('.nzbox'),p=el.querySelector('.nztxt');
   if(t){const r0=t.getBoundingClientRect();t.scrollIntoView({block:r0.height>innerHeight*.45?'start':'center',behavior:'instant'})}
-  setTimeout(()=>{
+  setTimeout(()=>{if(NZ!==my||!el.isConnected)return;
    el.querySelectorAll('.nzdots i').forEach((d,k)=>d.classList.toggle('on',k<=NZ.i));const nn=el.querySelector('.nzn');if(nn)nn.textContent=`${NZ.i+1}/${NZ.L.s.length}`;
    if(s.tag)el.querySelector('.nzday').textContent=s.tag.toUpperCase();
    el.querySelector('.nznext').textContent=NZ.i===NZ.L.s.length-1?'Compris !':'Suivant ▸';
@@ -68,15 +72,16 @@ function nzStep(){const el=document.getElementById('nz'),s=NZ.L.s[NZ.i];try{s.go
    else{sp.classList.add('none');box.className='nzbox bot'}
    const im=el.querySelector('.nzimg');im.style.animation='none';im.offsetWidth;im.style.animation='';im.src=NZI(s.i);
    nzType(p,s.x)},t?140:0)},60)}
-function nzType(p,html){clearInterval(NZ.tm);const tmp=document.createElement('div');tmp.innerHTML=html;const full=tmp.textContent;let n=0;p.dataset.full=html;p.textContent='';
- NZ.tm=setInterval(()=>{n+=2;if(n>=full.length){clearInterval(NZ.tm);p.innerHTML=html}else p.textContent=full.slice(0,n)},16)}
-function nzEnd(){if(NZ&&NZ.day==='all'){try{localStorage.setItem(LK+'_nztest','1')}catch(e){}}clearInterval(NZ&&NZ.tm);const el=document.getElementById('nz');if(el)el.remove();NZ=null;nzNav('home');try{const u=new URL(location.href);u.searchParams.delete('nezumi');history.replaceState(null,'',u)}catch(e){}}
+function nzType(p,html){if(!NZ)return;clearInterval(NZ.tm);const tmp=document.createElement('div');tmp.innerHTML=html;const full=tmp.textContent;let n=0;p.dataset.full=html;p.textContent='';
+ NZ.tm=setInterval(()=>{if(!NZ)return;n+=2;if(n>=full.length){clearInterval(NZ.tm);p.innerHTML=html}else p.textContent=full.slice(0,n)},16)}
+function nzEnd(){if(NZ&&NZ.day==='all'){try{localStorage.setItem(LK+'_nztest','1')}catch(e){}}
+ if(NZ&&NZ.drip){try{localStorage.setItem(LK+'_nzd',JSON.stringify({n:NZ.day,at:today()}));if(NZ.day>=7)localStorage.setItem(LK+'_nztest','1')}catch(e){}}clearInterval(NZ&&NZ.tm);const el=document.getElementById('nz');if(el)el.remove();NZ=null;nzNav('home');try{const u=new URL(location.href);u.searchParams.delete('nezumi');history.replaceState(null,'',u)}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nz]');if(!b||!NZ)return;e.preventDefault();e.stopPropagation();
  const p=document.querySelector('#nz .nztxt');if(b.dataset.nz==='skip')return nzEnd();
  if(p&&p.dataset.full&&p.innerHTML!==p.dataset.full){clearInterval(NZ.tm);p.innerHTML=p.dataset.full;return}
  if(NZ.i<NZ.L.s.length-1){NZ.i++;nzStep()}else nzEnd()},true);
 (()=>{let d=+new URLSearchParams(location.search).get('nezumi');
- if(!d){let done=0;try{done=localStorage.getItem(LK+'_nztest')}catch(e){}if(done)return;d='all'}let n=0;
+ let drip=false;if(!d){let done=0;try{done=localStorage.getItem(LK+'_nztest')}catch(e){}if(done)return;if(APP==='gym'){d=nzNext();if(!d)return;drip=true}else d='all'}let n=0;
  const go=()=>{n++;if(NZ)return;if(d==='all'&&(VIEW||localStorage.getItem(LK+'_nztest')))return;if(document.getElementById('acc')||document.getElementById('qz')||(typeof qzWait==='function'&&qzWait())){if(n<600)setTimeout(go,1000);return}
-  if(S.view==='home'&&document.querySelector('#app .panel')&&!document.querySelector('#evo.on')&&!document.querySelector('#dojo.on'))nzStart(d);else if(n<600)setTimeout(go,1000)};setTimeout(go,2500)})();
+  if(S.view==='home'&&document.querySelector('#app .panel')&&!document.querySelector('#evo.on')&&!document.querySelector('#dojo.on')){if(drip){if(nzNext()!==d)return;if(typeof styRencDue==='function'&&styRencDue()){if(n<600)setTimeout(go,1500);return}}nzStart(d);if(drip&&NZ)NZ.drip=true}else if(n<600)setTimeout(go,1000)};setTimeout(go,2500)})();
 window.nzStart=nzStart;

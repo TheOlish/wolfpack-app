@@ -48,7 +48,8 @@ function styWho(id,C){if(id==='nezumi')return {n:'Maître Nezumi',img:'nz-conten
  const B=VOY_BOSS.find(b=>b.id===id);if(B)return {n:C&&C.gardien&&C.gardien.id===id?C.gardien.nom:B.n,img:`voyage/boss/${B.id}.webp`,fb:`creatures/${B.l}4.png`,kind:'boss'};
  return {n:id.split('_')[0].replace(/^./,c=>c.toUpperCase()),img:'',kind:'pnj'}}
 /* --- la scène --- */
-function styPlay(o){/* o = {k, kind, lines:[{qui,texte,secours}], question?, choix?, onEnd?} */
+function styPlay(o){try{if(o&&o.kind!=='porte')localStorage.setItem(LK+'_evd',today())}catch(e){}return styPlay0.apply(this,arguments)}
+function styPlay0(o){/* o = {k, kind, lines:[{qui,texte,secours}], question?, choix?, onEnd?} */
  document.getElementById('story')?.remove();const C=o.k!=null?styCh(o.k):null,B=o.k!=null?VOY_BOSS[o.k%VOY_BOSS.length]:null,V=styVars();
  const lines=o.lines.map(r=>({qui:r.qui,t:styLine(r,V)})).filter(x=>x.t);
  const el=document.createElement('div');el.id='story';el.setAttribute('role','dialog');el.setAttribute('aria-label',C?C.gardien.nom:'Scène');
@@ -82,7 +83,9 @@ function styBusy(){return !!document.querySelector('#evo.on,#eva,#egg,#qz,#nz,#b
 function styKey(k,kind){return (k+1)+':'+kind}
 /* la carte « Boss vaincu » attend la scène de victoire */
 function styWinPending(kk){return styOn()&&!!styCh(kk)&&!STY.seen[styKey(kk,'victoire')]}
-function styCheck(){try{if(window.__noStory||!styOn()||STY_SHOWN||VIEW||(APP==='gym'&&!ME)||S.view!=='home'||styBusy())return;
+/* le jour de l'inscription, pas de scène ; ensuite, la rencontre passe avant la leçon de Nezumi du jour */
+function styRencDue(){try{if(!styOn()||(typeof j1Day==='function'&&j1Day()))return false;const k=voyCurK();return !!styCh(k)&&!STY.seen[styKey(k,'rencontre')]}catch(e){return false}}
+function styCheck(){try{if(window.__noStory||(typeof j1Day==='function'&&j1Day())||(typeof NZ!=='undefined'&&NZ)||!styOn()||STY_SHOWN||VIEW||(APP==='gym'&&(!ME||(typeof qzWait==='function'&&qzWait())))||document.getElementById('acc')||S.view!=='home'||styBusy())return;
  const k=voyCurK(),C=styCh(k),P=styCh(k-1);
  if(k>=11&&(STY.seen[styKey(11,'rencontre')]||k>11)){if(k===11||STY.seen[styKey(11,'victoire')]||STY.seen[styKey(11,'fuite')]){if(styEpreuve()){STY_SHOWN=true;return}}}
  if(P){const b=voyBlock(k-1);const kind=b.win?'victoire':'fuite';if(!STY.seen[styKey(k-1,'victoire')]&&!STY.seen[styKey(k-1,'fuite')]){STY_SHOWN=true;STY.seen[styKey(k-1,kind)]=today();stySave();

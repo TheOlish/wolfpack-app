@@ -1730,17 +1730,21 @@ function nzLessons(){const who=ME_N,opp=OP_N,cr=CREA[S.st.lvl],e=FEM?'e':'';
   {go:()=>nzNav('home'),sel:'#app .infob',i:'montre',x:`Touche ici si tu oublies ce que chacune veut dire. Même un vieux maître a besoin de ses notes.`}]},
  7:{t:'L’évolution',s:[
   {go:()=>nzNav('suivi'),sel:'#app .dex',i:'surpris',x:`Oh ! Personne ne te l’a dit ? Ta créature peut <b>évoluer</b> !`},
-  {go:()=>nzNav('suivi'),sel:'#app .dex',i:'content',x:`Regarde ici ce qu’il te faut pour la prochaine forme. Ta première semaine est terminée : tu connais maintenant tout mon dojo. À toi de jouer.`,xa:`Regarde ici ce qu’il te faut pour la prochaine forme. Le reste, je te le montrerai en chemin. À toi de jouer : ta séance du jour t’attend au dojo.`}]}}}
+  {go:()=>nzNav('suivi'),sel:'#app .dex',i:'content',x:`Regarde ici ce qu’il te faut pour la prochaine forme. Ta première semaine est terminée : tu connais maintenant tout mon dojo. À toi de jouer.`,xa:`Regarde ici ce qu’il te faut pour la prochaine forme. Le reste, je te le montrerai en chemin. À toi de jouer : ta séance du jour t’attend au dojo.`}]},
+ j1fin:{t:'Premier pas',s:[
+  {go:()=>nzNav('home'),sel:null,i:'surpris',x:`Tu as senti le sol trembler ? Ta première séance a réveillé quelque chose au fond de la jungle…`},
+  {go:()=>nzNav('home'),sel:'#app .voyc',i:'pense',x:`Un gardien. Il t’attend pour te mettre à l’épreuve. <b>Reviens demain</b>, et sois prêt${FEM?'e':''}.`}]}}}
 let NZ=null;
-function nzStart(day){const A=nzLessons();let L=A[day];
+function nzNext(){try{const st=JSON.parse(localStorage.getItem(LK+'_nzd')||'{"n":0,"at":""}');if(st.at===today()||localStorage.getItem(LK+'_evd')===today())return 0;const n=(st.n|0)+1;return n<=7?n:0}catch(e){return 0}}
+function nzStart(day){if(NZ){clearInterval(NZ.tm);NZ=null}const A=nzLessons();let L=A[day];
  if(day==='all'){const KEEP={1:[0,1,2],2:[0,2],3:[0,1],7:[0,1]};L={t:'Bienvenue',s:[]};Object.keys(KEEP).forEach(k=>KEEP[k].forEach(j=>{const s=A[k].s[j];L.s.push({...s,x:s.xa||s.x,tag:A[k].t})}))}
  if(!L)return;NZ={day,L,i:0};let el=document.getElementById('nz');if(!el){el=document.createElement('div');el.id='nz';el.setAttribute('role','dialog');el.setAttribute('aria-label','Maître Nezumi');document.body.appendChild(el)}
- el.innerHTML=`<i class="nzspot none"></i><button class="nzquit" data-nz="skip">Passer le guide ✕</button><span class="nzday">${day==='all'?'':`JOUR ${day} · ${L.t.toUpperCase()}`}</span><div class="nzbox bot"><img class="nzimg" alt=""><div class="nzdlg"><span class="nzname">MAÎTRE NEZUMI</span><p class="nztxt"></p><div class="nzrow"><span class="nzdots">${L.s.length>8?'<em class="nzn"></em>':L.s.map(()=>'<i></i>').join('')}</span><button class="nzskip" data-nz="skip">Passer</button><button class="nznext" data-nz="next">Suivant ▸</button></div></div></div>`;
+ el.innerHTML=`<i class="nzspot none"></i><button class="nzquit" data-nz="skip">Passer le guide ✕</button><span class="nzday">${typeof day==='number'?`JOUR ${day} · ${L.t.toUpperCase()}`:day==='all'?'':L.t.toUpperCase()}</span><div class="nzbox bot"><img class="nzimg" alt=""><div class="nzdlg"><span class="nzname">MAÎTRE NEZUMI</span><p class="nztxt"></p><div class="nzrow"><span class="nzdots">${L.s.length>8?'<em class="nzn"></em>':L.s.map(()=>'<i></i>').join('')}</span><button class="nzskip" data-nz="skip">Passer</button><button class="nznext" data-nz="next">Suivant ▸</button></div></div></div>`;
  nzStep()}
-function nzStep(){const el=document.getElementById('nz'),s=NZ.L.s[NZ.i];try{s.go()}catch(e){}
- setTimeout(()=>{const t=s.sel?document.querySelector(s.sel):null,sp=el.querySelector('.nzspot'),box=el.querySelector('.nzbox'),p=el.querySelector('.nztxt');
+function nzStep(){const el=document.getElementById('nz'),s=NZ.L.s[NZ.i],my=NZ;try{s.go()}catch(e){}
+ setTimeout(()=>{if(NZ!==my||!el.isConnected)return;const t=s.sel?document.querySelector(s.sel):null,sp=el.querySelector('.nzspot'),box=el.querySelector('.nzbox'),p=el.querySelector('.nztxt');
   if(t){const r0=t.getBoundingClientRect();t.scrollIntoView({block:r0.height>innerHeight*.45?'start':'center',behavior:'instant'})}
-  setTimeout(()=>{
+  setTimeout(()=>{if(NZ!==my||!el.isConnected)return;
    el.querySelectorAll('.nzdots i').forEach((d,k)=>d.classList.toggle('on',k<=NZ.i));const nn=el.querySelector('.nzn');if(nn)nn.textContent=`${NZ.i+1}/${NZ.L.s.length}`;
    if(s.tag)el.querySelector('.nzday').textContent=s.tag.toUpperCase();
    el.querySelector('.nznext').textContent=NZ.i===NZ.L.s.length-1?'Compris !':'Suivant ▸';
@@ -1753,17 +1757,18 @@ function nzStep(){const el=document.getElementById('nz'),s=NZ.L.s[NZ.i];try{s.go
    else{sp.classList.add('none');box.className='nzbox bot'}
    const im=el.querySelector('.nzimg');im.style.animation='none';im.offsetWidth;im.style.animation='';im.src=NZI(s.i);
    nzType(p,s.x)},t?140:0)},60)}
-function nzType(p,html){clearInterval(NZ.tm);const tmp=document.createElement('div');tmp.innerHTML=html;const full=tmp.textContent;let n=0;p.dataset.full=html;p.textContent='';
- NZ.tm=setInterval(()=>{n+=2;if(n>=full.length){clearInterval(NZ.tm);p.innerHTML=html}else p.textContent=full.slice(0,n)},16)}
-function nzEnd(){if(NZ&&NZ.day==='all'){try{localStorage.setItem(LK+'_nztest','1')}catch(e){}}clearInterval(NZ&&NZ.tm);const el=document.getElementById('nz');if(el)el.remove();NZ=null;nzNav('home');try{const u=new URL(location.href);u.searchParams.delete('nezumi');history.replaceState(null,'',u)}catch(e){}}
+function nzType(p,html){if(!NZ)return;clearInterval(NZ.tm);const tmp=document.createElement('div');tmp.innerHTML=html;const full=tmp.textContent;let n=0;p.dataset.full=html;p.textContent='';
+ NZ.tm=setInterval(()=>{if(!NZ)return;n+=2;if(n>=full.length){clearInterval(NZ.tm);p.innerHTML=html}else p.textContent=full.slice(0,n)},16)}
+function nzEnd(){if(NZ&&NZ.day==='all'){try{localStorage.setItem(LK+'_nztest','1')}catch(e){}}
+ if(NZ&&NZ.drip){try{localStorage.setItem(LK+'_nzd',JSON.stringify({n:NZ.day,at:today()}));if(NZ.day>=7)localStorage.setItem(LK+'_nztest','1')}catch(e){}}clearInterval(NZ&&NZ.tm);const el=document.getElementById('nz');if(el)el.remove();NZ=null;nzNav('home');try{const u=new URL(location.href);u.searchParams.delete('nezumi');history.replaceState(null,'',u)}catch(e){}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-nz]');if(!b||!NZ)return;e.preventDefault();e.stopPropagation();
  const p=document.querySelector('#nz .nztxt');if(b.dataset.nz==='skip')return nzEnd();
  if(p&&p.dataset.full&&p.innerHTML!==p.dataset.full){clearInterval(NZ.tm);p.innerHTML=p.dataset.full;return}
  if(NZ.i<NZ.L.s.length-1){NZ.i++;nzStep()}else nzEnd()},true);
 (()=>{let d=+new URLSearchParams(location.search).get('nezumi');
- if(!d){let done=0;try{done=localStorage.getItem(LK+'_nztest')}catch(e){}if(done)return;d='all'}let n=0;
+ let drip=false;if(!d){let done=0;try{done=localStorage.getItem(LK+'_nztest')}catch(e){}if(done)return;if(APP==='gym'){d=nzNext();if(!d)return;drip=true}else d='all'}let n=0;
  const go=()=>{n++;if(NZ)return;if(d==='all'&&(VIEW||localStorage.getItem(LK+'_nztest')))return;if(document.getElementById('acc')||document.getElementById('qz')||(typeof qzWait==='function'&&qzWait())){if(n<600)setTimeout(go,1000);return}
-  if(S.view==='home'&&document.querySelector('#app .panel')&&!document.querySelector('#evo.on')&&!document.querySelector('#dojo.on'))nzStart(d);else if(n<600)setTimeout(go,1000)};setTimeout(go,2500)})();
+  if(S.view==='home'&&document.querySelector('#app .panel')&&!document.querySelector('#evo.on')&&!document.querySelector('#dojo.on')){if(drip){if(nzNext()!==d)return;if(typeof styRencDue==='function'&&styRencDue()){if(n<600)setTimeout(go,1500);return}}nzStart(d);if(drip&&NZ)NZ.drip=true}else if(n<600)setTimeout(go,1000)};setTimeout(go,2500)})();
 window.nzStart=nzStart;
 
 /* ---------- rappel 1 h 30 après le début de la séance ---------- */
@@ -3646,7 +3651,7 @@ if(APP==='gym'){
    - chaque dimanche à 18 h : la fin du duel de la semaine.
    À chaque ouverture, on annule et on reprogramme : un joueur actif ne reçoit que le rappel du dimanche.
    Rien pendant une pause, jamais la nuit, deux par jour au maximum. */
-const NAT_IDS=[101,102,103];
+const NAT_IDS=[101,102,103,104];
 const natOn=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications)}catch(e){return false}};
 const natLN=()=>Capacitor.Plugins.LocalNotifications;
 let NAT_PERM='default';
@@ -3660,6 +3665,7 @@ async function natSched(){if(!natOn()||NAT_PERM!=='granted'||VIEW||!ME)return;tr
   {id:101,title:'Ta créature t’attend',body:'Deux jours sans séance. Une séance courte suffit pour reprendre l’avantage sur ton Ombre.',schedule:{at:natAt(2,18,30),allowWhileIdle:true}},
   {id:102,title:'Ton Ombre prend de l’avance',body:'Elle s’entraîne pendant que tu te reposes. Une séance et tu reprends la main.',schedule:{at:natAt(4,18,30),allowWhileIdle:true}},
   {id:103,title:'Dernier jour du duel',body:'Ton duel contre l’Ombre se termine ce soir. Une séance peut encore tout changer.',schedule:{at:natSunday(),allowWhileIdle:true}}];
+ try{if(localStorage.getItem(LK+'_j1fin')===today())list.push({id:104,title:'Le gardien s’est réveillé',body:'Il t’attend au fond de la jungle. Ouvre ton dojo pour le rencontrer.',schedule:{at:natAt(1,18,0),allowWhileIdle:true}})}catch(e){}
  await LN.schedule({notifications:list});
 }catch(e){try{elLog('Rappels natifs : '+((e&&e.message)||e),'push','natif')}catch(_){}}}
 async function natPerm(){if(!natOn())return NAT_PERM;try{const r=await natLN().checkPermissions();const d=r&&r.display;NAT_PERM=d==='granted'?'granted':d==='denied'?'denied':'default'}catch(e){}return NAT_PERM}
@@ -4334,7 +4340,8 @@ function styWho(id,C){if(id==='nezumi')return {n:'Maître Nezumi',img:'nz-conten
  const B=VOY_BOSS.find(b=>b.id===id);if(B)return {n:C&&C.gardien&&C.gardien.id===id?C.gardien.nom:B.n,img:`voyage/boss/${B.id}.webp`,fb:`creatures/${B.l}4.png`,kind:'boss'};
  return {n:id.split('_')[0].replace(/^./,c=>c.toUpperCase()),img:'',kind:'pnj'}}
 /* --- la scène --- */
-function styPlay(o){/* o = {k, kind, lines:[{qui,texte,secours}], question?, choix?, onEnd?} */
+function styPlay(o){try{if(o&&o.kind!=='porte')localStorage.setItem(LK+'_evd',today())}catch(e){}return styPlay0.apply(this,arguments)}
+function styPlay0(o){/* o = {k, kind, lines:[{qui,texte,secours}], question?, choix?, onEnd?} */
  document.getElementById('story')?.remove();const C=o.k!=null?styCh(o.k):null,B=o.k!=null?VOY_BOSS[o.k%VOY_BOSS.length]:null,V=styVars();
  const lines=o.lines.map(r=>({qui:r.qui,t:styLine(r,V)})).filter(x=>x.t);
  const el=document.createElement('div');el.id='story';el.setAttribute('role','dialog');el.setAttribute('aria-label',C?C.gardien.nom:'Scène');
@@ -4368,7 +4375,9 @@ function styBusy(){return !!document.querySelector('#evo.on,#eva,#egg,#qz,#nz,#b
 function styKey(k,kind){return (k+1)+':'+kind}
 /* la carte « Boss vaincu » attend la scène de victoire */
 function styWinPending(kk){return styOn()&&!!styCh(kk)&&!STY.seen[styKey(kk,'victoire')]}
-function styCheck(){try{if(window.__noStory||!styOn()||STY_SHOWN||VIEW||(APP==='gym'&&!ME)||S.view!=='home'||styBusy())return;
+/* le jour de l'inscription, pas de scène ; ensuite, la rencontre passe avant la leçon de Nezumi du jour */
+function styRencDue(){try{if(!styOn()||(typeof j1Day==='function'&&j1Day()))return false;const k=voyCurK();return !!styCh(k)&&!STY.seen[styKey(k,'rencontre')]}catch(e){return false}}
+function styCheck(){try{if(window.__noStory||(typeof j1Day==='function'&&j1Day())||(typeof NZ!=='undefined'&&NZ)||!styOn()||STY_SHOWN||VIEW||(APP==='gym'&&(!ME||(typeof qzWait==='function'&&qzWait())))||document.getElementById('acc')||S.view!=='home'||styBusy())return;
  const k=voyCurK(),C=styCh(k),P=styCh(k-1);
  if(k>=11&&(STY.seen[styKey(11,'rencontre')]||k>11)){if(k===11||STY.seen[styKey(11,'victoire')]||STY.seen[styKey(11,'fuite')]){if(styEpreuve()){STY_SHOWN=true;return}}}
  if(P){const b=voyBlock(k-1);const kind=b.win?'victoire':'fuite';if(!STY.seen[styKey(k-1,'victoire')]&&!STY.seen[styKey(k-1,'fuite')]){STY_SHOWN=true;STY.seen[styKey(k-1,kind)]=today();stySave();
@@ -4449,6 +4458,28 @@ function basNotice(){try{if(!basOn()||VIEW||S.view!=='home')return;const k=LK+'_
   {qui:'nezumi',texte:'Tes records de force ? Ils restent gravés dans tes trophées.'},
   {qui:'nezumi',texte:'Et ton duel ne change pas. Allez, on continue !'}]})}catch(e){}}
 setInterval(basNotice,4000);
+
+/* jour1.js — un premier jour léger, et une raison de revenir chaque jour (Gymonsters)
+   - Jour 1 : quiz, œuf, 3 bulles de Nezumi, une séance. Pas de popup de duel (l'Ombre a déjà des points le soir), pas de boss.
+   - La carte garde le boss secret : « il se réveille demain ».
+   - Après la 1re séance du jour 1 : Nezumi annonce le réveil du gardien, et un rappel téléphone part pour le lendemain.
+   - Ensuite, un seul moment guidé par jour : le boss (jour 2), puis une leçon de Nezumi par jour. */
+function j1Start(){try{return APP==='gym'&&typeof GCFG!=='undefined'&&GCFG&&GCFG.start||''}catch(e){return ''}}
+function j1Day(){const s=j1Start();return !!s&&s===today()}
+/* 1. pas de popup de duel le jour de l'inscription : le compteur est vu comme lu pour cette semaine */
+if(typeof duelPop==='function'){const _d=duelPop;duelPop=function(){if(j1Day()){try{localStorage.setItem(DUEL_KEY,OPP_REV+'|'+wkStart(today()))}catch(e){}return}return _d.apply(this,arguments)}}
+/* 2. la carte : le boss dort encore le premier jour */
+if(typeof voyCard==='function'){const _c=voyCard;voyCard=function(){let h=_c.apply(this,arguments);try{if(j1Day())h=h.replace(/<small class="voyk">[\s\S]*?<\/small>/,'<small class="voyk">⚔️ Un gardien dort au fond de la jungle… Il se réveille demain.</small>')}catch(e){}return h}}
+/* 3. après la première séance du jour 1 : l'annonce, une seule fois */
+(()=>{const K=()=>LK+'_j1fin';let n=0,calm=0;const tick=()=>{n++;try{
+ if(!j1Day()||VIEW||localStorage.getItem(K()))return;
+ if(!(typeof doneLogs==='function'&&doneLogs().some(l=>l.date===today())))return;
+ if(S.view!=='home'||(typeof NZ!=='undefined'&&NZ)||document.querySelector('#evo.on,#eva,#vr,#szm,#story,#qz,#egg,#bilp,#trs,#dp,#hw')||(S.cur&&S.view==='sess')){calm=0;return}
+ if(++calm<2)return;/* 4 s de calme sur l'accueil après la séance */
+ localStorage.setItem(K(),today());nzStart('j1fin');try{if(typeof natSched==='function')natSched()}catch(e){}try{mtr('j1_tease')}catch(e){}
+}catch(e){}};setInterval(tick,2000)})();
+/* 4. « Défie un proche » : pas le premier jour, mais après la 2e séance, quand le joueur est lancé */
+if(typeof dpCheck==='function'){const _p=dpCheck;dpCheck=function(){try{if(j1Day()||!(typeof doneLogs==='function'&&doneLogs().length>=2))return}catch(e){return}return _p.apply(this,arguments)}}
 
 /* appli mobile (Capacitor) : les liens des e-mails (confirmation, mot de passe) ouvrent la version web, l'appli n'a pas d'adresse joignable */
 function webRet(){try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())return 'https://theolish.github.io/wolfpack-app/gym.html'}catch(e){}return location.origin+location.pathname}

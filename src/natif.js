@@ -6,7 +6,7 @@
    - chaque dimanche à 18 h : la fin du duel de la semaine.
    À chaque ouverture, on annule et on reprogramme : un joueur actif ne reçoit que le rappel du dimanche.
    Rien pendant une pause, jamais la nuit, deux par jour au maximum. */
-const NAT_IDS=[101,102,103];
+const NAT_IDS=[101,102,103,104];
 const natOn=()=>{try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.LocalNotifications)}catch(e){return false}};
 const natLN=()=>Capacitor.Plugins.LocalNotifications;
 let NAT_PERM='default';
@@ -20,6 +20,7 @@ async function natSched(){if(!natOn()||NAT_PERM!=='granted'||VIEW||!ME)return;tr
   {id:101,title:'Ta créature t’attend',body:'Deux jours sans séance. Une séance courte suffit pour reprendre l’avantage sur ton Ombre.',schedule:{at:natAt(2,18,30),allowWhileIdle:true}},
   {id:102,title:'Ton Ombre prend de l’avance',body:'Elle s’entraîne pendant que tu te reposes. Une séance et tu reprends la main.',schedule:{at:natAt(4,18,30),allowWhileIdle:true}},
   {id:103,title:'Dernier jour du duel',body:'Ton duel contre l’Ombre se termine ce soir. Une séance peut encore tout changer.',schedule:{at:natSunday(),allowWhileIdle:true}}];
+ try{if(localStorage.getItem(LK+'_j1fin')===today())list.push({id:104,title:'Le gardien s’est réveillé',body:'Il t’attend au fond de la jungle. Ouvre ton dojo pour le rencontrer.',schedule:{at:natAt(1,18,0),allowWhileIdle:true}})}catch(e){}
  await LN.schedule({notifications:list});
 }catch(e){try{elLog('Rappels natifs : '+((e&&e.message)||e),'push','natif')}catch(_){}}}
 async function natPerm(){if(!natOn())return NAT_PERM;try{const r=await natLN().checkPermissions();const d=r&&r.display;NAT_PERM=d==='granted'?'granted':d==='denied'?'denied':'default'}catch(e){}return NAT_PERM}
