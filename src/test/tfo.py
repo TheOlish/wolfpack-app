@@ -3,7 +3,7 @@ src=open('tact.py').read();exec(src[:src.index('\nasync def main():')])
 async def op(b,url,uid,day,key):
   ctx=await b.new_context(viewport={'width':375,'height':760})
   await ctx.clock.set_fixed_time(day)
-  await ctx.add_init_script("window.__DB=%s;window.__USERS={};window.__SESS={user:{id:'%s'}};window.__LOG=[];localStorage.setItem('wpg_news','2');localStorage.setItem('wlf_news','1');localStorage.setItem('%s','1');new MutationObserver(()=>document.querySelectorAll('#nz,#nzr').forEach(n=>n.remove())).observe(document,{childList:true,subtree:true});"%(json.dumps(db),uid,key))
+  await ctx.add_init_script("window.__DB=%s;window.__USERS={};window.__SESS={user:{id:'%s'}};window.__LOG=[];localStorage.setItem('wpg_news','2');localStorage.setItem('wlf_news','1');localStorage.setItem('wpg_v1_oliprie','1');localStorage.setItem('%s','1');new MutationObserver(()=>document.querySelectorAll('#nz,#nzr').forEach(n=>n.remove())).observe(document,{childList:true,subtree:true});"%(json.dumps(db),uid,key))
   await ctx.route("https://cdn.jsdelivr.net/**",lambda r:r.fulfill(body=MOCK,content_type='application/javascript'))
   q=await ctx.new_page();err=[];q.on('pageerror',lambda e:err.append(str(e)))
   await q.goto(url);await q.wait_for_timeout(3000);await q.evaluate(CLEAN)

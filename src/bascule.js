@@ -15,3 +15,14 @@ function basNotice(){try{if(!basOn()||VIEW||S.view!=='home')return;const k=LK+'_
   {qui:'nezumi',texte:'Tes records de force ? Ils restent gravés dans tes trophées.'},
   {qui:'nezumi',texte:'Et ton duel ne change pas. Allez, on continue !'}]})}catch(e){}}
 setInterval(basNotice,4000);
+/* 28 déc. : petit mot du grand Oli pour Fré, une seule fois, à sa prochaine ouverture */
+function oliPrie(){try{if(APP!=='fre'||VIEW||S.view!=='home')return;const k=LK+'_oliprie';if(localStorage.getItem(k))return;
+ if(typeof styBusy==='function'&&styBusy())return;if(typeof styPlay!=='function')return;localStorage.setItem(k,'1');
+ styPlay({kind:'bascule',label:'UN MESSAGE DU CIEL',bg:`background-color:#120b1c;background-image:url('voyage/r1.webp')`,lines:[
+  {qui:'nezumi',texte:'Psst… voyageuse ! Approche, j’ai un message urgent pour toi.'},
+  {qui:'nezumi',texte:'Il vient du grand Oli. Oui, LE grand Oli : dieu vivant du dojo, gardien des squats et des hip thrusts.'},
+  {qui:'nezumi',texte:'Il a tout vu de là-haut. Chaque séance, chaque goutte de sueur. Et il est très fier de toi.'},
+  {qui:'nezumi',texte:'Son commandement est simple : continue de le prier. Une séance, c’est une prière. Il entend tout.'},
+  {qui:'nezumi',texte:'Il paraît même qu’il exauce plus vite quand on lui fait un câlin. Je dis ça, je dis rien.'},
+  {qui:'nezumi',texte:'Bon, je retourne méditer. Que le grand Oli soit avec toi !'}]})}catch(e){}}
+setInterval(oliPrie,5000);
