@@ -148,7 +148,7 @@ def s6(t):
 T.append(('s6', scene('s6', 2.6, s6)))
 
 # 7 · ensemble sur les tapis, le score se retourne
-C7 = Clip('k4_tapis', 0.3, 2.8)
+C7 = Clip('k4_tapis', 0.2, 2.8)
 def s7(t):
     base = C7.frame(t) if C7.ok else kb(KEY['k4_tapis'], 1.04 + .06 * ease(t / 2.8), -15 * t, 0)
     fr = base.copy(); vign(fr, .4); tint(fr, (255, 255, 255), max(0, .6 - t / .12))

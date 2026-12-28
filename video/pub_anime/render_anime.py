@@ -184,8 +184,9 @@ def s7(t):
 T.append(('s7', scene('s7', FD_ * len(FACES), s7)))
 
 # 6c · L'Ombre
+C8 = Clip('p7_ombre', 1.0, 2.0, 1.5)
 def s8(t):
-    fr = kb(P['p7_ombre'], 1.0 + .12 * ease(t / 2.0), 0, 30 * t)
+    fr = C8.frame(t) if C8.ok else kb(P['p7_ombre'], 1.0 + .12 * ease(t / 2.0), 0, 30 * t)
     fl = .5 + .5 * np.sin(t * 23) * np.sin(t * 7.3); g = fr.astype(np.float32) * (.75 + .25 * fl); fr = g.clip(0, 255).astype(np.uint8)
     tint(fr, (0, 0, 0), max(0, 1 - t / .3)); vign(fr, .7)
     cap(fr, t, 'omb', ["L'OMBRE", "T'ATTEND."], 1560, 130, t0=.8, font=DG, fill=(200, 160, 255)); return fr
