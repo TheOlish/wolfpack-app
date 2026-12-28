@@ -152,7 +152,7 @@ C7 = Clip('k4_tapis', 0.3, 2.8)
 def s7(t):
     base = C7.frame(t) if C7.ok else kb(KEY['k4_tapis'], 1.04 + .06 * ease(t / 2.8), -15 * t, 0)
     fr = base.copy(); vign(fr, .4); tint(fr, (255, 255, 255), max(0, .6 - t / .12))
-    sub(fr, t, 'sem5', ['Semaine 5.'], 230, 80, t0=.05)
+    sub(fr, t, 'sem5', ['Semaine 5.'], 1480, 80, t0=.05)
     u = ease((t - .5) / 1.3); a, b = int(180 + 430 * u), int(520 + 70 * u)
     key = f'sc{a}_{b}'
     if key not in TX: TX[key] = txt([f'TOI {a}  –  {b} LÉA'], 70, font=DG, stroke=0, hl={f'TOI {a}  –  {b} LÉA': (0, 0, 0, 220)})
