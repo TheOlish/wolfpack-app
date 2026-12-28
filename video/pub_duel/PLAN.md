@@ -22,3 +22,7 @@ Rendu : `python3 render_duel.py` → `gymonsters_pub_duel.mp4` (aperçus : `PREV
 - Gemini 3.8 Flash TTS (AI Studio), voix « Enzo », style : jeune Parisien, naturel, face caméra. Une réplique par plan dans `vo/` (s1B = accroche B), calée dans `render_duel.py` ; la musique baisse sous la voix.
 - Les sous-titres reprennent mot pour mot (ou presque) ce que dit la voix.
 - Plan 2 : il regarde son téléphone, on voit donc le DOS du téléphone (dessiné par `phone_back`), plus l'écran.
+
+## Clips animés (28 déc.)
+- Générés gratuitement sur Arena (ex-LMArena, arena.ai, mode vidéo « Chat » = 2 modèles anonymes comparés), compte thewolfvision.
+- `clips/k3_6h.mp4` (réponse A, 1080x1920, 5 s) : il remonte du squat, le loup rugit. `clips/k4_tapis.mp4` (réponse B, 720x1280, 10 s) : course côte à côte, étincelles.

@@ -122,7 +122,7 @@ def s4(t):
 T.append(('s4', scene('s4', 2.6, s4)))
 
 # 5 · 6 h du matin
-C5 = Clip('k3_6h', 0.5, 3.3)
+C5 = Clip('k3_6h', 0.4, 3.3, speed=1.25)
 def s5(t):
     base = C5.frame(t) if C5.ok else kb(KEY['k3_6h'], 1.12 - .08 * ease(t / 3.3), 0, 20 - 40 * ease(t / 3.3))
     dx, dy = shake(t, 18); fr = kb(base, 1.0, dx, dy); vign(fr, .45); tint(fr, (255, 255, 255), max(0, .8 - t / .1))
@@ -148,7 +148,7 @@ def s6(t):
 T.append(('s6', scene('s6', 2.6, s6)))
 
 # 7 · ensemble sur les tapis, le score se retourne
-C7 = Clip('k4_tapis', 0.5, 2.8)
+C7 = Clip('k4_tapis', 0.3, 2.8)
 def s7(t):
     base = C7.frame(t) if C7.ok else kb(KEY['k4_tapis'], 1.04 + .06 * ease(t / 2.8), -15 * t, 0)
     fr = base.copy(); vign(fr, .4); tint(fr, (255, 255, 255), max(0, .6 - t / .12))
