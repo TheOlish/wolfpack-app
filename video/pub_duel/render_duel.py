@@ -17,6 +17,8 @@ CR = R + 'creatures/'
 WOLF = [rgba_file(CR + f'loup{i}.png', 720) for i in range(3)]
 BULL = rgba_file(CR + 'taureau2.png', 520)
 T = []
+VAR = os.environ.get('VAR', 'A')   # accroche : A = POV, B = score choc
+HOOK = {'A': ["POV : ta copine t'a défié", 'sur une appli de muscu'], 'B': ['Elle m\'a mis 520 à 180', 'cette semaine…']}[VAR]
 
 def phone(name, scr):
     """incruste l'écran scr (RGB, ratio 9:19.5) dans le téléphone vert de l'image clé"""
@@ -38,7 +40,7 @@ def sub(fr, t, key, lines, y, size=86, t0=.0, **kw):
 # 1 · HOOK : elle montre le score, texte dès la 1re image
 def s1(t):
     fr = kb(PH1, 1.04 + .05 * ease(t / 2.2), 10 * t, -8 * t); vign(fr, .45)
-    sub(fr, t, 'h1', ["POV : ta copine t'a défié", 'sur une appli de muscu'], 300, 74)
+    sub(fr, t, 'h1', HOOK, 300, 74)
     return fr
 T.append(('s1', scene('s1', 2.2, s1)))
 
@@ -175,7 +177,7 @@ mix = np.tanh((fx * .9 + mu) * 1.1)
 def wav(path, x):
     w = wave.open(path, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((np.clip(x, -1, 1) * 32000).astype(np.int16).tobytes()); w.close()
 wav(OUT + 'mix.wav', mix)
-fin = D + 'gymonsters_pub_duel.mp4'
+fin = D + ('gymonsters_pub_duel.mp4' if VAR == 'A' else f'gymonsters_pub_duel_{VAR}.mp4')
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', OUT + 'list.txt', '-i', OUT + 'mix.wav',
                 '-filter_complex', '[1:a]loudnorm=I=-14:TP=-1.5[a]', '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k',
                 '-ar', '48000', '-t', f'{dur:.2f}', '-movflags', '+faststart', OUT + '_fin.tmp.mp4'], check=True)
