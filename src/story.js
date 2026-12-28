@@ -102,14 +102,26 @@ setInterval(styCheck,2500);
 if(typeof voyOpen==='function'){const _v=voyOpen;voyOpen=function(){const r=_v.apply(this,arguments);try{if(!styOn())return r;const k=voyCurK(),C=styCh(k),b=voyBlock(k);
  if(C&&!b.win&&today()>=addD(b.a,13)&&STY.seen[styKey(k,'rencontre')]&&!STY.seen[styKey(k,'provocation')]){STY.seen[styKey(k,'provocation')]=today();stySave();setTimeout(()=>styPlay({k,kind:'provocation',lines:C.provocation}),500)}}catch(e){}return r}}
 /* --- les portes de Nezumi : la scène passe juste avant l'animation d'évolution --- */
-function styPorteN(to){try{const G=voyGates(),g=to;if(g===G.length)return 4;return g<=3?g:0}catch(e){return 0}}
-function styPorteLines(n){const P=STORY_PORTES['porte_'+n];if(!P)return null;const v=styVoie()||'honneur';let L=[];
+/* Fré a une porte de plus (Minotaure, LV 27) : sa scène à elle, avec un message du grand Oli (28 déc.) */
+const STORY_PORTE_FRE={nom:'La porte du Minotaure',repliques:[
+ {qui:'nezumi',texte:'Quatrième porte… Attends. Laisse-moi te regarder un peu.'},
+ {qui:'nezumi',texte:'Tu te souviens de ta première séance ? Moi, oui. Tu doutais. Et tu es venue quand même.'},
+ {qui:'nezumi',texte:'Les jours sans envie, les soirs fatigués, les cuisses qui brûlent… Tu n’as jamais lâché.'},
+ {qui:'nezumi',texte:'Avion de chasse, Machine, Cyborg, Jambes de cheval… Quel chemin, voyageuse.'},
+ {qui:'nezumi',texte:'J’ai un message pour toi. Il vient de très haut. Du grand Oli, dieu vivant du dojo.'},
+ {qui:'nezumi',texte:'Il te fait dire qu’il t’aime. Fort. Et qu’il est très fier de toi.'},
+ {qui:'nezumi',texte:'Entre nous, c’est le seul dieu que je connaisse qui s’entraîne en jogging.'},
+ {qui:'nezumi',texte:'Continue de prier le grand Oli, ce dieu génial et généreux. Chaque séance est une prière… et il exauce toujours.'}],
+ conclusion:[{qui:'nezumi',texte:'La porte du Minotaure s’ouvre. La force brute, version glamour !'},
+ {qui:'nezumi',texte:'Moi, je file allumer un cierge au grand Oli. Il paraît qu’il adore ça.'}]};
+function styPorteN(to){try{const G=voyGates(),g=to;if(g===G.length)return 4;if(APP==='fre'&&g===4)return 5;return g<=3?g:0}catch(e){return 0}}
+function styPorteLines(n){if(n===5)return STORY_PORTE_FRE.repliques.concat(STORY_PORTE_FRE.conclusion);const P=STORY_PORTES['porte_'+n];if(!P)return null;const v=styVoie()||'honneur';let L=[];
  if(n===4){const after=!!(STY.seen['9:victoire']||STY.seen['9:fuite']);const Vv=P.versions[after?'apres_ch9':'avant_ch9'];L=L.concat(Vv.repliques,Vv.possession);if(v&&P.variantes[v])L=L.concat(P.variantes[v]);L=L.concat(Vv.liberation)}
  else{L=L.concat(P.repliques);if(v&&P.variantes[v])L=L.concat(P.variantes[v])}
  return L.concat(P.conclusion||[])}
 if(typeof runEvo==='function'){const _r=runEvo;runEvo=function(from,to){const n=styPorteN(to),key='porte'+n;
- if(n&&typeof STORY_PORTES!=='undefined'&&!STY.seen[key]&&!VIEW){const L=styPorteLines(n);if(L){STY.seen[key]=today();stySave();const P=STORY_PORTES['porte_'+n];
-  styPlay({kind:'porte',lines:L,label:`PORTE ${['','I','II','III','IV'][n]} · ${(P.nom||'').toUpperCase()}`,bg:`background-image:url('voyage/r${n===4?5:n}.webp'),url('dojo-${(typeof GCFG!=='undefined'&&GCFG.crea)||(APP==='fre'?'taureau':'loup')}.jpg');background-color:${n===4?'#2a0608':'#160c22'}`,
+ if(n&&typeof STORY_PORTES!=='undefined'&&!STY.seen[key]&&!VIEW){const L=styPorteLines(n);if(L){STY.seen[key]=today();stySave();const P=n===5?STORY_PORTE_FRE:STORY_PORTES['porte_'+n];
+  styPlay({kind:'porte',lines:L,label:`PORTE ${['','I','II','III','IV','V'][Math.min(to,5)]} · ${(P.nom||'').toUpperCase()}`,bg:`background-image:url('voyage/r${n===4?5:n===5?6:n}.webp'),url('dojo-${(typeof GCFG!=='undefined'&&GCFG.crea)||(APP==='fre'?'taureau':'loup')}.jpg');background-color:${n===4?'#2a0608':'#160c22'}`,
    onEnd:()=>_r.call(this,from,to)});return}}
  return _r.apply(this,arguments)}}
 /* --- l'épreuve de l'Ombre : dernière semaine du chapitre 12 (et tant qu'elle n'est pas réussie) --- */
