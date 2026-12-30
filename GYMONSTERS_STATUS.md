@@ -22,10 +22,10 @@ Plan détaillé et calendrier TikTok : doc « Gymonsters — Plan de lancement �
 ## Bloquants (action d'Oli)
 | Quoi | Statut |
 |---|---|
-| Compte Apple Developer (99 €/an) | à créer — 30 déc. |
-| Compte Google Play Console (25 $) | à créer — 30 déc. |
-| Nom de domaine | à acheter (Claude vérifie la dispo juste avant) |
-| Compte Codemagic | à créer (gratuit) |
+| Compte Apple Developer (99 €/an) | payé le 30 déc. (inscription via le site, l'app ne proposait que le permis) — activation par e-mail en attente |
+| Compte Google Play Console (25 $) | créé le 30 déc. (perso, nom public « Gymonsters ») — vérif. identité en cours ; **vérif. sur un vrai téléphone Android requise** : Oli en achète un |
+| Nom de domaine | **gymonsters.app** acheté le 30 déc. chez Cloudflare (renouv. auto). Site : dépôt `TheOlish/gymonsters-site` (GitHub Pages), séparé de ce dépôt pour ne pas changer l'adresse des applis de Fré et d'Oli |
+| Compte Codemagic | créé le 30 déc. (connexion GitHub) |
 | Compte TikTok pro + vérification EI | à confirmer |
 | Service de testeurs Android (15 $) | le 3 janv., une fois le test fermé en ligne |
 
