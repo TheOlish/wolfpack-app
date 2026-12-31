@@ -50,8 +50,16 @@ VIG = np.clip(1.25 - ((xx - W / 2) / (W * .75)) ** 2 - ((yy - H / 2) / (H * .7))
 shake = lambda t, a, f=37: (a * np.sin(t * f * 2.1) * np.exp(-t * 6), a * np.cos(t * f * 1.7) * np.exp(-t * 6))
 
 def rgba_file(p, size):
-    im = Image.open(p).convert('RGBA'); r = size / max(im.size)
-    return np.array(im.resize((int(im.width * r), int(im.height * r)), Image.LANCZOS))
+    """charge une image détourée et la redimensionne en alpha prémultiplié :
+    sans ça, le noir des pixels transparents bave sur les bords (liseré sombre et crénelé)"""
+    im = np.array(Image.open(p).convert('RGBA')).astype(np.float32); r = size / max(im.shape[:2])
+    a = im[..., 3:4] / 255; pm = np.concatenate([im[..., :3] * a, a * 255], -1)
+    wh = (int(im.shape[1] * r), int(im.shape[0] * r)); up = r > 1
+    o = cv2.resize(pm, wh, interpolation=cv2.INTER_CUBIC if up else cv2.INTER_AREA)
+    o = np.clip(o, 0, 255); al = o[..., 3:4]
+    if up: al = np.clip((al - 20) * 255 / 215, 0, 255)          # bord net après agrandissement
+    rgb = np.where(o[..., 3:4] > 1, o[..., :3] * 255 / np.maximum(o[..., 3:4], 1), 0)
+    return np.concatenate([np.clip(rgb, 0, 255), al], -1).astype(np.uint8)
 
 
 class Clip:
