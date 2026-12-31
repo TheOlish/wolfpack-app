@@ -46,3 +46,10 @@ Plan détaillé et calendrier TikTok : doc « Gymonsters — Plan de lancement �
 
 ## Prochaine action
 Oli crée le compte Apple, puis Google Play. Dès qu'un des deux est validé, Claude prépare la compilation et l'envoi en test.
+
+## Après la sortie (première mise à jour, février 2027)
+- Arrivée dans une nouvelle région : la créature du joueur, de dos, face au paysage, en plein écran à la première entrée dans la zone.
+  - Créatures de dos détourées (12 × 5 = 60 images), posées sur les 6 décors voyage/r1 à r6 : pas 360 images.
+  - Lot 1 : formes 1 et 2 (24 images). Lot 2 : formes 3 à 5, pendant que les joueurs progressent.
+  - Image de face donnée en référence à chaque génération ; Oli valide par planche de 12.
+  - À annoncer sur TikTok comme nouveauté.
