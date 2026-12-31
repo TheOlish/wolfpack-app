@@ -14,8 +14,18 @@ PK, PB, BLUE = (255, 120, 190), (40, 10, 30), (110, 170, 255)
 KEY = {n: load(n) for n in ['k1_elle', 'k2_lui_choc', 'k3_6h', 'k4_tapis']}
 DUEL = cv2.cvtColor(cv2.imread(D + 'cap/duel.jpg'), cv2.COLOR_BGR2RGB)          # 1080x2338
 CR = R + 'creatures/'
-WOLF = [rgba_file(CR + f'loup{i}.png', 720) for i in range(3)]
-BULL = rgba_file(CR + 'taureau2.png', 520)
+# formes 3 et plus jamais montrées : silhouette mystère du site à la place (comme gymonsters.app)
+WOLF = [rgba_file(CR + f'loup{i}.png', 720) for i in range(2)] + [None]
+def mystere(a):                      # silhouette violette floue, liseré or : la forme se devine, aucun détail
+    a = cv2.copyMakeBorder(a, 160, 160, 160, 160, cv2.BORDER_CONSTANT, value=(0, 0, 0, 0))
+    al = cv2.GaussianBlur(a[..., 3], (0, 0), 18).astype(np.float32) / 255
+    halo = cv2.GaussianBlur(a[..., 3], (0, 0), 45).astype(np.float32) / 255
+    rim = np.clip(halo * 1.6 - al, 0, 1)
+    o = np.zeros_like(a)
+    o[..., :3] = (np.array([40, 22, 95]) * al[..., None] + np.array([255, 200, 90]) * rim[..., None]) / np.maximum(al + rim, 1e-3)[..., None]
+    o[..., 3] = (np.clip(al + rim * .7, 0, 1) * 255).astype(np.uint8); return o
+WOLF[2] = mystere(rgba_file(CR + 'loup2.png', 720))
+BULL = rgba_file(CR + 'taureau1.png', 520)
 T = []
 VAR = os.environ.get('VAR', 'A')   # accroche : A = POV, B = score choc
 HOOK = {'A': ["Ma copine m'a défié", 'sur une appli de muscu'], 'B': ['Elle m\'a mis 520 à 180', 'cette semaine…']}[VAR]
@@ -143,7 +153,9 @@ def s6(t):
     put(fr, WOLF[k], W / 2 + jit, 1050, sc=.75 + .25 * back(u / .3))
     if k > 0: tint(fr, (255, 255, 255), max(0, 1 - u / .2))
     cap(fr, t, 'sem4', ['SEMAINE 4'], 300, 120, t0=.05, font=DG, fill=(255, 210, 90))
-    if k == 2: cap(fr, u, 'evo', ['IL ÉVOLUE.'], 1720, 120, t0=.1, font=DG)
+    if k == 2:
+        cap(fr, u, 'qm', ['?'], 1050, 260, t0=.05, font=DG, fill=(255, 210, 90))
+        cap(fr, u, 'evo', ['IL ÉVOLUE.'], 1720, 120, t0=.1, font=DG)
     return fr
 T.append(('s6', scene('s6', 2.6, s6)))
 
@@ -166,7 +178,7 @@ def arrow(size):
     im = Image.new('RGBA', (size, size), (0, 0, 0, 0)); d = ImageDraw.Draw(im); s = size
     d.line([(s / 2, s * .1), (s / 2, s * .8)], fill=(255, 255, 255, 255), width=int(s * .14))
     d.polygon([(s * .18, s * .55), (s * .82, s * .55), (s / 2, s * .95)], fill=(255, 255, 255, 255)); return np.array(im)
-ARR = arrow(90); W2 = rgba_file(CR + 'loup2.png', 520)
+ARR = arrow(90); W2 = rgba_file(CR + 'loup1.png', 520)
 def s8(t):
     fr = BGE.copy(); tint(fr, (255, 255, 255), max(0, 1 - t / .25))
     put(fr, W2, W / 2 - 240, 1060 + 10 * np.sin(t * 3), sc=.5 + .5 * back((t - .2) / .3), al=ease((t - .2) / .15))
