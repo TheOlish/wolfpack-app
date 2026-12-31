@@ -4,8 +4,8 @@ from lib import *
 M = os.environ.get('M', 'loup')
 CFG = {
  'loup':     dict(n='01', nom='LE LOUP', tag='La force brute.', m2='Tu soulèves lourd.', ch=['SQUAT', 'SOULEVÉ DE TERRE', 'DÉVELOPPÉ COUCHÉ'], x='CARDIO ?', m3='Seulement quand on t’y oblige.', vo=True),
- 'taureau':  dict(n='02', nom='LE TAUREAU', tag='Des jambes et des fessiers en acier.', m2='Le leg day, c’est sacré.', ch=['HIP THRUST', 'FENTES', 'PRESSE'], x='LES BRAS ?', m3='Plus tard. Beaucoup plus tard.', vo=False),
- 'panthere': dict(n='03', nom='LA PANTHÈRE', tag='Explosive et agile.', m2='Toi, tu vas vite.', ch=['SPRINTS', 'BOX JUMPS', 'BURPEES'], x='LA PAUSE ?', m3='Connais pas.', vo=False),
+ 'taureau':  dict(n='02', nom='LE TAUREAU', tag='Des jambes et des fessiers en acier.', m2='Le leg day, c’est sacré.', ch=['HIP THRUST', 'FENTES', 'PRESSE'], x='LES BRAS ?', m3='Plus tard. Beaucoup plus tard.', vo=True),
+ 'panthere': dict(n='03', nom='LA PANTHÈRE', tag='Explosive et agile.', m2='Toi, tu vas vite.', ch=['SPRINTS', 'BOX JUMPS', 'BURPEES'], x='LA PAUSE ?', m3='Connais pas.', vo=True),
  'gorille':  dict(n='04', nom='LE GORILLE', tag='La masse et la puissance.', m2='Toi, tu veux du volume.', ch=['TRACTIONS', 'ROWING', 'CURL'], x='LÉGER ?', m3='Très peu pour toi.', vo=False),
 }[M]
 SITEIMG = '/home/claude/gymonsters-site/img/c/'
@@ -98,5 +98,6 @@ def fx(add, S, g):
     add(S['s3'] + .9, g['whoosh'](.2, .5)); add(S['s3'] + 1.15, g['pop'](.6))
     add(S['s4'] + 1.5, g['boom'](1.0, 70)); add(S['s4'] + 1.55, g['growl'](1.0, .35)); add(S['s4'] + 3.75, g['ding'](1568, .35))
     add(S['s6'], g['gong'](.5))
-VO = [('s1', 'm1', .15), ('s2', 'm2', .1), ('s3', 'm3', .15), ('s4', 'm4', .2), ('s5', 'm5', .1)] if CFG['vo'] else []
+P = '' if M == 'loup' else M + '_'          # m1 et m5 communs à toute la série, m2 à m4 propres à chaque créature
+VO = [('s1', 'm1', .15), ('s2', P + 'm2', .1), ('s3', P + 'm3', .0 if P else .15), ('s4', P + 'm4', .35 if P else .2), ('s5', 'm5', .1)] if CFG['vo'] else []
 mix_and_mux(T, VO, fx, f"monstre_{CFG['n']}_{M}")
