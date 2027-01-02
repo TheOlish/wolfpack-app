@@ -6,7 +6,7 @@ CFG = {
  'loup':     dict(n='01', nom='LE LOUP', tag='La force brute.', m2='Tu soulèves lourd.', ch=['SQUAT', 'SOULEVÉ DE TERRE', 'DÉVELOPPÉ COUCHÉ'], x='CARDIO ?', m3='Seulement quand on t’y oblige.', vo=True),
  'taureau':  dict(n='02', nom='LE TAUREAU', tag='Des jambes et des fessiers en acier.', m2='Le leg day, c’est sacré.', ch=['HIP THRUST', 'FENTES', 'PRESSE'], x='LES BRAS ?', m3='Plus tard. Beaucoup plus tard.', vo=True),
  'panthere': dict(n='03', nom='LA PANTHÈRE', tag='Explosive et agile.', m2='Toi, tu vas vite.', ch=['SPRINTS', 'BOX JUMPS', 'BURPEES'], x='LA PAUSE ?', m3='Connais pas.', vo=True),
- 'gorille':  dict(n='04', nom='LE GORILLE', tag='La masse et la puissance.', m2='Toi, tu veux du volume.', ch=['TRACTIONS', 'ROWING', 'CURL'], x='LÉGER ?', m3='Très peu pour toi.', vo=False),
+ 'gorille':  dict(n='04', nom='LE GORILLE', tag='La masse et la puissance.', m2='Toi, tu veux du volume.', ch=['TRACTIONS', 'ROWING', 'CURL'], x='LÉGER ?', m3='Très peu pour toi.', vo=True),
 }[M]
 SITEIMG = '/home/claude/gymonsters-site/img/c/'
 
