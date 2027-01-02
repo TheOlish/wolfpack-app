@@ -26,11 +26,11 @@ def txt_box(lines, size, font=OS7, fill=(255, 255, 255), box=(0, 0, 0, 215)):
         x = (im.width - ws[i]) // 2; y = pad + i * lh; d.text((x, y), l, font=f, fill=fill)
     return np.array(im)
 
-def sub(fr, t, key, lines, y=1640, size=76, t0=0., t1=99.):
+def sub(fr, t, key, lines, y=1290, size=76, t0=0., t1=99.):
     """sous-titre TikTok (bandeau noir), visible de t0 à t1"""
     if t < t0 or t > t1: return
     if key not in TX: TX[key] = txt_box(lines, size)
-    put(fr, TX[key], W / 2, y, sc=.85 + .15 * back((t - t0) / .2), al=ease((t - t0) / .1) * (1 - ease((t - t1 + .12) / .12)))
+    safe_put(fr, TX[key], y, sc=.85 + .15 * back((t - t0) / .2), al=ease((t - t0) / .1) * (1 - ease((t - t1 + .12) / .12)))
 
 def badge(fr, serie, num=None):
     """étiquette de série en haut à gauche, toujours la même place"""
@@ -39,15 +39,15 @@ def badge(fr, serie, num=None):
     if key not in TX:
         f = F(IN8, 36); w = f.getbbox(lab)[2]; im = Image.new('RGBA', (w + 60, 70), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
         d.rounded_rectangle([0, 0, w + 56, 66], 33, fill=col + (235,)); d.text((28, 12), lab, font=f, fill=(20, 12, 30)); TX[key] = np.array(im)
-    im = TX[key]; put(fr, im, 60 + im.shape[1] / 2, 150)
+    im = TX[key]; put(fr, im, SAFE['x0'] + im.shape[1] / 2, SAFE['y0'] + 40)
 
 LOGO = rgba_file(SITE + 'logo-day.webp', 900)
 def end_card(fr, t, line1, line2=None, bg=None):
     """carte de fin : vrai logo du jeu + 1 ou 2 lignes"""
     if bg is not None: fr[:] = bg
-    put(fr, LOGO, W / 2, 760, sc=.6 + .4 * back(t / .35), al=ease(t / .15))
+    safe_put(fr, LOGO, 760, sc=.6 + .4 * back(t / .35), al=ease(t / .15))
     cap(fr, t, 'end1_' + line1, [line1], 1020, 76, t0=.35)
-    if line2: cap(fr, t, 'end2_' + line2, [line2], 1500, 56, t0=.7, font=IN8, stroke=0)
+    if line2: cap(fr, t, 'end2_' + line2, [line2], 1300, 56, t0=.7, font=IN8, stroke=0)
 
 yy_, xx_ = np.mgrid[0:H, 0:W].astype(np.float32)
 def glow_bg(col=(80, 50, 170), cy=1000, rx=480, ry=700):

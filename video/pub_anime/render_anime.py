@@ -38,9 +38,16 @@ def put(fr, rgba, cx, cy, sc=1., al=1.):
     if xa >= xb or ya >= yb: return
     s = rgba[ya - y0:yb - y0, xa - x0:xb - x0]; a = s[..., 3:4].astype(np.float32) / 255 * al
     fr[ya:yb, xa:xb] = (fr[ya:yb, xa:xb] * (1 - a) + s[..., :3] * a).astype(np.uint8)
+# Zone sûre TikTok (2 janv. 2027, retour d'Oli) : à droite les boutons (like, commentaires…), en bas le pseudo,
+# la légende et l'étiquette IA, en haut la barre de recherche. Tout texte reste dans ce cadre, centré dessus.
+SAFE = dict(x0=70, x1=930, y0=250, y1=1380)
+def safe_put(fr, rgba, y, sc=1., al=1.):
+    h, w = rgba.shape[:2]; fit = min(1., (SAFE['x1'] - SAFE['x0']) / w, (SAFE['y1'] - SAFE['y0']) / h)
+    hh = h * fit / 2; y = min(max(y, SAFE['y0'] + hh), SAFE['y1'] - hh)
+    put(fr, rgba, (SAFE['x0'] + SAFE['x1']) / 2, y, sc=sc * fit, al=al)
 def cap(fr, t, key, lines, y, size=110, t0=.15, **kw):
     if key not in TX: TX[key] = txt(lines, size, **kw)
-    put(fr, TX[key], W / 2, y, sc=.55 + .45 * back((t - t0) / .3), al=ease((t - t0) / .15))
+    safe_put(fr, TX[key], y, sc=.55 + .45 * back((t - t0) / .3), al=ease((t - t0) / .15))
 def tint(fr, col, a):
     if a > 0: fr[:] = (fr * (1 - a) + np.array(col, np.float32) * a).astype(np.uint8)
 def vign(fr, s=.55):
