@@ -8,7 +8,7 @@ async def main():
     await ctx.add_init_script("window.__DB={};window.__USERS={};window.__SESS=null;window.__LOG=[];")
     await ctx.route("https://cdn.jsdelivr.net/**",lambda r:r.fulfill(body=MOCK,content_type='application/javascript'))
     bad=0
-    for f in ['gym.html','oli.html','index.html','darli.html','test/gym.html','test/oli.html','test/index.html','test/visite.html']:
+    for f in ['gym.html','oli.html','index.html','test/gym.html','test/oli.html','test/index.html','test/visite.html']:
       pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e,errs=errs:errs.append(str(e)[:160]))
       await pg.goto('http://localhost:8765/'+f+'?meteo=clear');await pg.wait_for_timeout(2500)
       ok=await pg.evaluate("!!document.querySelector('#acc .enter, #app .wrap, #qz, #evo.on')")

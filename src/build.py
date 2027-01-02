@@ -1,6 +1,5 @@
 import re,sys
 from gym_build import gym_src as GSRC,gym_extra as GEX
-from darli_build import darli_src as DSRC,dar_extra as DEX
 from build_extra import duel_ch as DCH,oli_course as OCR,fre_ladder as FLD,no_timer as NTM,cardio_speed as CSP,fre_kcal as FKC,fre_uni as FUN,oli_stats as STX,fre_j2 as J2X,fre as FX,oli as OX,xp as XX,quests_fre as QF,quests_oli as QO
 SUPA='<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>\n'
 shim=open('shim.js').read()
@@ -83,12 +82,7 @@ assert 'FREI}' not in o
 assert o.count('const SPR_CACHE={};')==1
 o=o.replace('const SPR_CACHE={};',"SPR_IMG[2]='creatures/loup2.png';SPR_IMG[3]='creatures/loup3.png';SPR_IMG[4]='creatures/loup4.png';const SPR_CACHE={};",1)
 open('site/oli.html','w').write(o)
-# ---- Darli (Gymonsters, maison)
-d=DSRC(o_base)
-d=common(d,DEX(open('oli_prev.js').read()+open('oli_extra.js').read())+"\n"+open('quiz.js').read(),'1.0','dar')
-d=d.replace('<div class="vs" style="margin:0 auto">${FREI}</div>','<div class="vs" style="margin:0 auto">${oppImg(\'oli\',OPP.lvl)}</div>')
-assert 'FREI}' not in d
-open('site/darli.html','w').write(d)
+# (Darli : appli retirée le 2 janv. 2027, il n'est plus testeur ; ses données restent en base)
 # ---- Gymonsters (version test, multi-joueurs)
 g=GSRC(o_base,open('gym_prog.js').read())
 g=common(g,GEX(open('oli_prev.js').read()+open('oli_extra.js').read())+"\n"+open('gym_extra.js').read()+"\n"+open('gym_quiz.js').read()+"\n"+open('metrics.js').read(),'0.1','gym')
@@ -100,7 +94,7 @@ g=g.replace('<body>','<body>'+open('gym_splash.html').read().replace('__GLINE_KE
 g=g.replace('<div class="vs" style="margin:0 auto">${FREI}</div>','<div class="vs" style="margin:0 auto">${ombreImg(OPP.lvl)}</div>')
 assert 'FREI}' not in g
 open('site/gym.html','w').write(g)
-print(len(f),len(o),len(d))
+print(len(f),len(o))
 
 # ---- copie de test : mêmes applis, branchées sur le projet Supabase « gymonsters-test », stockage local séparé ----
 import os as _os

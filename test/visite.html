@@ -4871,6 +4871,7 @@ window.anShow=anShow;
 @media (prefers-reduced-motion:reduce){#annee .an-s{animation:none}#annee .an-bars i.on b{animation:none;width:100%}}`;document.head.appendChild(st)})();
 
 /* appli mobile (Capacitor) : les liens des e-mails (confirmation, mot de passe) ouvrent la version web, l'appli n'a pas d'adresse joignable */
+function isNat(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(e){return false}}
 function webRet(){try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())return 'https://theolish.github.io/wolfpack-app/gym.html'}catch(e){}return location.origin+location.pathname}
 /* bonus d'effort : exo en plus +15 (max 2), cardio en plus +25 (max 1) */
 function bonusOf(l){const ex=(l.extra||[]).filter(e=>doneSets(e).length).length,cd=Math.max(0,(l.cardio||[]).filter(c=>num(c.q)>0).length-1);return Math.min(30,ex*15)+Math.min(25,cd*25)}
@@ -4967,6 +4968,8 @@ async function afterLogin(sess){ME=sess.user.id;
  if(!m.some(x=>x.user_id===ME)){await SB.auth.signOut();loginView('Ce compte n’est pas relié à la ligue. Chacun crée son compte sur SA propre app.');return}
  const tg=m.find(x=>x.app===APP&&(APP!=='gym'||x.user_id===ME)),mine=m.find(x=>x.user_id===ME);
  /* fusion : Gymonsters est la porte d'entrée unique ; un compte fondateur y est renvoyé vers son appli (même dossier, session gardée) */
+ if(APP==='gym'&&(mine.app==='fre'||mine.app==='oli')&&isNat()){/* appli des stores : les applis fondateurs n'y sont pas, on le dit clairement au lieu de boucler */
+  try{await SB.auth.signOut({scope:'local'})}catch(e){}ME=null;loginView('Ton aventure continue sur ton appli fondateur : ouvre-la depuis l’icône de ton écran d’accueil.');return}
  if(APP==='gym'&&(mine.app==='fre'||mine.app==='oli')){const dir=location.pathname.replace(/[^/]*$/,'');location.replace(dir+(mine.app==='fre'?'':'oli.html')+location.hash);return}
  if(!tg&&mine.app!==APP){/* connecté avec le compte de l'autre : on ne mélange jamais les données */
   try{await SB.auth.signOut({scope:'local'})}catch(e){}ME=null;
