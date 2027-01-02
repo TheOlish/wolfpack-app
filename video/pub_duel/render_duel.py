@@ -86,7 +86,7 @@ def txt_box(lines, size, font=OS7, fill=(255, 255, 255)):
 def sub(fr, t, key, lines, y, size=86, t0=.0, **kw):
     """sous-titre façon TikTok : texte blanc sur bandeau noir arrondi"""
     if key not in TX: TX[key] = txt_box(lines, size, **kw)
-    put(fr, TX[key], W / 2, y, sc=.8 + .2 * back((t - t0) / .22), al=ease((t - t0) / .1))
+    safe_put(fr, TX[key], y, sc=.8 + .2 * back((t - t0) / .22), al=ease((t - t0) / .1))
 
 # 1 · HOOK : elle montre le score, texte dès la 1re image
 def s1(t):
@@ -106,7 +106,7 @@ T.append(('s2', scene('s2', 2.5, s2)))
 # 3 · le vrai écran du duel, défilement + règles
 def chip(fr, t, key, label, y, t0, col):
     if key not in TX: TX[key] = txt([label], 44, font=IN8, stroke=0, hl={label: col + (240,)})
-    put(fr, TX[key], 575, y, sc=.6 + .4 * back((t - t0) / .25), al=ease((t - t0) / .1))
+    safe_put(fr, TX[key], y, sc=.6 + .4 * back((t - t0) / .25), al=ease((t - t0) / .1))
 def s3(t):
     u = ease((t - .3) / 1.0); off = int(u * (DUEL.shape[0] - H)); fr = DUEL[off:off + H].copy()
     tint(fr, (255, 255, 255), max(0, .6 - t / .12))
@@ -164,12 +164,12 @@ C7 = Clip('k4_tapis', 0.2, 2.8)
 def s7(t):
     base = C7.frame(t) if C7.ok else kb(KEY['k4_tapis'], 1.04 + .06 * ease(t / 2.8), -15 * t, 0)
     fr = base.copy(); vign(fr, .4); tint(fr, (255, 255, 255), max(0, .6 - t / .12))
-    sub(fr, t, 'sem5', ['Semaine 5.'], 1480, 80, t0=.05)
+    sub(fr, t, 'sem5', ['Semaine 5.'], 1030, 80, t0=.05)
     u = ease((t - .5) / 1.3); a, b = int(180 + 430 * u), int(520 + 70 * u)
     key = f'sc{a}_{b}'
     if key not in TX: TX[key] = txt([f'TOI {a}  –  {b} LÉA'], 70, font=DG, stroke=0, hl={f'TOI {a}  –  {b} LÉA': (0, 0, 0, 220)})
-    put(fr, TX[key], W / 2, 1640, sc=.7 + .3 * back((t - .4) / .25), al=ease((t - .4) / .1))
-    if t > 1.65: cap(fr, t, 'mene', ['JE MÈNE.'], 1790, 80, t0=1.65, font=DG, fill=(120, 230, 140))
+    safe_put(fr, TX[key], 1170, sc=.7 + .3 * back((t - .4) / .25), al=ease((t - .4) / .1))
+    if t > 1.65: cap(fr, t, 'mene', ['JE MÈNE.'], 1310, 80, t0=1.65, font=DG, fill=(120, 230, 140))
     return fr
 T.append(('s7', scene('s7', 2.8, s7)))
 
@@ -181,14 +181,14 @@ def arrow(size):
 ARR = arrow(90); W2 = rgba_file(CR + 'loup1.png', 520)
 def s8(t):
     fr = BGE.copy(); tint(fr, (255, 255, 255), max(0, 1 - t / .25))
-    put(fr, W2, W / 2 - 240, 1060 + 10 * np.sin(t * 3), sc=.5 + .5 * back((t - .2) / .3), al=ease((t - .2) / .15))
-    put(fr, BULL, W / 2 + 240, 1060 + 10 * np.sin(t * 3 + 1), sc=.5 + .5 * back((t - .35) / .3), al=ease((t - .35) / .15))
-    cap(fr, t, 'vs', ['VS'], 1300, 100, t0=.5, font=DG, fill=(200, 200, 220))
-    cap(fr, t, 'logo', ['GYMONSTERS'], 470, 112, t0=.05, font=DG, fill=(255, 210, 90))
-    cap(fr, t, 'def', ['Défie qui tu veux.'], 640, 80, t0=1.25)
-    cap(fr, t, 'free', ['Gratuit · Bêta ouverte'], 1450, 56, t0=1.0, font=IN8, stroke=0)
-    sub(fr, t, 'qui', ['Qui gagne chez vous ?'], 1660, 76, t0=2.65)
-    if t > 2.9: put(fr, ARR, W / 2, 1790 + 14 * np.sin(t * 8), al=ease((t - 2.9) / .15))
+    put(fr, W2, 500 - 220, 860 + 10 * np.sin(t * 3), sc=.5 + .5 * back((t - .2) / .3), al=ease((t - .2) / .15))
+    put(fr, BULL, 500 + 220, 860 + 10 * np.sin(t * 3 + 1), sc=.5 + .5 * back((t - .35) / .3), al=ease((t - .35) / .15))
+    cap(fr, t, 'vs', ['VS'], 870, 100, t0=.5, font=DG, fill=(200, 200, 220))
+    cap(fr, t, 'logo', ['GYMONSTERS'], 380, 112, t0=.05, font=DG, fill=(255, 210, 90))
+    cap(fr, t, 'def', ['Défie qui tu veux.'], 520, 80, t0=1.25)
+    cap(fr, t, 'free', ['Gratuit · Bêta ouverte'], 1130, 56, t0=1.0, font=IN8, stroke=0)
+    sub(fr, t, 'qui', ['Qui gagne chez vous ?'], 1235, 76, t0=2.65)
+    if t > 2.9: put(fr, ARR, 500, 1335 + 14 * np.sin(t * 8), al=ease((t - 2.9) / .15))
     return fr
 T.append(('s8', scene('s8', 3.8, s8)))
 

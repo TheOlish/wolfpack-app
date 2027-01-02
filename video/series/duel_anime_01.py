@@ -15,9 +15,9 @@ def s1(t):
     cap(fr, t, 'h1', ['LE DUEL', 'DE LA SEMAINE'], 380, 86, t0=.05, font=DG)
     if t > .9:
         a = ease((t - .9) / .15)
-        put(fr, lab('toi', 'TOI', BLEU), 290, 1560, sc=.7 + .3 * back((t - .9) / .25), al=a)
-        put(fr, lab('elle', 'ELLE', ROSE), 800, 1560, sc=.7 + .3 * back((t - 1.05) / .25), al=ease((t - 1.05) / .15))
-        put(fr, lab('vs', 'VS', (230, 230, 240), 80), W / 2, 1560, al=ease((t - 1.2) / .15))
+        put(fr, lab('toi', 'TOI', BLEU), 235, 1250, sc=.7 + .3 * back((t - .9) / .25), al=a)
+        put(fr, lab('elle', 'ELLE', ROSE), 775, 1250, sc=.7 + .3 * back((t - 1.05) / .25), al=ease((t - 1.05) / .15))
+        put(fr, lab('vs', 'VS', (230, 230, 240), 80), 500, 1250, al=ease((t - 1.2) / .15))
     return fr
 T.append(('s1', scene('s1', 3.6, s1)))
 

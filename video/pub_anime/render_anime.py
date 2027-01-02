@@ -230,8 +230,8 @@ def quest(fr, t, key, label, t0=.35):
     lab = label.replace(' ✓', '')
     if key not in TX: TX[key] = txt([lab + '    '], 100, hl={lab + '    ': (40, 160, 90, 235)}, stroke=0)
     im = TX[key]; sc = .55 + .45 * back((t - t0) / .3); al = ease((t - t0) / .15)
-    put(fr, im, W / 2, 1640, sc, al)
-    if t > t0 + .25: put(fr, CHK, W / 2 + im.shape[1] * sc / 2 - 95 * sc, 1640, sc * back((t - t0 - .25) / .25), al)
+    put(fr, im, 500, 1300, sc, al)
+    if t > t0 + .25: put(fr, CHK, 500 + im.shape[1] * sc / 2 - 95 * sc, 1300, sc * back((t - t0 - .25) / .25), al)
 T[2] = ('s3', scene('s3', 2.5, s3)); T[3] = ('s4', scene('s4', 2.8 if C4.ok else 2.2, s4))
 T.append(('s9', scene('s9', 3.2, s9)))
 

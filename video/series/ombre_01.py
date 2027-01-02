@@ -33,7 +33,7 @@ def stamp(fr, t, key, s, y, col, t0, size=260):
 
 # 1 · accroche
 def s1(t):
-    fr = base(t); put(fr, LOUP, W / 2, 1180 + 6 * np.sin(t * 2.2), sc=1 + .01 * np.sin(t * 2.2)); badge(fr, 'ombre', 1)
+    fr = base(t); put(fr, LOUP, 500, 1000 + 6 * np.sin(t * 2.2), sc=1 + .01 * np.sin(t * 2.2)); badge(fr, 'ombre', 1)
     cap(fr, t, 'h1', ['TU CROIS', 'T’ENTRAÎNER'], 420, 104, t0=.1, font=DG)
     cap(fr, t, 'h2', ['SEUL ?'], 640, 150, t0=.6, font=DG, fill=OR); return fr
 T.append(('s1', scene('s1', 2.8, s1)))
@@ -41,8 +41,8 @@ T.append(('s1', scene('s1', 2.8, s1)))
 # 2 · trois répétitions, puis il s'arrête
 def s2(t):
     fr = base(t); k = min(t / 1.0, 3)
-    y = 1180 + (55 * rep(t) if t < 3.0 else 0)
-    put(fr, LOUP, W / 2, y); badge(fr, 'ombre', 1)
+    y = 1000 + (55 * rep(t) if t < 3.0 else 0)
+    put(fr, LOUP, 500, y); badge(fr, 'ombre', 1)
     for i, n in enumerate(('8', '9', '10')):
         if 1.0 * i + .55 <= t < 1.0 * i + 1.45: cap(fr, t, 'c' + n, [n], 470, 240, t0=1.0 * i + .55, font=DG, fill=(255, 255, 255))
     sub(fr, t, 'fini', ['10 reps. Fini.'], 1700, 76, t0=2.4); return fr
@@ -51,8 +51,8 @@ T.append(('s2', scene('s2', 3.4, s2)))
 # 3 · derrière lui, son Ombre se lève et continue
 def s3(t):
     a = ease(t / 1.2); fr = base(t, a)
-    put(fr, OMB, W / 2 + 60, 1050 + 40 * rep(max(0, t - .9), .9), sc=1.12, al=a * .95)
-    put(fr, LOUP, W / 2 - 40, 1200); badge(fr, 'ombre', 1)
+    put(fr, OMB, 500 + 60, 880 + 40 * rep(max(0, t - .9), .9), sc=1.12, al=a * .95)
+    put(fr, LOUP, 500 - 40, 1020); badge(fr, 'ombre', 1)
     if t > .9:
         for i, n in enumerate(('11', '12')):
             t0 = .9 + .9 * i + .45
@@ -63,7 +63,7 @@ T.append(('s3', scene('s3', 3.2, s3)))
 # 4 · qui est l'Ombre
 def s4(t):
     fr = base(t, 1.); z = 1.12 + .1 * ease(t / 3.0)
-    put(fr, OMB, W / 2, 1080, sc=z, al=.95); badge(fr, 'ombre', 1)
+    put(fr, OMB, 500, 920, sc=z, al=.95); badge(fr, 'ombre', 1)
     cap(fr, t, 'qui1', ['TON OMBRE,'], 360, 110, t0=.1, font=DG, fill=VIOLET)
     cap(fr, t, 'qui2', ['C’EST TOI.'], 500, 120, t0=.7, font=DG)
     sub(fr, t, 'qui3', ['Tes 2 dernières semaines.'], 1700, 76, t0=1.5); return fr
@@ -73,14 +73,14 @@ T.append(('s4', scene('s4', 3.2, s4)))
 ICL = rgba_file(CR + 'loup1.png', 420); ICO = ombre(rgba_file(CR + 'loup1.png', 420), 10)
 def s5(t):
     fr = BGV.copy(); badge(fr, 'ombre', 1)
-    put(fr, ICL, W / 2 - 250, 900 + 8 * np.sin(t * 3), sc=.6 + .4 * back(t / .3))
-    put(fr, ICO, W / 2 + 250, 900 + 8 * np.sin(t * 3 + 1), sc=.6 + .4 * back((t - .15) / .3))
+    put(fr, ICL, 500 - 225, 900 + 8 * np.sin(t * 3), sc=.6 + .4 * back(t / .3))
+    put(fr, ICO, 500 + 225, 900 + 8 * np.sin(t * 3 + 1), sc=.6 + .4 * back((t - .15) / .3))
     cap(fr, t, 'vs', ['VS'], 900, 90, t0=.2, font=DG, fill=(200, 200, 220))
     u = ease((t - .5) / 1.4); a, b = int(150 + 110 * u), 210
     key = f'sc{a}'
     if key not in TX: TX[key] = txt([f'{a}  –  {b}'], 110, font=DG)
-    put(fr, TX[key], W / 2, 1330, al=ease((t - .4) / .15))
-    for k_, x_, s_, c_ in (('lt', W / 2 - 250, 'TOI', BLEU), ('lo', W / 2 + 250, 'L’OMBRE', VIOLET)):
+    safe_put(fr, TX[key], 1300, al=ease((t - .4) / .15))
+    for k_, x_, s_, c_ in (('lt', 500 - 225, 'TOI', BLEU), ('lo', 500 + 225, 'L’OMBRE', VIOLET)):
         if k_ not in TX: TX[k_] = txt([s_], 62, font=DG, fill=c_)
         put(fr, TX[k_], x_, 1180, al=ease((t - .25) / .15))
     if t > 2.0: cap(fr, t, 'bats', ['BATS-LA.'], 470, 140, t0=2.0, font=DG, fill=OR)

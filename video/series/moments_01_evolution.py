@@ -6,21 +6,23 @@ LAST = EVO.frame(EVO.dur)
 BGE = glow_bg((80, 50, 170))
 CUB = rgba_file(CR + 'loup0.png', 900)
 T = []
+def lift(fr, dx=-40, dy=-200):            # la capture du jeu remonte dans la zone sûre TikTok (« ÉVOLUTION ! » était sous la légende)
+    return cv2.warpAffine(fr, np.float32([[1, 0, dx], [0, 1, dy]]), (W, H), borderMode=cv2.BORDER_REPLICATE)
 
 def s1(t):                                    # accroche : le louveteau, « un mois de séances… »
-    fr = BGE.copy(); put(fr, CUB, W / 2, 900 + 12 * np.sin(t * 2.2), sc=1.0 + .05 * ease(t / 3.6)); vign(fr, .5); badge(fr, 'moments', 1)
+    fr = BGE.copy(); put(fr, CUB, 500, 820 + 12 * np.sin(t * 2.2), sc=.9 + .05 * ease(t / 3.6)); vign(fr, .5); badge(fr, 'moments', 1)
     sub(fr, t, 'h', ['Un mois de séances…', 'et mon loup a fait ÇA'], 1640, 80)
     cap(fr, t, 'sem', ['4 SEMAINES', 'PLUS TARD'], 360, 92, t0=.9, font=DG, fill=OR); return fr
 T.append(('s1', scene('s1', 3.6, s1)))
 
 def s2(t):                                    # la vraie séquence d'évolution du jeu
-    fr = EVO.frame(t); badge(fr, 'moments', 1); return fr
+    fr = lift(EVO.frame(t)); badge(fr, 'moments', 1); return fr
 T.append(('s2', scene('s2', EVO.dur, s2)))
 
 def s3(t):                                    # nouvelle forme + question
-    fr = kb(LAST, 1.0 + .04 * ease(t / 4.2)); badge(fr, 'moments', 1)
-    sub(fr, t, 'q', ['Chaque séance le fait grandir.'], 1790, 72, t0=.05, t1=2.8)
-    sub(fr, t, 'q2', ['Et toi, ton monstre', 'en est où ?'], 1760, 80, t0=2.8); return fr
+    fr = lift(kb(LAST, 1.0 + .04 * ease(t / 4.2))); badge(fr, 'moments', 1)
+    sub(fr, t, 'q', ['Chaque séance le fait grandir.'], 1110, 72, t0=.05, t1=2.8)
+    sub(fr, t, 'q2', ['Et toi, ton monstre', 'en est où ?'], 1110, 80, t0=2.8); return fr
 T.append(('s3', scene('s3', 4.3, s3)))
 
 def s4(t):

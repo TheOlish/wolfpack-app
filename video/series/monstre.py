@@ -24,17 +24,17 @@ BIG = rgba_file(CR + f'{M}1.png', 980)
 DOJO = cover(cv2.cvtColor(cv2.imread(SITE + f'dojo-{M}.jpg'), cv2.COLOR_BGR2RGB))
 DOJO_D = (cv2.GaussianBlur(DOJO, (0, 0), 6) * .35).astype(np.uint8)
 BGV = glow_bg((70, 40, 150))
-GRID = [(W / 2 + (i % 3 - 1) * 310, 560 + (i // 3) * 300) for i in range(12)]
+GRID = [(500 + (i % 3 - 1) * 270, 395 + (i // 3) * 222) for i in range(12)]
 T = []
 
 def grid(fr, t, lit=None, al=1.):
     for i, k in enumerate(ORDER):
         x, y = GRID[i]; a = (.35 + .65 * (.5 + .5 * np.sin(t * 9 + i * 1.7))) * al
-        put(fr, ICON[k] if k == lit else SIL[k], x, y + 6 * np.sin(t * 2 + i), sc=.9, al=1. if k == lit else a)
+        put(fr, ICON[k] if k == lit else SIL[k], x, y + 6 * np.sin(t * 2 + i), sc=.78, al=1. if k == lit else a)
 
 def s1(t):                                    # accroche : 12 silhouettes, « dis-moi comment tu t'entraînes »
     fr = BGV.copy(); grid(fr, t); badge(fr, 'monstre', int(CFG['n']))
-    sub(fr, t, 'h', ['Dis-moi comment tu t’entraînes…', 'je te dis ton monstre'], 1700, 64); return fr
+    sub(fr, t, 'h', ['Dis-moi comment tu t’entraînes…', 'je te dis ton monstre'], 1290, 64); return fr
 T.append(('s1', scene('s1', 3.7, s1)))
 
 CH = list(zip(CFG['ch'], (1.26, 1.88, 2.72)))
@@ -53,7 +53,7 @@ def cross(fr, t, cx, cy, s):
 def s3(t):                                    # le cardio, barré
     fr = DOJO_D.copy(); badge(fr, 'monstre', int(CFG['n']))
     cap(fr, t, 'cardio', [CFG['x']], 860, 150 if len(CFG['x']) < 10 else 96, t0=.05, font=DG)
-    if t > .9: cross(fr, t - .9, W / 2, 860, 330)
+    if t > .9: cross(fr, t - .9, 500, 860, 330)
     sub(fr, t, 'm3', [CFG['m3']], 1700, 76, t0=.3); return fr
 T.append(('s3', scene('s3', 2.5, s3)))
 
@@ -62,14 +62,14 @@ def s4(t):                                    # révélation : la silhouette du 
     if t < 1.75:
         grid(fr, t, lit=M if t > 1.45 else None, al=1 - ease((t - 1.5) / .25)); tint(fr, (255, 255, 255), max(0, .9 - abs(t - 1.5) / .1) * (t > 1.4))
     else:
-        u = t - 1.75; put(fr, BIG, W / 2, 900 + 10 * np.sin(u * 2), sc=.7 + .3 * back(u / .3)); tint(fr, (255, 255, 255), max(0, .8 - u / .15))
+        u = t - 1.75; put(fr, BIG, 500, 800 + 10 * np.sin(u * 2), sc=.7 + .3 * back(u / .3)); tint(fr, (255, 255, 255), max(0, .8 - u / .15))
         cap(fr, u, 'nom', [CFG['nom']], 330, 150 if len(CFG['nom']) < 10 else 120, t0=.1, font=DG, fill=OR)
-        cap(fr, u, 'tag', [CFG['tag']], 1420, 78 if len(CFG['tag']) < 24 else 62, t0=1.55)
+        cap(fr, u, 'tag', [CFG['tag']], 1130, 78 if len(CFG['tag']) < 24 else 62, t0=1.55)
         for i, st in enumerate(STAGES):
-            put(fr, st, 150 + i * 195, 1620, sc=.55 * back((u - 2.0 - i * .1) / .25), al=ease((u - 2.0 - i * .1) / .1))
+            put(fr, st, 500 + (i - 2) * 172, 1300, sc=.48 * back((u - 2.0 - i * .1) / .25), al=ease((u - 2.0 - i * .1) / .1))
             if i >= 2 and u > 2.1 + i * .1:
                 if 'q?' not in TX: TX['q?'] = txt(['?'], 90, font=DG, fill=OR)
-                put(fr, TX['q?'], 150 + i * 195, 1600, al=ease((u - 2.1 - i * .1) / .15))
+                put(fr, TX['q?'], 500 + (i - 2) * 172, 1290, al=ease((u - 2.1 - i * .1) / .15))
     return fr
 T.append(('s4', scene('s4', 4.9, s4)))
 
@@ -81,9 +81,9 @@ ARR = arrow(90)
 def s5(t):                                    # appel aux commentaires, les 11 autres monstres défilent
     fr = BGV.copy(); badge(fr, 'monstre', int(CFG['n']))
     for i, k in enumerate([o for o in ORDER if o != M]):
-        x = (i * 230 - t * 420) % (11 * 230) - 115; put(fr, ICON[k], x, 900, sc=.85)
-    sub(fr, t, 'm5', ['Et toi, c’est lequel ?', 'Dis-le en commentaire'], 1380, 80, t0=.05)
-    if t > .6: put(fr, ARR, W / 2, 1600 + 14 * np.sin(t * 8), al=ease((t - .6) / .15))
+        x = (i * 230 - t * 420) % (11 * 230) - 115; put(fr, ICON[k], x, 760, sc=.85)
+    sub(fr, t, 'm5', ['Et toi, c’est lequel ?', 'Dis-le en commentaire'], 1110, 80, t0=.05)
+    if t > .6: put(fr, ARR, 500, 1320 + 14 * np.sin(t * 8), al=ease((t - .6) / .15))
     return fr
 T.append(('s5', scene('s5', 2.4, s5)))
 
